@@ -49,6 +49,20 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
+import com.benchmark.proto.LabServiceGrpc;
+import com.benchmark.proto.PatientLabHistoryResponse;
+import com.benchmark.proto.PatientRequest;
+import com.benchmark.proto.PatientSummaryResponse;
+import com.google.protobuf.Message;
+import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.TestSocketUtils;
 
 /**
  * Contract §10 P7a {@code ProtocolEquivalenceIT} on the real seeded dataset (P2 seeder, {@code seed} profile, cheap
@@ -90,6 +104,14 @@ class ProtocolEquivalenceIT extends AbstractPostgresIT {
     static final String PROBLEM_CONTENT_TYPE = "application/problem+json";
     static final Path PAYLOAD_SIZES = Path.of(System.getProperty("basedir", ".")).resolve("target/payload-sizes.json");
 
+    /** gRPC server port: fixed per test run (the test profile's random port 0 cannot be read back). */
+    private static final int GRPC_PORT = TestSocketUtils.findAvailableTcpPort();
+
+    @DynamicPropertySource
+    static void grpcPort(DynamicPropertyRegistry registry) {
+        registry.add("spring.grpc.server.port", () -> GRPC_PORT);
+    }
+
     @LocalServerPort int port;
     @Autowired EntityManagerFactory emf;
     @Autowired MeterRegistry registry;
@@ -99,15 +121,20 @@ class ProtocolEquivalenceIT extends AbstractPostgresIT {
 
     private HttpClient http;
     private Statistics stats;
+    private ManagedChannel grpcChannel;
+    private LabServiceGrpc.LabServiceBlockingStub grpcStub;
 
     @BeforeAll
     void client() {
         http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
+        grpcChannel = ManagedChannelBuilder.forAddress("127.0.0.1", GRPC_PORT).usePlaintext().build();
+        grpcStub = LabServiceGrpc.newBlockingStub(grpcChannel);
     }
 
     @AfterAll
-    void closeClient() {
+    void closeClient() throws InterruptedException {
         http.close();
+        grpcChannel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
     }
 
     @BeforeEach
@@ -238,14 +265,158 @@ class ProtocolEquivalenceIT extends AbstractPostgresIT {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
+    // gRPC (P7b)
+
+    @ParameterizedTest(name = "patient {0}")
+    @ValueSource(longs = {1, 2, 3, 500})
+    void grpcYieldsTheSameCanonicalTreeAsRest(long patientId) throws Exception {
+        int statements = patientId == 2 ? 2 : 3; // R9 / §5.3: no reports 2, with reports 3
+
+        // S1
+        Exchange restS1 = rest("S1", patientId);
+        GrpcCall<PatientSummaryResponse> grpcS1 =
+                grpc("S1 " + patientId, () -> stub().getPatientSummary(grpcRequest(patientId)));
+        Object restS1Tree = CanonicalTree.fromJson(restS1.success(), IdEncoding.JSON_NUMBER);
+        Object grpcS1Tree = CanonicalTree.fromProto(grpcS1.success());
+        Object coreS1 = CanonicalTree.of(service.getPatientSummary(patientId)); // outside every measured window
+        assertThat(grpcS1Tree).as("S1 gRPC == REST, patient %d", patientId).isEqualTo(restS1Tree);
+        assertThat(grpcS1Tree).as("S1 gRPC == core record, patient %d", patientId).isEqualTo(coreS1);
+        assertGrpcCost(restS1, grpcS1, "getPatientSummary", statements);
+
+        // S2
+        Exchange restS2 = rest("S2", patientId);
+        GrpcCall<PatientLabHistoryResponse> grpcS2 =
+                grpc("S2 " + patientId, () -> stub().getPatientLabHistory(grpcRequest(patientId)));
+        Object restS2Tree = CanonicalTree.fromJson(restS2.success(), IdEncoding.JSON_NUMBER);
+        Object grpcS2Tree = CanonicalTree.fromProto(grpcS2.success());
+        Object coreS2 = CanonicalTree.of(service.getPatientLabHistory(patientId));
+        assertThat(grpcS2Tree).as("S2 gRPC == REST, patient %d", patientId).isEqualTo(restS2Tree);
+        assertThat(grpcS2Tree).as("S2 gRPC == core record, patient %d", patientId).isEqualTo(coreS2);
+        assertGrpcCost(restS2, grpcS2, "getPatientLabHistory", statements);
+    }
+
+    /** R9 "missing patient: 1 statement", one service call, NOT_FOUND with the same message as REST/GraphQL. */
+    @Test
+    void absentPatientIsNotFoundOnGrpcToo() throws Exception {
+        for (String scenario : List.of("S1", "S2")) {
+            String method = scenario.equals("S1") ? "getPatientSummary" : "getPatientLabHistory";
+            Exchange rest = rest(scenario, 1001);
+            GrpcCall<? extends Message> call;
+            if (scenario.equals("S1")) {
+                call = grpc("S1 1001", () -> stub().getPatientSummary(grpcRequest(1001)));
+            } else {
+                call = grpc("S2 1001", () -> stub().getPatientLabHistory(grpcRequest(1001)));
+            }
+            assertThat(call.error()).as("gRPC %s must fail", call.label()).isNotNull();
+            assertThat(call.error().getStatus().getCode()).isEqualTo(Status.Code.NOT_FOUND);
+            assertThat(call.error().getStatus().getDescription()).isEqualTo("Patient 1001 not found");
+            assertGrpcCost(rest, call, method, 1);
+        }
+    }
+
+    @Test
+    void nonPositiveIdIsInvalidArgumentOnGrpc() {
+        GrpcCall<PatientLabHistoryResponse> call =
+                grpc("S2 0", () -> stub().getPatientLabHistory(grpcRequest(0)));
+        assertThat(call.error()).as("gRPC S2 0 must fail").isNotNull();
+        assertThat(call.error().getStatus().getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
+    }
+
+    @Test
+    void getPatientReturnsTheSamePatientAsTheSummary() {
+        Object patient = CanonicalTree.fromProto(stub().getPatient(grpcRequest(3)));
+        @SuppressWarnings("unchecked")
+        Object expected = ((Map<String, Object>) CanonicalTree.of(service.getPatientSummary(3))).get("patient");
+        assertThat(patient).isEqualTo(expected);
+    }
+
+    private static void assertGrpcCost(Exchange rest, GrpcCall<?> call, String method, int statements) {
+        assertThat(call.jdbc().statements()).as("gRPC %s JDBC statements (R9)", call.label()).isEqualTo(statements);
+        assertThat(call.jdbc().executions()).as("gRPC %s JDBC executions (R9)", call.label()).isEqualTo(statements);
+        assertThat(call.jdbc().sql()).as("gRPC %s JDBC SQL == Hibernate SQL", call.label()).isEqualTo(call.sql());
+        assertThat(call.jdbc()).as("gRPC %s JDBC == REST", call.label()).isEqualTo(rest.jdbc());
+        assertThat(call.statements()).as("gRPC %s statements (R9)", call.label()).isEqualTo(statements);
+        assertThat(call.statements()).as("gRPC %s statements == REST", call.label()).isEqualTo(rest.statements());
+        assertThat(call.sql()).as("gRPC %s SQL == REST SQL", call.label()).isEqualTo(rest.sql());
+        assertThat(call.serviceCalls()).as("gRPC %s: service calls, all methods", call.label())
+                .containsExactly(Map.entry(method, 1L));
+    }
+
+    private record GrpcCall<T extends Message>(String label, T message, StatusRuntimeException error,
+                                               long statements, List<String> sql, JdbcStatementCounter.Snapshot jdbc, Map<String, Long> serviceCalls) {
+
+        T success() {
+            assertThat(error).as("gRPC %s must succeed", label).isNull();
+            return message;
+        }
+    }
+
+    /** One gRPC call with the same measurement window as {@link #exchange}: statements, SQL, JDBC, service calls. */
+    private <T extends Message> GrpcCall<T> grpc(String label, Supplier<T> call) {
+        Map<String, Long> callsBefore = serviceCalls();
+        SqlCapture.clear();
+        JdbcStatementCounter.clear();
+        long before = stats.getPrepareStatementCount();
+        T message = null;
+        StatusRuntimeException error = null;
+        try {
+            message = call.get();
+        } catch (StatusRuntimeException e) {
+            error = e;
+        }
+        long statements = stats.getPrepareStatementCount() - before;
+        List<String> sql = SqlCapture.statements();
+        JdbcStatementCounter.Snapshot jdbc = JdbcStatementCounter.snapshot();
+        Map<String, Long> delta = new TreeMap<>();
+        serviceCalls().forEach((method, count) -> {
+            long d = count - callsBefore.getOrDefault(method, 0L);
+            if (d != 0) {
+                delta.put(method, d);
+            }
+        });
+        return new GrpcCall<>(label, message, error, statements, sql, jdbc, delta);
+    }
+
+    private static PatientRequest grpcRequest(long patientId) {
+        return PatientRequest.newBuilder().setPatientId(patientId).build();
+    }
+
+    private LabServiceGrpc.LabServiceBlockingStub stub() {
+        return grpcStub.withDeadlineAfter(30, TimeUnit.SECONDS);
+    }
+
+    /** §11.3 gRPC row: the protobuf serialized sizes of the request and of the response message. */
+    private ObjectNode grpcEntry(Row row) {
+        PatientRequest request = grpcRequest(row.patientId());
+        String operation;
+        int responseBytes;
+        if (row.scenario().equals("S1")) {
+            operation = "LabService/GetPatientSummary";
+            responseBytes = stub().getPatientSummary(request).getSerializedSize();
+        } else {
+            operation = "LabService/GetPatientLabHistory";
+            responseBytes = stub().getPatientLabHistory(request).getSerializedSize();
+        }
+        ObjectNode entry = JsonNodeFactory.instance.objectNode();
+        entry.put("scenario", row.scenario());
+        entry.put("protocol", row.protocol());
+        entry.put("operation", operation);
+        entry.put("patientId", row.patientId());
+        entry.put("requestBodyBytes", request.getSerializedSize());
+        entry.put("responseBodyBytes", responseBytes);
+        entry.put("measure", "protobuf-serialized-size");
+        return entry;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
     // payload-sizes.json (§11.3)
 
     private record Row(String scenario, String protocol, long patientId) {}
 
     /** §11.3 rows in contract order; gRPC rows are added by P7b. */
     private static final List<Row> ROWS = List.of(
-            new Row("S1", "REST", 3), new Row("S1", "GRAPHQL", 3),
-            new Row("S2", "REST", 1), new Row("S2", "GRAPHQL", 1),
+            new Row("S1", "REST", 3), new Row("S1", "GRAPHQL", 3), new Row("S1", "GRPC", 3),
+            new Row("S2", "REST", 1), new Row("S2", "GRAPHQL", 1), new Row("S2", "GRPC", 1),
             new Row("S2b", "GRAPHQL", 1));
 
     @Test
@@ -264,6 +435,11 @@ class ProtocolEquivalenceIT extends AbstractPostgresIT {
         ArrayNode entries = table.putArray("entries");
 
         for (Row row : ROWS) {
+
+            if (row.protocol().equals("GRPC")) {
+                entries.add(grpcEntry(row));
+                continue;
+            }
             Exchange e = switch (row.protocol()) {
                 case "REST" -> rest(row.scenario(), row.patientId());
                 case "GRAPHQL" -> graphQl(row.scenario(), row.patientId());
