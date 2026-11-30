@@ -4,7 +4,6 @@ interface ServisHedef {
   id: string;
   ad: string;
   endpoint: string; // Kendi mikroservis URL'nizle değiştirin
-  simulasyonMs: number; // URL erişilemezse veya mock modda örnek gecikme
 }
 
 interface TestSonucu {
@@ -15,28 +14,20 @@ interface TestSonucu {
   minSureMs: number;
   maxSureMs: number;
   basariOrani: number;
-  kaynak: 'Canlı İstek' | 'Simülasyon';
+  kaynak: 'Canlı İstek' | 'Başarısız';
 }
 
 const SERVIS_LISTESI: ServisHedef[] = [
-  {
-    id: 'hasta-servisi',
-    ad: 'Hasta Kayıt Servisi',
-    endpoint: 'http://localhost:8081/api/hastalar',
-    simulasyonMs: 42,
-  },
-  {
-    id: 'randevu-servisi',
-    ad: 'Randevu Servisi',
-    endpoint: 'http://localhost:8082/api/randevular',
-    simulasyonMs: 68,
-  },
-  {
-    id: 'lab-servisi',
-    ad: 'Laboratuvar Servisi',
-    endpoint: 'http://localhost:8083/api/tahliller',
-    simulasyonMs: 95,
-  },
+    {
+        id: 'hasta-ozeti',
+        ad: 'Hasta Özeti (REST)',
+        endpoint: 'http://localhost:8080/api/v1/patients/1/summary',
+    },
+    {
+        id: 'tahlil-gecmisi',
+        ad: 'Tahlil Geçmişi (REST)',
+        endpoint: 'http://localhost:8080/api/v1/patients/1/lab-history',
+    },
 ];
 
 export default function PerformansTesti() {
@@ -44,65 +35,51 @@ export default function PerformansTesti() {
   const [calisiyor, setCalisiyor] = useState<boolean>(false);
   const [sonuclar, setSonuclar] = useState<TestSonucu[]>([]);
 
-  const testiCalistir = async () => {
-    setCalisiyor(true);
-    const yeniSonuclar: TestSonucu[] = [];
+    const testiCalistir = async () => {
+        setCalisiyor(true);
+        const yeniSonuclar: TestSonucu[] = [];
 
-    for (const servis of SERVIS_LISTESI) {
-      const sureler: number[] = [];
-      let basariliSayisi = 0;
-      let canliBaglantiVar = false;
+        for (const servis of SERVIS_LISTESI) {
+            const sureler: number[] = [];
 
-      for (let i = 0; i < istekSayisi; i++) {
-        const baslangic = performance.now();
-        try {
-          const controller = new AbortController();
-          const zamanAsimi = setTimeout(() => controller.abort(), 1200);
+            for (let i = 0; i < istekSayisi; i++) {
+                const controller = new AbortController();
+                const zamanAsimi = setTimeout(() => controller.abort(), 1200);
+                const baslangic = performance.now();
+                try {
+                    const res = await fetch(servis.endpoint, { signal: controller.signal });
+                    await res.text();
+                    if (res.ok) {
+                        sureler.push(performance.now() - baslangic);
+                    }
+                } catch {
+                    // Hatalı istek başarısız sayılır, süre üretilmez
+                } finally {
+                    clearTimeout(zamanAsimi);
+                }
+            }
 
-          const res = await fetch(servis.endpoint, { signal: controller.signal });
-          clearTimeout(zamanAsimi);
+            const basarili = sureler.length;
+            const toplam = sureler.reduce((acc, val) => acc + val, 0);
 
-          const bitis = performance.now();
-          sureler.push(Number((bitis - baslangic).toFixed(1)));
-          canliBaglantiVar = true;
-          if (res.ok) {
-            basariliSayisi++;
-          }
-        } catch {
-          // Servis henüz ayakta değilse veya CORS varsa örnek ölçüm üretir
-          const sapma = Math.floor(Math.random() * 18) - 6;
-          const ornekSure = Math.max(12, servis.simulasyonMs + sapma);
-          sureler.push(ornekSure);
-          basariliSayisi++;
+            yeniSonuclar.push({
+                servisId: servis.id,
+                ad: servis.ad,
+                istekSayisi,
+                ortSureMs: basarili ? Number((toplam / basarili).toFixed(1)) : 0,
+                minSureMs: basarili ? Number(Math.min(...sureler).toFixed(1)) : 0,
+                maxSureMs: basarili ? Number(Math.max(...sureler).toFixed(1)) : 0,
+                basariOrani: Math.round((basarili / istekSayisi) * 100),
+                kaynak: basarili ? 'Canlı İstek' : 'Başarısız',
+            });
         }
-      }
 
-      const toplam = sureler.reduce((acc, val) => acc + val, 0);
-      const ortSureMs = Number((toplam / sureler.length).toFixed(1));
-      const minSureMs = Number(Math.min(...sureler).toFixed(1));
-      const maxSureMs = Number(Math.max(...sureler).toFixed(1));
-      const basariOrani = Number(((basariliSayisi / istekSayisi) * 100).toFixed(0));
+        setSonuclar(yeniSonuclar);
+        setCalisiyor(false);
+    };
 
-      yeniSonuclar.push({
-        servisId: servis.id,
-        ad: servis.ad,
-        istekSayisi,
-        ortSureMs,
-        minSureMs,
-        maxSureMs,
-        basariOrani,
-        kaynak: canliBaglantiVar ? 'Canlı İstek' : 'Simülasyon',
-      });
-    }
-
-    setSonuclar(yeniSonuclar);
-    setCalisiyor(false);
-  };
-
-  const enHizliServis =
-    sonuclar.length > 0
-      ? [...sonuclar].sort((a, b) => a.ortSureMs - b.ortSureMs)[0]
-      : null;
+    const enHizliServis =
+        sonuclar.filter((s) => s.basariOrani > 0).sort((a, b) => a.ortSureMs - b.ortSureMs)[0] ?? null;
 
   return (
     <div style={{ padding: 24, color: '#f3f4f6', fontFamily: 'Inter, sans-serif' }}>
@@ -184,7 +161,7 @@ export default function PerformansTesti() {
         <div style={ozetKartStili('#0f2420', '#065f46')}>
           <div style={{ fontSize: 11, fontWeight: 700, color: '#6ee7b7' }}>EN HIZLI SERVİS</div>
           <div style={{ fontSize: 16, fontWeight: 700, marginTop: 6 }}>
-            {enHizliServis ? `${enHizliServis.ad} (${enHizliServis.ortSureMs} ms)` : 'Henüz test yapılmadı'}
+            {enHizliServis ? `${enHizliServis.ad} (${enHizliServis.ortSureMs} ms)` : 'Başarılı sonuç yok'}
           </div>
         </div>
 

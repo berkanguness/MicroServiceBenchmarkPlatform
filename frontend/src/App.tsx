@@ -21,6 +21,7 @@ const HastaKayitBileseni =
 
 export default function App() {
   const [aktifSayfa, setAktifSayfa] = useState<SayfaTipi>('ana-sayfa');
+  const [labHastaTc, setLabHastaTc] = useState<string>();
 
   return (
     <div
@@ -110,15 +111,23 @@ export default function App() {
       </aside>
 
       {/* Seçime Göre Değişen Sağ Ekran */}
-      <section className="sag-icerik" style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
-        {aktifSayfa === 'ana-sayfa' && <MacbookAir onSayfaDegistir={setAktifSayfa} />}
-        {aktifSayfa === 'hasta-kayit' && <HastaKayitBileseni />}
-        {aktifSayfa === 'randevular' && (
-          <Randevular aktifSayfa={aktifSayfa} onSayfaDegistir={setAktifSayfa} />
-        )}
-        {aktifSayfa === 'laboratuvar' && <LaboratuvarSonuclari />}
-        {aktifSayfa === 'performans' && <PerformansTesti />}
-        {aktifSayfa === 'ayarlar' && <AyarlarEkrani />}
+        <section className="sag-icerik" style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
+            {aktifSayfa === 'ana-sayfa' && (
+                <MacbookAir
+                    onSayfaDegistir={setAktifSayfa}
+                    onLabAc={(tc: string) => {
+                        setLabHastaTc(tc);
+                        setAktifSayfa('laboratuvar');
+                    }}
+                />
+            )}
+            {aktifSayfa === 'hasta-kayit' && <HastaKayitBileseni />}
+            {aktifSayfa === 'randevular' && (
+                <Randevular aktifSayfa={aktifSayfa} onSayfaDegistir={setAktifSayfa} />
+            )}
+            {aktifSayfa === 'laboratuvar' && <LaboratuvarSonuclari hastaTc={labHastaTc} />}
+            {aktifSayfa === 'performans' && <PerformansTesti />}
+            {aktifSayfa === 'ayarlar' && <AyarlarEkrani />}
       </section>
     </div>
   );
