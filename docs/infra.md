@@ -34,6 +34,7 @@ docker compose down       # durdur (veri korunur)
 | Prometheus | http://localhost:9090 | Metrikleri toplar (15 sn'de bir, 7 gün saklanır). Targets: Status → Targets. Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 | cAdvisor | http://localhost:8082 | Konteyner CPU / RAM / ağ metriklerini üretir. Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 | Grafana | http://localhost:3000 | Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
+| LabResultService | http://localhost:8080 (REST), localhost:9091 (gRPC), http://localhost:8081/actuator/prometheus (metrikler) | PostgreSQL hazır olunca başlar, ilk açılışta örnek veriyi (1000 hasta) kendisi yükler. Deneme: http://localhost:8080/api/v1/patients/1/summary |
 
 ## Grafana'ya giriş
 - Kullanıcı: `admin`
