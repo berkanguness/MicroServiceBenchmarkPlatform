@@ -13,6 +13,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
+import com.benchmark.proto.LabItemResponse;
+import com.benchmark.proto.LabReport;
+import com.benchmark.proto.Patient;
+import com.benchmark.proto.PatientLabHistoryResponse;
+import com.benchmark.proto.PatientSummaryResponse;
+import java.time.Instant;
 
 /**
  * The protocol-neutral canonical tree of contract §10 P7a: plain Java values ({@code Map}, {@code List}, {@code Long},
@@ -174,6 +180,59 @@ public final class CanonicalTree {
         out.put("isCritical", i.isCritical());
         return Collections.unmodifiableMap(out);
     }
+
+    // ---- gRPC (P7b): the same tree, built from the proto messages ----
+
+    public static Object fromProto(Patient p) {
+        return protoPatient(p);
+    }
+
+    public static Object fromProto(PatientSummaryResponse r) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("patient", protoPatient(r.getPatient()));
+        out.put("latestReport", r.hasLatestReport() ? protoReport(r.getLatestReport()) : null);
+        return Collections.unmodifiableMap(out);
+    }
+
+    public static Object fromProto(PatientLabHistoryResponse r) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("patient", protoPatient(r.getPatient()));
+        out.put("reports", r.getReportsList().stream().map(CanonicalTree::protoReport).toList());
+        return Collections.unmodifiableMap(out);
+    }
+
+    private static Map<String, Object> protoPatient(Patient p) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", p.getId());
+        out.put("tcNo", p.getTcNo());
+        out.put("fullName", p.getFullName());
+        out.put("birthDate", p.getBirthDate());
+        out.put("bloodType", p.getBloodType());
+        return Collections.unmodifiableMap(out);
+    }
+
+    private static Map<String, Object> protoReport(LabReport r) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", r.getId());
+        out.put("doctorName", r.getDoctorName());
+        out.put("sampleType", r.getSampleType());
+        out.put("createdAt",
+                Instant.ofEpochSecond(r.getCreatedAt().getSeconds(), r.getCreatedAt().getNanos()).toString());
+        out.put("items", r.getItemsList().stream().map(CanonicalTree::protoItem).toList());
+        return Collections.unmodifiableMap(out);
+    }
+
+    private static Map<String, Object> protoItem(LabItemResponse i) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", i.getId());
+        out.put("testCode", i.getTestCode());
+        out.put("testName", i.getTestName());
+        out.put("resultValue", i.getResultValue());
+        out.put("unit", i.getUnit());
+        out.put("isCritical", i.getIsCritical());
+        return Collections.unmodifiableMap(out);
+    }
+
 
     /**
      * The S2b selection ({@code reports { items { testName resultValue } }}) of a full S2 canonical tree, so the
