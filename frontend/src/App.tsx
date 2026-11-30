@@ -2,8 +2,17 @@ import { useState, type ComponentType, type CSSProperties } from 'react';
 import MacbookAir from '../dashboard';
 import * as HastaKayitModulu from './hastakayıt';
 import Randevular from './randevular';
+import LaboratuvarSonuclari from './lab';
+import AyarlarEkrani from './ayarlar';
+import PerformansTesti from './performans';
 
-export type SayfaTipi = 'ana-sayfa' | 'hasta-kayit' | 'randevular';
+export type SayfaTipi =
+  | 'ana-sayfa'
+  | 'hasta-kayit'
+  | 'randevular'
+  | 'laboratuvar'
+  | 'ayarlar'
+  | 'performans';
 
 const HastaKayitBileseni =
   (HastaKayitModulu as { default?: ComponentType; HastaKayit?: ComponentType }).default ||
@@ -79,18 +88,37 @@ export default function App() {
           >
             📅 Randevular
           </li>
-          <li style={menuItemStyle(false)}>🧪 Laboratuvar Sonuçları</li>
-          <li style={menuItemStyle(false)}>⚙️ Ayarlar</li>
+          <li
+            style={menuItemStyle(aktifSayfa === 'laboratuvar')}
+            onClick={() => setAktifSayfa('laboratuvar')}
+          >
+            🧪 Laboratuvar Sonuçları
+          </li>
+          <li
+            style={menuItemStyle(aktifSayfa === 'performans')}
+            onClick={() => setAktifSayfa('performans')}
+          >
+            📊 Performans Testi
+          </li>
+          <li
+            style={menuItemStyle(aktifSayfa === 'ayarlar')}
+            onClick={() => setAktifSayfa('ayarlar')}
+          >
+            ⚙️ Ayarlar
+          </li>
         </ul>
       </aside>
 
       {/* Seçime Göre Değişen Sağ Ekran */}
       <section className="sag-icerik" style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
-        {aktifSayfa === 'ana-sayfa' && <MacbookAir />}
+        {aktifSayfa === 'ana-sayfa' && <MacbookAir onSayfaDegistir={setAktifSayfa} />}
         {aktifSayfa === 'hasta-kayit' && <HastaKayitBileseni />}
         {aktifSayfa === 'randevular' && (
           <Randevular aktifSayfa={aktifSayfa} onSayfaDegistir={setAktifSayfa} />
         )}
+        {aktifSayfa === 'laboratuvar' && <LaboratuvarSonuclari />}
+        {aktifSayfa === 'performans' && <PerformansTesti />}
+        {aktifSayfa === 'ayarlar' && <AyarlarEkrani />}
       </section>
     </div>
   );
