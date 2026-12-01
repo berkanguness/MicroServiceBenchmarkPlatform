@@ -2,8 +2,17 @@ import { useState, type ComponentType, type CSSProperties } from 'react';
 import MacbookAir from '../dashboard';
 import * as HastaKayitModulu from './hastakayıt';
 import Randevular from './randevular';
+import LaboratuvarSonuclari from './lab';
+import AyarlarEkrani from './ayarlar';
+import PerformansTesti from './performans';
 
-export type SayfaTipi = 'ana-sayfa' | 'hasta-kayit' | 'randevular';
+export type SayfaTipi =
+  | 'ana-sayfa'
+  | 'hasta-kayit'
+  | 'randevular'
+  | 'laboratuvar'
+  | 'ayarlar'
+  | 'performans';
 
 const HastaKayitBileseni =
   (HastaKayitModulu as { default?: ComponentType; HastaKayit?: ComponentType }).default ||
@@ -12,6 +21,7 @@ const HastaKayitBileseni =
 
 export default function App() {
   const [aktifSayfa, setAktifSayfa] = useState<SayfaTipi>('ana-sayfa');
+  const [labHastaTc, setLabHastaTc] = useState<string>();
 
   return (
     <div
@@ -79,18 +89,45 @@ export default function App() {
           >
             📅 Randevular
           </li>
-          <li style={menuItemStyle(false)}>🧪 Laboratuvar Sonuçları</li>
-          <li style={menuItemStyle(false)}>⚙️ Ayarlar</li>
+          <li
+            style={menuItemStyle(aktifSayfa === 'laboratuvar')}
+            onClick={() => setAktifSayfa('laboratuvar')}
+          >
+            🧪 Laboratuvar Sonuçları
+          </li>
+          <li
+            style={menuItemStyle(aktifSayfa === 'performans')}
+            onClick={() => setAktifSayfa('performans')}
+          >
+            📊 Performans Testi
+          </li>
+          <li
+            style={menuItemStyle(aktifSayfa === 'ayarlar')}
+            onClick={() => setAktifSayfa('ayarlar')}
+          >
+            ⚙️ Ayarlar
+          </li>
         </ul>
       </aside>
 
       {/* Seçime Göre Değişen Sağ Ekran */}
-      <section className="sag-icerik" style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
-        {aktifSayfa === 'ana-sayfa' && <MacbookAir />}
-        {aktifSayfa === 'hasta-kayit' && <HastaKayitBileseni />}
-        {aktifSayfa === 'randevular' && (
-          <Randevular aktifSayfa={aktifSayfa} onSayfaDegistir={setAktifSayfa} />
-        )}
+        <section className="sag-icerik" style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
+            {aktifSayfa === 'ana-sayfa' && (
+                <MacbookAir
+                    onSayfaDegistir={setAktifSayfa}
+                    onLabAc={(tc: string) => {
+                        setLabHastaTc(tc);
+                        setAktifSayfa('laboratuvar');
+                    }}
+                />
+            )}
+            {aktifSayfa === 'hasta-kayit' && <HastaKayitBileseni />}
+            {aktifSayfa === 'randevular' && (
+                <Randevular aktifSayfa={aktifSayfa} onSayfaDegistir={setAktifSayfa} />
+            )}
+            {aktifSayfa === 'laboratuvar' && <LaboratuvarSonuclari hastaTc={labHastaTc} />}
+            {aktifSayfa === 'performans' && <PerformansTesti />}
+            {aktifSayfa === 'ayarlar' && <AyarlarEkrani />}
       </section>
     </div>
   );
