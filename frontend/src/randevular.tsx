@@ -72,11 +72,17 @@ export default function Randevular(_props: RandevularProps) {
     setIsModalOpen(false);
   };
 
-  const filteredAppointments = appointments.filter(
-    (apt) =>
-      apt.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      apt.doctor.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredAppointments = appointments.filter((apt) => {
+    if (!normalizedQuery) return true;
+    return (
+      apt.name.toLowerCase().includes(normalizedQuery) ||
+      apt.doctor.toLowerCase().includes(normalizedQuery) ||
+      apt.tc.toLowerCase().includes(normalizedQuery) ||
+      apt.type.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   return (
     <main style={{ flex: 1, padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 20, backgroundColor: '#2a2c2b', color: '#f3f4f6', fontFamily: 'Inter, sans-serif' }}>
@@ -97,11 +103,21 @@ export default function Randevular(_props: RandevularProps) {
             <span>🔍</span>
             <input
               type="text"
-              placeholder="Search"
+              placeholder="Hasta, doktor veya T.C. ara..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ background: 'transparent', border: 'none', outline: 'none', color: '#f3f4f6', fontSize: 13, width: '100%' }}
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                style={{ background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', fontSize: 14, padding: 0 }}
+                aria-label="Aramayı temizle"
+              >
+                ×
+              </button>
+            )}
           </div>
           <div style={{ display: 'flex', gap: 14, fontSize: 18 }}>
             <span>🔔</span>
@@ -130,7 +146,7 @@ export default function Randevular(_props: RandevularProps) {
                 {h}
               </div>
               {DAYS.map((_, dIdx) => {
-                const apt = appointments.find((a) => a.day === dIdx && a.hour === h);
+                const apt = filteredAppointments.find((a) => a.day === dIdx && a.hour === h);
                 return (
                   <div key={dIdx} style={{ borderRight: '1px solid #4a4d4b', borderBottom: '1px solid #4a4d4b', height: 54, padding: 3, position: 'relative' }}>
                     {apt && (
@@ -193,15 +209,23 @@ export default function Randevular(_props: RandevularProps) {
             </tr>
           </thead>
           <tbody>
-            {filteredAppointments.slice(0, 5).map((apt) => (
-              <tr key={apt.id}>
-                <td style={tdStyle}>{apt.hour}</td>
-                <td style={tdStyle}>{apt.name}</td>
-                <td style={tdStyle}>{apt.doctor}</td>
-                <td style={tdStyle}>{apt.type}</td>
-                <td style={tdStyle}>{apt.status}</td>
+            {filteredAppointments.length > 0 ? (
+              filteredAppointments.slice(0, 5).map((apt) => (
+                <tr key={apt.id}>
+                  <td style={tdStyle}>{apt.hour}</td>
+                  <td style={tdStyle}>{apt.name}</td>
+                  <td style={tdStyle}>{apt.doctor}</td>
+                  <td style={tdStyle}>{apt.type}</td>
+                  <td style={tdStyle}>{apt.status}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={5} style={{ ...tdStyle, textAlign: 'center', color: '#9ca3af' }}>
+                  Aramayla eşleşen randevu bulunamadı.
+                </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </section>
