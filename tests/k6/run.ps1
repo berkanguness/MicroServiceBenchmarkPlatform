@@ -1,14 +1,15 @@
 param(
   [ValidateSet('smoke','load')][string]$Mode = 'smoke',
-  [ValidateSet('rest','graphql','both')][string]$Protocol = 'rest',
+  [ValidateSet('rest','graphql','grpc','both','all')][string]$Protocol = 'rest',
   [string]$BaseUrl = 'http://127.0.0.1:8080',
   [string]$ManagementUrl = 'http://127.0.0.1:8081',
+  [string]$GrpcUrl = '127.0.0.1:9091',
   [string]$K6 = 'k6',
   [ValidateSet('backend','mock-only')][string]$Evidence = 'backend',
   [string]$EnvironmentRecord
 )
 $ErrorActionPreference = 'Stop'
-if ($Mode -eq 'load' -and $Protocol -eq 'both') { throw 'Yük testi tek protokolle çalışır: rest veya graphql.' }
+if ($Mode -eq 'load' -and $Protocol -in @('both','all')) { throw 'Yük testi tek protokolle çalışır: rest, graphql veya grpc.' }
 $profile = if ($env:PROFILE) { $env:PROFILE } else { 'shakedown' }
 $runId = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $startedAt = (Get-Date).ToString('o')
@@ -20,11 +21,18 @@ function Assert-AbsoluteEndpoint($name, $value) {
   try { $uri = [Uri]$value } catch { throw "$name geçerli mutlak bir URL olmalı: $value" }
   if (!$uri.IsAbsoluteUri -or $uri.Scheme -notin @('http','https')) { throw "$name yalnız http/https mutlak URL olmalı: $value" }
 }
+function Assert-GrpcTarget($value) {
+  if ($value -notmatch '^(\[[0-9a-fA-F:]+\]|[^/:]+):[0-9]{1,5}$') { throw "GrpcUrl host:port biçiminde olmalı: $value" }
+  try { $uri = [Uri]("http://$value") } catch { throw "GrpcUrl geçerli host:port olmalı: $value" }
+  if ($uri.Port -lt 1 -or $uri.Port -gt 65535 -or $uri.AbsolutePath -ne '/') { throw "GrpcUrl geçerli host:port olmalı: $value" }
+}
 Assert-AbsoluteEndpoint 'BaseUrl' $BaseUrl
 Assert-AbsoluteEndpoint 'ManagementUrl' $ManagementUrl
+if ($Protocol -in @('grpc','all')) { Assert-GrpcTarget $GrpcUrl }
 
 $official = $Mode -eq 'load' -and $profile -ne 'shakedown'
 $info = $null
+$environmentHash = $null
 try {
   $info = Invoke-RestMethod "$($ManagementUrl.TrimEnd('/'))/actuator/info" -TimeoutSec 10
   Save-Json (Join-Path $out 'actuator-info.json') $info
@@ -49,6 +57,7 @@ if ($official) {
     if (!$environment.$key) { throw "Ortam kaydında eksik: $key" }
   }
   Save-Json (Join-Path $out 'environment.json') $environment
+  $environmentHash = (Get-FileHash -LiteralPath (Join-Path $out 'environment.json') -Algorithm SHA256).Hash.ToLowerInvariant()
 
   try {
     $ready = Invoke-WebRequest -UseBasicParsing "$($ManagementUrl.TrimEnd('/'))/actuator/health/readiness" -TimeoutSec 10
@@ -80,10 +89,24 @@ if ($official) {
 }
 $version = (& $K6 version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'k6 version komutu başarısız.' }
+$protoDir = (Resolve-Path (Join-Path $PSScriptRoot '..\..\services\CommonProto\src\main\proto')).Path
+if ($official -and $Protocol -eq 'grpc') {
+  $preflightSummary = Join-Path $out 'preflight-grpc-summary.json'
+  $preflightArgs = @('run','-e','PROTOCOL=grpc','-e','PREFLIGHT_ONLY=yes','-e',"GRPC_URL=$GrpcUrl",
+    '-e',"PROTO_DIR=$protoDir",'-e',"SUMMARY_PATH=$preflightSummary",(Join-Path $PSScriptRoot 'smoke.js'))
+  & $K6 @preflightArgs 2>&1 | Tee-Object -FilePath (Join-Path $out 'preflight-grpc.log')
+  if ($LASTEXITCODE -ne 0) { throw 'gRPC S1 sözleşme ön kontrolü başarısız.' }
+  $preflight = Get-Content -LiteralPath $preflightSummary -Raw | ConvertFrom-Json
+  if ($preflight.data.metrics.checks.values.rate -ne 1) { throw 'gRPC S1 sözleşme ön kontrolü geçmedi.' }
+}
 $arguments = @('run','--out',"json=$(Join-Path $out 'raw.json')",'-e',"PROFILE=$profile",'-e',"EVIDENCE=$Evidence",'-e',"RUN_ID=$runId",'-e',"PROTOCOL=$Protocol",'-e',"BASE_URL=$BaseUrl",'-e',"SUMMARY_PATH=$(Join-Path $out 'summary.json')")
+$arguments += @('-e',"K6_VERSION=$version")
 if ($info.build.git.sha) { $arguments += @('-e',"GIT_SHA=$($info.build.git.sha)") }
 if ($info.lab.dataset.checksumSha256) { $arguments += @('-e',"DATASET_CHECKSUM=$($info.lab.dataset.checksumSha256)") }
-$arguments += (Join-Path $PSScriptRoot "$Mode.js")
+if ($environmentHash) { $arguments += @('-e',"ENVIRONMENT_SHA256=$environmentHash") }
+$arguments += @('-e',"GRPC_URL=$GrpcUrl",'-e',"PROTO_DIR=$protoDir")
+$script = if ($Mode -eq 'load' -and $Protocol -eq 'grpc') { 'load-grpc.js' } else { "$Mode.js" }
+$arguments += (Join-Path $PSScriptRoot $script)
 $exit = 1
 try {
   & $K6 @arguments 2>&1 | Tee-Object -FilePath (Join-Path $out 'console.log')
@@ -97,7 +120,7 @@ try {
     }
   }
 } finally {
-  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; exitCode=$exit; startedAt=$startedAt; completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
+  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
 }
 Write-Host "Sonuç klasörü: $out"
 if ($exit -ne 0) { throw "k6 exit code: $exit. Sonuçları inceleyin." }

@@ -2,8 +2,8 @@ export function config(env) {
   const scenario = env.WORKLOAD || 'S1';
   const protocol = env.PROTOCOL || 'rest';
   const profile = env.PROFILE || 'shakedown';
-  if (!['S1', 'S2', 'S2b'].includes(scenario)) throw new Error('WORKLOAD: S1/S2/S2b');
-  if (!['rest', 'graphql'].includes(protocol)) throw new Error('gRPC sözleşmesi bekleniyor. PROTOCOL: rest/graphql');
+  if (!['S1', 'S2', 'S2b', 'S3'].includes(scenario)) throw new Error('WORKLOAD: S1/S2/S2b/S3');
+  if (!['rest', 'graphql', 'grpc'].includes(protocol)) throw new Error('PROTOCOL: rest/graphql/grpc');
   if (scenario === 'S2b' && protocol !== 'graphql') throw new Error('S2b yalnız GraphQL');
   if (!['shakedown', 's1-200', 'low', 'high', 'spike'].includes(profile)) throw new Error('Bilinmeyen PROFILE');
   const positive = (v, label) => { const n = Number(v); if (!Number.isInteger(n) || n <= 0) throw new Error(`${label} pozitif tam sayı olmalı`); return n; };
@@ -32,5 +32,6 @@ export function config(env) {
   const pause = Number(env.THINK_TIME_SECONDS || 0);
   if (!Number.isFinite(pause) || pause < 0) throw new Error('THINK_TIME_SECONDS >=0');
   return { scenario, protocol, profile, warmup, vus, seconds, stages, pause, official,
-    baseUrl: (env.BASE_URL || 'http://127.0.0.1:8080').replace(/\/$/, ''), timeout: env.REQUEST_TIMEOUT || '10s' };
+    baseUrl: (env.BASE_URL || 'http://127.0.0.1:8080').replace(/\/$/, ''),
+    grpcUrl: env.GRPC_URL || '127.0.0.1:9091', timeout: env.REQUEST_TIMEOUT || '10s' };
 }

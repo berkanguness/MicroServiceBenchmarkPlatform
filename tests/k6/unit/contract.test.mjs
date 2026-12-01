@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decode, validate, expectedError, canonical, utf8Bytes, validateContentType } from '../lib/contract.mjs';
+import { decode, validate, expectedError, canonical, utf8Bytes, validateContentType, patientId } from '../lib/contract.mjs';
+import { decodeGrpc, expectedGrpcError } from '../lib/grpc-contract.mjs';
 import { config } from '../lib/config.mjs';
+import { operationScenario } from '../lib/workload.mjs';
 import { fixture } from './fixture.mjs';
 import { validateProbe } from '../preflight.mjs';
 
@@ -60,14 +62,33 @@ test('canonical normalization changes IDs but does not hide changed numeric resu
   assert.deepEqual(canonical({ id: 3, resultValue: 0.5 }), canonical({ resultValue: 0.5, id: '3' }));
   assert.notDeepEqual(canonical({ id: 3, resultValue: 0.5 }), canonical({ id: '3', resultValue: 1 }));
 });
+test('gRPC responses normalize to the shared REST/GraphQL contract', () => {
+  const s1 = fixture('S1');
+  const decodedS1 = decodeGrpc({ status: 0, message: s1 }, 'S1');
+  assert.equal(decodedS1.ok, true);
+  assert.ok(validate(decodedS1.value, 'S1'));
+  const empty = fixture('S1', '2');
+  const emptyGrpc = decodeGrpc({ status: 0, message: { patient: empty.patient } }, 'S1');
+  assert.equal(emptyGrpc.value.latestReport, null);
+  assert.ok(validate(emptyGrpc.value, 'S1', '2'));
+  const history = fixture('S2');
+  const decodedS2 = decodeGrpc({ status: 0, message: history }, 'S2');
+  assert.ok(validate(decodedS2.value, 'S2'));
+  assert.equal(expectedGrpcError({ status: 5 }, 'NOT_FOUND'), true);
+  assert.equal(expectedGrpcError({ status: 3 }, 'INVALID_ARGUMENT'), true);
+  assert.equal(decodeGrpc({ status: 14 }, 'S2').reason, 'grpc_status_14');
+  assert.equal(decodeGrpc({ status: 0, message: {} }, 'S1').ok, false);
+  assert.equal(decodeGrpc({ status: 0, message: history }, 'S2b').ok, false);
+});
 test('UTF-8 counts Turkish and supplementary characters as bytes', () => {
   for (const text of ['Ölçüm', 'ABC', '🧪']) assert.equal(utf8Bytes(text), Buffer.byteLength(text));
 });
-test('measurement cannot silently invent metadata or warmup; gRPC and invalid S2b blocked', () => {
+test('measurement cannot silently invent metadata or warmup; S2b is GraphQL-only', () => {
   assert.throws(() => config({}));
   assert.throws(() => config({ PROFILE: 's1-200', WARMUP_SECONDS: '10' }));
-  assert.throws(() => config({ PROTOCOL: 'grpc', WARMUP_SECONDS: '10' }));
+  assert.equal(config({ PROTOCOL: 'grpc', WARMUP_SECONDS: '10', DURATION_SECONDS: '1' }).grpcUrl, '127.0.0.1:9091');
   assert.throws(() => config({ WORKLOAD: 'S2b', PROTOCOL: 'rest', WARMUP_SECONDS: '10' }));
+  assert.throws(() => config({ WORKLOAD: 'S2b', PROTOCOL: 'grpc', WARMUP_SECONDS: '10' }));
 });
 test('direct k6 permits safe shakedown without evidence but rejects official evidence omission', () => {
   assert.doesNotThrow(() => config({ PROFILE: 'shakedown', WARMUP_SECONDS: '5', DURATION_SECONDS: '10' }));
@@ -81,4 +102,13 @@ test('S1 fixes 200 VU / 120 sec; spike duration validated', () => {
   const env = { PROFILE: 's1-200', WARMUP_SECONDS: '10', RUN_ID: 'test', GIT_SHA: 'a'.repeat(40), DATASET_CHECKSUM: 'b'.repeat(64), READY_FOR_MEASUREMENT: 'yes', EVIDENCE: 'backend' };
   const c = config(env); assert.equal(c.vus, 200); assert.equal(c.seconds, 120);
   assert.throws(() => config({ ...env, PROFILE: 'spike', DURATION_SECONDS: '10', SPIKE_STAGES: '[{"seconds":5,"target":500}]' }));
+});
+test('S3 alternates the same S1/S2 mix deterministically across protocols', () => {
+  const scenarios = Array.from({ length: 6 }, (_, iteration) => operationScenario('S3', iteration));
+  assert.deepEqual(scenarios, ['S1', 'S2', 'S1', 'S2', 'S1', 'S2']);
+  assert.deepEqual(scenarios.map(patientId), ['3', '1', '3', '1', '3', '1']);
+  assert.equal(operationScenario('S1', 0), 'S1');
+  assert.throws(() => operationScenario('S3', -1));
+  assert.doesNotThrow(() => config({ WORKLOAD: 'S3', PROTOCOL: 'grpc', PROFILE: 'shakedown',
+    WARMUP_SECONDS: '5', DURATION_SECONDS: '10' }));
 });

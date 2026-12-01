@@ -1,4 +1,4 @@
-# QA deney planı — 21 Kasım 2026
+# QA deney planı — 1 Aralık 2026
 
 Durum: ekip görüşmesine sunulan öneri. Aşağıdaki öneri değerler onaylanmış deney koşulları değildir; backend benchmark sonucu üretilmedi. Takip: #29, #31, #32, #33.
 
@@ -6,7 +6,7 @@ Durum: ekip görüşmesine sunulan öneri. Aşağıdaki öneri değerler onaylan
 
 - Talimat Rev.2: S1 her protokol için 200 VU ve 120 saniye; ısınma dışarıda. S2 hasta 1 için 100 rapor / 1000 sonuç. S2b yalnız GraphQL testName/resultValue alanlarıyla ayrı deney.
 - Backend sözleşmesi: S1 hasta 3 / son rapor 101 / 10 kalem; hasta 2 boş; 1001 bulunamadı. Seed 4912026, 1000 hasta / 10080 rapor / 100800 kalem; kampanya öncesinde full verification gerekir.
-- k6 doğrudan LabResultService'i ölçer. BFF/UI zamanları ayrı tutulur. GraphQL ve REST başarı durumları yanında içerik doğruluğu aranır; gRPC gelince aynı veri normalizasyonu gerekir.
+- k6 doğrudan LabResultService'i ölçer. BFF/UI zamanları ayrı tutulur. REST/GraphQL/gRPC başarı durumları ve içerik doğruluğu ortak ağaçta kontrol edilir.
 - Ana gecikme qa_operation_ms p95/p99; toplam ve başarılı RPS, hata oranı ayrı. Isınmayı içerebilen http_* metrikleriyle karıştırılmaz. İstemci doğrulama maliyeti ve k6 kaynak tüketimi raporlanır.
 - HTTP yanıt gövdesi baytı, protobuf serileştirilmiş mesaj boyutu ve ağ giriş/çıkışı farklı büyüklüklerdir. Serileştirme süresi ayrıca ölçülmeden çıkarılamaz.
 
@@ -43,6 +43,19 @@ En az 5 rastgele sıralı açık/kapalı çift önerilir. bench/bench-nomon yan�
 Gecikme farkı = 100 × (p95_açık / p95_kapalı − 1). Kapasite kaybı = 100 × (başarılıRPS_kapalı − başarılıRPS_açık) / başarılıRPS_kapalı. Sıfır payda varsa oran raporlanmaz. Hangi ölçütün %3 gereksinimini temsil ettiği danışman/ekiple belirlenir. Her çift, değişkenlik ve örnek sayısı gösterilir; tek koşuyla %3 sağlandı denmez.
 
 DB kesintisi ve istemci iptali izole ortamda backend/Doruk koordinasyonuyla, normal benchmark dışında yapılır. Beklenen hata kodu, hata süresi, bağlantı/havuz toparlanması ve sonraki başarılı istek kaydedilir. Veri silme/reset komutu QA planının parçası değildir.
+
+## Danışman talebi: ek senaryo adayları
+
+Bu adaylar zorunlu kabul ölçütlerinden ayrıdır. Süre, tekrar ve cache kararları onaylanmadan resmi ölçüm sayılmaz.
+
+| Aday | Amaç ve karşılaştırma | Kod / bağımlılık | Karar |
+|---|---|---|---|
+| E1 — S3 karışık okuma | S1/hasta 3 ve S2/hasta 1 isteklerini global iterasyon sırasıyla 50/50 karıştırıp REST/GraphQL/gRPC'de aynı diziyi karşılaştırır; karışık API kullanımındaki toplam p95/RPS'yi inceler. | Yalnız QA kodu; yük betikleri ve sözleşme doğrulaması hazır. | İsteğe bağlı; her protokol için aynı dataset/profil/süre gerekli. |
+| E2 — Uzun süreli S2 soak | 50 VU altında 10 dakika boyunca S2; amaç peak kapasite değil, hata/gecikme ile CPU/RAM telemetrisindeki zaman içi kaymayı gözlemlemek. | Mevcut `low` profili ve `DURATION_SECONDS` yeterli; canlı ortam ve telemetri Doruk/Berkay'a bağlı. | Süre ve tekrar danışman/ekiple onaylanana kadar öneri. |
+| E3 — Sıcak/soğuk cache karşılaştırması | Aynı S2 yükünü tanımlanmış soğuk ve ısınmış cache koşullarında üç protokol için karşılaştırır. | QA kodu yeterli; cache durumu ve güvenli restart kuralı Doruk/Berkay tarafından sağlanmalı. | Cache kontrolü kanıtlanana kadar beklemede; DB/OS cache'in temizlendiği varsayılmaz. |
+| Reddedilen — 10/100/1000 sonuç payload ölçeği | Payload boyutunun latency/RPS etkisini ölçer. | Mevcut S2 sözleşmesi sabit 100 rapor/1000 sonuç döndürüyor; limit/paging backend değişikliği ister. | Bu QA çalışmasında uygulanmayacak. |
+
+Mevcut spike sonrasında düşük yüke dönüş aşaması zaten vardır; bu yüzden ayrı spike tekrarı ek senaryo sayılmadı. “Recovery süresi” sınıflandırması için kabul eşiği ve pencere danışmanla ayrıca tanımlanmalıdır.
 
 ## Eksik telemetri
 
