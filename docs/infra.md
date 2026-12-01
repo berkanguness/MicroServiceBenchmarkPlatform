@@ -31,8 +31,8 @@ docker compose down       # durdur (veri korunur)
 
 | Servis | Adres | Not |
 |---|---|---|
-| Prometheus | http://localhost:9090 | Metrikleri toplar (15 sn'de bir). Targets: Status → Targets |
-| cAdvisor | http://localhost:8082 | Konteyner CPU / RAM / ağ metriklerini üretir |
+| Prometheus | http://localhost:9090 | Metrikleri toplar (15 sn'de bir, 7 gün saklanır). Targets: Status → Targets. Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
+| cAdvisor | http://localhost:8082 | Konteyner CPU / RAM / ağ metriklerini üretir. Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 | Grafana | http://localhost:3000 | Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 
 ## Grafana'ya giriş
@@ -51,4 +51,4 @@ docker compose down       # durdur (veri korunur)
 - Dashboard'da konteynerler `lab-grafana` gibi adlarıyla görünür. Ağ trafiği konteyner başına (`eth0`, gelen ve giden) ölçülür.
 
 ## Ortamı tamamen sıfırlama
-`docker compose down -v` tüm volume'ları siler (PostgreSQL ve Grafana verisi dahil). Sadece gerçekten sıfırdan başlamak istediğinde kullan, sonra `docker compose up -d` ile yeniden kur.
+`docker compose down -v` tüm volume'ları siler (PostgreSQL, Prometheus ve Grafana verisi dahil). Sadece gerçekten sıfırdan başlamak istediğinde kullan, sonra `docker compose up -d` ile yeniden kur.

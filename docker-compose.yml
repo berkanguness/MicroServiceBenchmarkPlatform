@@ -5,9 +5,9 @@ services:
     environment:
       POSTGRES_DB: labdb
       POSTGRES_USER: lab
-      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:?LAB_DB_PASSWORD .env içinde tanımlı olmalı}
     ports:
-        - "127.0.0.1:5432:5432"
+        - "127.0.0.1:5432:5432" 
     command: postgres -c max_connections=100 -c shared_buffers=256MB
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U lab -d labdb"]
@@ -20,10 +20,17 @@ services:
   prometheus:
     image: prom/prometheus:v3.0.0
     container_name: lab-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - lab-prom-data:/prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
+    cpus: 0.5
+    mem_limit: 512m
 
   cadvisor:
     image: ghcr.io/google/cadvisor:v0.61.1
@@ -31,13 +38,19 @@ services:
     command:
       - "--docker=unix:///rootfs/run/docker.sock"
       - "--containerd=/rootfs/run/containerd/containerd.sock"
+      - "--docker_only=true"
+      - "--housekeeping_interval=15s"
+      - "--store_container_labels=false"
+      - "--whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     ports:
-      - "8082:8080"
+      - "127.0.0.1:8082:8080"
+    cpus: 0.5
+    mem_limit: 512m
 
   grafana:
     image: grafana/grafana:11.3.0
@@ -58,3 +71,4 @@ services:
 volumes:
   lab-pgdata:
   lab-grafana-data:
+  lab-prom-data:
