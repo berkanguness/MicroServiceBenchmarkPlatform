@@ -42,6 +42,8 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
   assert.match(separateConditions.stdout, /"10s"/);
   assert.match(separateConditions.stdout, /"20s"/);
   try {
+    writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, scenario: 'S3', profile: 'low', vus: 50 } }));
+    assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 0);
     const legacy = { ...valid, schemaVersion: 1 };
     delete legacy.environmentRecordSha256;
     delete legacy.k6Version;

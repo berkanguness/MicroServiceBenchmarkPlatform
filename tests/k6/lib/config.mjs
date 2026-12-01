@@ -2,7 +2,7 @@ export function config(env) {
   const scenario = env.WORKLOAD || 'S1';
   const protocol = env.PROTOCOL || 'rest';
   const profile = env.PROFILE || 'shakedown';
-  if (!['S1', 'S2', 'S2b'].includes(scenario)) throw new Error('WORKLOAD: S1/S2/S2b');
+  if (!['S1', 'S2', 'S2b', 'S3'].includes(scenario)) throw new Error('WORKLOAD: S1/S2/S2b/S3');
   if (!['rest', 'graphql', 'grpc'].includes(protocol)) throw new Error('PROTOCOL: rest/graphql/grpc');
   if (scenario === 'S2b' && protocol !== 'graphql') throw new Error('S2b yalnız GraphQL');
   if (!['shakedown', 's1-200', 'low', 'high', 'spike'].includes(profile)) throw new Error('Bilinmeyen PROFILE');

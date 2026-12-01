@@ -4,6 +4,7 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 import { config } from './lib/config.mjs';
 import { request } from './lib/client.mjs';
 import { decode, validate, patientId, utf8Bytes, validateContentType } from './lib/contract.mjs';
+import { operationScenario } from './lib/workload.mjs';
 
 const c = config(__ENV);
 if (c.protocol === 'grpc') throw new Error('gRPC için load-grpc.js kullanın.');
@@ -28,16 +29,17 @@ export const options = {
 };
 
 export default function () {
+  const workload = operationScenario(c.scenario, exec.scenario.iterationInTest);
   const sinceStart = (Date.now() - exec.scenario.startTime) / 1000;
   const measured = sinceStart >= c.warmup && sinceStart < c.warmup + c.seconds;
   const start = Date.now();
   if (measured) started.add(1);
-  const response = request(c.protocol, c.scenario, patientId(c.scenario), c.baseUrl, c.timeout);
+  const response = request(c.protocol, workload, patientId(workload), c.baseUrl, c.timeout);
   const elapsed = Date.now() - start; // validation and parsing deliberately outside timing
   if (measured) {
-    const result = decode(c.protocol, response.status, response.body, c.scenario);
+    const result = decode(c.protocol, response.status, response.body, workload);
     const contentTypeOK = validateContentType(response.headers, c.protocol);
-    const ok = result.ok && contentTypeOK && validate(result.value, c.scenario);
+    const ok = result.ok && contentTypeOK && validate(result.value, workload);
     operations.add(1); successes.add(ok ? 1 : 0); failures.add(!ok); latency.add(elapsed);
     if (!ok) reasons.add(1, { reason: !contentTypeOK ? 'incorrect_content_type' : result.ok ? 'invalid_content' : result.reason });
     if (ok && typeof response.body === 'string') bytes.add(utf8Bytes(response.body));

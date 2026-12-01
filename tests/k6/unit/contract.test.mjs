@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decode, validate, expectedError, canonical, utf8Bytes, validateContentType } from '../lib/contract.mjs';
+import { decode, validate, expectedError, canonical, utf8Bytes, validateContentType, patientId } from '../lib/contract.mjs';
 import { decodeGrpc, expectedGrpcError } from '../lib/grpc-contract.mjs';
 import { config } from '../lib/config.mjs';
+import { operationScenario } from '../lib/workload.mjs';
 import { fixture } from './fixture.mjs';
 import { validateProbe } from '../preflight.mjs';
 
@@ -101,4 +102,13 @@ test('S1 fixes 200 VU / 120 sec; spike duration validated', () => {
   const env = { PROFILE: 's1-200', WARMUP_SECONDS: '10', RUN_ID: 'test', GIT_SHA: 'a'.repeat(40), DATASET_CHECKSUM: 'b'.repeat(64), READY_FOR_MEASUREMENT: 'yes', EVIDENCE: 'backend' };
   const c = config(env); assert.equal(c.vus, 200); assert.equal(c.seconds, 120);
   assert.throws(() => config({ ...env, PROFILE: 'spike', DURATION_SECONDS: '10', SPIKE_STAGES: '[{"seconds":5,"target":500}]' }));
+});
+test('S3 alternates the same S1/S2 mix deterministically across protocols', () => {
+  const scenarios = Array.from({ length: 6 }, (_, iteration) => operationScenario('S3', iteration));
+  assert.deepEqual(scenarios, ['S1', 'S2', 'S1', 'S2', 'S1', 'S2']);
+  assert.deepEqual(scenarios.map(patientId), ['3', '1', '3', '1', '3', '1']);
+  assert.equal(operationScenario('S1', 0), 'S1');
+  assert.throws(() => operationScenario('S3', -1));
+  assert.doesNotThrow(() => config({ WORKLOAD: 'S3', PROTOCOL: 'grpc', PROFILE: 'shakedown',
+    WARMUP_SECONDS: '5', DURATION_SECONDS: '10' }));
 });

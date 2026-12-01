@@ -5,6 +5,7 @@ import { config } from './lib/config.mjs';
 import { patientId, validate } from './lib/contract.mjs';
 import { decodeGrpc } from './lib/grpc-contract.mjs';
 import { connectGrpc, requestGrpc } from './lib/grpc-client.js';
+import { operationScenario } from './lib/workload.mjs';
 
 const c = config({ ...__ENV, PROTOCOL: 'grpc' });
 const started = new Counter('qa_started');
@@ -29,15 +30,16 @@ export const options = {
 
 export default function () {
   if (__ITER === 0) connectGrpc(c.grpcUrl, c.timeout);
+  const workload = operationScenario(c.scenario, exec.scenario.iterationInTest);
   const sinceStart = (Date.now() - exec.scenario.startTime) / 1000;
   const measured = sinceStart >= c.warmup && sinceStart < c.warmup + c.seconds;
   if (measured) started.add(1);
   const start = Date.now();
-  const response = requestGrpc(c.scenario, patientId(c.scenario), c.timeout);
+  const response = requestGrpc(workload, patientId(workload), c.timeout);
   const elapsed = Date.now() - start;
   if (measured) {
-    const result = decodeGrpc(response, c.scenario);
-    const ok = result.ok && validate(result.value, c.scenario);
+    const result = decodeGrpc(response, workload);
+    const ok = result.ok && validate(result.value, workload);
     operations.add(1);
     successes.add(ok ? 1 : 0);
     failures.add(!ok);
