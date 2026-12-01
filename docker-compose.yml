@@ -16,6 +16,28 @@ services:
       retries: 10
     volumes:
       - lab-pgdata:/var/lib/postgresql/data
+  lab-result-service:
+    build:
+      context: .
+      dockerfile: services/LabResultService/Dockerfile
+    container_name: lab-result-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PASSWORD: ${LAB_DB_PASSWORD:?LAB_DB_PASSWORD .env içinde tanımlı olmalı}
+      SPRING_PROFILES_ACTIVE: bench,seed
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9091:9091"
+      - "127.0.0.1:8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 40s      
 
   prometheus:
     image: prom/prometheus:v3.0.0
