@@ -5,7 +5,7 @@ Talimat Rev.2 adım 5–11 ve implementation-contract §7 esas alınmıştır. R
 ## Dosyalar
 
 - `smoke.js`: S1/S2, boş hasta, protokol hata eşlemeleri, S2b ve REST/GraphQL/gRPC cevap eşdeğerliği. `PROTOCOL=all` üç protokolü smoke eder.
-- `load.js` / `load-grpc.js`: S1/S2/S2b (S2b yalnız GraphQL); ayrı ısınma penceresi, ölçülen operasyon metrikleri, sabit 50/200/500 VU ve yapılandırılabilir spike.
+- `load.js` / `load-grpc.js`: S1/S2/S2b (S2b yalnız GraphQL) ve isteğe bağlı S3 karışık iş yükü; ayrı ısınma penceresi, ölçülen operasyon metrikleri, sabit 50/200/500 VU ve yapılandırılabilir spike.
 - `run.ps1`: tarihli sonuç klasörü, ham k6 çıktısı, özet, konsol, çıkış kodu ve varsa `/actuator/info` kaydı.
 - `summarize.mjs`: gerçek ölçüm özetlerini CSV'ye çevirir; mock, smoke ve shakedown kayıtlarını reddeder. `--compare` aynı iş yükü, commit, veri ve ortam kaydındaki tekrarlar için protokol başına p95/p99 medyanı ve aralığı üretir. CPU/RAM/ağ ölçülmeden sıfır yazılmaz.
 - `unit/`: test kodunun doğrulanması için sentetik fixture ve loopback mock; proje verisi değildir.
@@ -88,6 +88,38 @@ $env:READY_FOR_MEASUREMENT='yes' # ön koşulları gerçekten kontrol ettikten s
 Diğer profiller: `low` = 50 VU, `high` = 500 VU; her ikisinde `DURATION_SECONDS` açıkça girilir. S2 de REST/GraphQL/gRPC ile, S2b yalnız GraphQL ile çalışır. `spike` için başlangıç `VUS`, toplam `DURATION_SECONDS` ve `SPIKE_STAGES='[{"seconds":...,"target":...},...]'` gerekir; toplam süre tutarsızsa kod durur. Spike profili kararlaştırılmadan sayı uydurulmaz. `s1-200`, `low`, `shakedown` sıfır işlem hatası ister; high/spike yalnız işlem oluşmasını ister, doyma hataları raporda değerlendirilir. Mutlak p95 hedefi belgede yoktur, eklenmedi.
 
 Tek protokol bir seferde çalıştırılır. Ana hedef doğrudan LabResultService'tir; BFF/UI ayrı deneydir. S2b yalnız GraphQL'dir; S2 tam alanlarla aynı sonuç tablosunda eşdeğer deney diye karıştırılmaz.
+
+## İsteğe bağlı ek senaryo — S3 karışık okuma
+
+S3 resmi gereksinimlerin dışındadır. Her k6 senaryo iterasyonu küresel sıra numarasına göre S1/hasta 3 ve S2/hasta 1 arasında dönüşümlü seçim yapar; REST, GraphQL ve gRPC aynı 50/50 isteği alır. S1/S2 sonuçları kendi sözleşmeleriyle doğrulanır, fakat ana p95/RPS özetleri karışık iş yükünün toplamıdır. Aynı profil, veri, süre ve bekleme politikasıyla protokol başına ayrı koşu yapılır.
+
+```powershell
+$env:PROFILE='low'
+$env:WORKLOAD='S3'
+$env:DURATION_SECONDS='120' # süre ekip/danışman onayıyla belirlenmeli
+$env:WARMUP_SECONDS='<onaylanmış saniye>'
+$env:THINK_TIME_SECONDS='<onaylanmış değer>'
+$env:READY_FOR_MEASUREMENT='yes'
+./tests/k6/run.ps1 -Mode load -Protocol rest -BaseUrl http://HOST:8080 -ManagementUrl http://HOST:8081 -EnvironmentRecord ./environment.actual.json
+```
+
+GraphQL ve gRPC kolları için aynı komut `-Protocol graphql` veya `-Protocol grpc -GrpcUrl HOST:9091` ile sırayla çalıştırılır. S3 henüz canlı backend'de doğrulanmadı; S1/S2 smoke/eşdeğerlik giriş kapıları yine geçerlidir.
+
+## İsteğe bağlı ek senaryo — S2 soak
+
+10 dakikalık 50 VU soak yalnızca süre önerisidir; danışman/ekip onayı olmadan resmi sabit sayılmaz. Mevcut `low` profili ve yük betikleri ek backend kodu olmadan çalıştırabilir:
+
+```powershell
+$env:PROFILE='low'
+$env:WORKLOAD='S2'
+$env:DURATION_SECONDS='600'
+$env:WARMUP_SECONDS='<onaylanmış saniye>'
+$env:THINK_TIME_SECONDS='<onaylanmış değer>'
+$env:READY_FOR_MEASUREMENT='yes'
+./tests/k6/run.ps1 -Mode load -Protocol rest -BaseUrl http://HOST:8080 -ManagementUrl http://HOST:8081 -EnvironmentRecord ./environment.actual.json
+```
+
+GraphQL ve gRPC koşuları aynı ortam politikasıyla ayrı çalıştırılır. Amaç uzun süreli kararlılık ve telemetri eğilimidir; kısa yük testleriyle aynı sonuç olarak değerlendirilmez.
 
 ## Metrikleri doğru okuma
 

@@ -44,3 +44,12 @@ Sınır ve format kontrolleri QA-20..24 sentetik birim testleriyle kapsanır; bu
 - #56 frontend performans ekranı merge edildi; ekran iki REST endpoint'i sırayla 5/10/25 kere çağırıyor. Üç protokolü veya k6 load runner'ını başlatmıyor; S1 endpoint'i hasta 1 kullanıyor, sözleşmede hasta 3.
 - QA gRPC kodu S1/S2 ve eşdeğerlik için hazır; gerçek koşu ve QA-01/10–17/19 doğrulanmadı. QA-18/19 frontend/API koordinasyonu ister.
 - Güncel yöntem ve onaysız öneriler DENEY-PLANI.md'de ayrı tutulur. Gerçek testler ancak çalışan ortamda metadata, seed ve readiness doğrulandıktan sonra başlar.
+
+## Danışman talebi — isteğe bağlı senaryo
+
+| ID | Senaryo | Durum | Not |
+|---|---|---|---|
+| EXT-01 | S3: S1/hasta 3 ve S2/hasta 1 karışık okuma, eşit protokol dağılımı | QA betikleri hazır; canlı test bekliyor | Zorunlu gereksinimlere eklenmez; koşu öncesi süre/profil onayı gerekir. |
+| EXT-02 | 50 VU, 10 dakikalık S2 soak | Mevcut runner ile uygulanabilir | Süre ve telemetri kapsamı onay bekliyor. |
+| EXT-03 | Kontrollü sıcak/soğuk cache karşılaştırması | Ortam kontrolü bekliyor | Cache durumu kanıtlanmadan çalıştırılmamalı. |
+| EXT-04 | 10/100/1000 sonuç payload ölçeği | Uygulanmadı | Mevcut backend sorgusu sonuç sayısını seçemiyor; backend değişikliği gerektirir. |

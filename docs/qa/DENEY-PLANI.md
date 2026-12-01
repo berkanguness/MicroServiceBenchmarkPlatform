@@ -44,6 +44,19 @@ Gecikme farkı = 100 × (p95_açık / p95_kapalı − 1). Kapasite kaybı = 100 
 
 DB kesintisi ve istemci iptali izole ortamda backend/Doruk koordinasyonuyla, normal benchmark dışında yapılır. Beklenen hata kodu, hata süresi, bağlantı/havuz toparlanması ve sonraki başarılı istek kaydedilir. Veri silme/reset komutu QA planının parçası değildir.
 
+## Danışman talebi: ek senaryo adayları
+
+Bu adaylar zorunlu kabul ölçütlerinden ayrıdır. Süre, tekrar ve cache kararları onaylanmadan resmi ölçüm sayılmaz.
+
+| Aday | Amaç ve karşılaştırma | Kod / bağımlılık | Karar |
+|---|---|---|---|
+| E1 — S3 karışık okuma | S1/hasta 3 ve S2/hasta 1 isteklerini global iterasyon sırasıyla 50/50 karıştırıp REST/GraphQL/gRPC'de aynı diziyi karşılaştırır; karışık API kullanımındaki toplam p95/RPS'yi inceler. | Yalnız QA kodu; yük betikleri ve sözleşme doğrulaması hazır. | İsteğe bağlı; her protokol için aynı dataset/profil/süre gerekli. |
+| E2 — Uzun süreli S2 soak | 50 VU altında 10 dakika boyunca S2; amaç peak kapasite değil, hata/gecikme ile CPU/RAM telemetrisindeki zaman içi kaymayı gözlemlemek. | Mevcut `low` profili ve `DURATION_SECONDS` yeterli; canlı ortam ve telemetri Doruk/Berkay'a bağlı. | Süre ve tekrar danışman/ekiple onaylanana kadar öneri. |
+| E3 — Sıcak/soğuk cache karşılaştırması | Aynı S2 yükünü tanımlanmış soğuk ve ısınmış cache koşullarında üç protokol için karşılaştırır. | QA kodu yeterli; cache durumu ve güvenli restart kuralı Doruk/Berkay tarafından sağlanmalı. | Cache kontrolü kanıtlanana kadar beklemede; DB/OS cache'in temizlendiği varsayılmaz. |
+| Reddedilen — 10/100/1000 sonuç payload ölçeği | Payload boyutunun latency/RPS etkisini ölçer. | Mevcut S2 sözleşmesi sabit 100 rapor/1000 sonuç döndürüyor; limit/paging backend değişikliği ister. | Bu QA çalışmasında uygulanmayacak. |
+
+Mevcut spike sonrasında düşük yüke dönüş aşaması zaten vardır; bu yüzden ayrı spike tekrarı ek senaryo sayılmadı. “Recovery süresi” sınıflandırması için kabul eşiği ve pencere danışmanla ayrıca tanımlanmalıdır.
+
 ## Eksik telemetri
 
 PR #26 Docker Desktop ağ paneli tüm Docker ortamını gösteriyor; tek servis trafiği sayılmaz. Gelen ve giden ağ için hangi hedefin ölçüleceği, p95/p99/RPS panelleri ve uygulama scrape hedefi görüşmede kesinleşmelidir. CPU/RAM/ağ elde edilmediyse null/bekliyor olarak kalır.
