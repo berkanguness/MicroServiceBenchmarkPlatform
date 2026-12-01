@@ -6,15 +6,20 @@ import { pathToFileURL } from 'node:url';
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export function validateSummary(r, path = 'summary') {
   if (!isObject(r)) throw new Error(`${path}: summary JSON object required`);
-  if (r.schemaVersion !== 1) throw new Error(`${path}: unsupported schemaVersion`);
+  if (![1, 2].includes(r.schemaVersion)) throw new Error(`${path}: unsupported schemaVersion`);
   if (r.kind === 'http-smoke') throw new Error(`${path}: smoke runs cannot enter benchmark CSV`);
   if (r.evidence !== 'backend') throw new Error(`${path}: mock results cannot enter benchmark CSV`);
   if (!isObject(r.config) || r.config.official !== true) throw new Error(`${path}: only official measurement summaries allowed`);
   if (['smoke', 'shakedown'].includes(r.config.profile)) throw new Error(`${path}: smoke/shakedown runs cannot enter benchmark CSV`);
-  if (!['rest', 'graphql'].includes(r.config.protocol) || !['S1', 'S2', 'S2b'].includes(r.config.scenario)) throw new Error(`${path}: malformed protocol/scenario`);
+  if (!['rest', 'graphql', 'grpc'].includes(r.config.protocol) || !['S1', 'S2', 'S2b'].includes(r.config.scenario)
+      || (r.config.protocol === 'grpc' && r.config.scenario === 'S2b')) throw new Error(`${path}: malformed protocol/scenario`);
   if (!r.runId || !r.gitSha || !r.datasetChecksum) throw new Error(`${path}: runId/gitSha/datasetChecksum required`);
   if (!/^[0-9a-f]{7,40}$/i.test(r.gitSha)) throw new Error(`${path}: malformed gitSha`);
   if (!/^[0-9a-f]{64}$/i.test(r.datasetChecksum)) throw new Error(`${path}: malformed datasetChecksum`);
+  if (r.schemaVersion === 2) {
+    if (!/^[0-9a-f]{64}$/i.test(r.environmentRecordSha256)) throw new Error(`${path}: malformed environment record SHA-256`);
+    if (typeof r.k6Version !== 'string' || !r.k6Version.trim()) throw new Error(`${path}: k6Version required`);
+  }
   if (r.status !== 'completed' || r.thresholdsPassed !== true || r.incompleteOperations !== 0 || !(r.totalOperations > 0)) {
     throw new Error(`${path}: failed/incomplete run cannot enter comparison CSV; review raw output separately`);
   }
@@ -50,9 +55,70 @@ export function validateSummary(r, path = 'summary') {
 const paths = process.argv.slice(2);
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const validateOnly = paths[0] === '--validate';
-  const summaryPaths = validateOnly ? paths.slice(1) : paths;
+  const compareRuns = paths[0] === '--compare';
+  const summaryPaths = validateOnly || compareRuns ? paths.slice(1) : paths;
   if (!summaryPaths.length) throw new Error(validateOnly ? 'summary JSON path required' : 'load summary JSON paths required');
-  const columns = ['runId', 'protocol', 'workload', 'profile', 'gitSha', 'datasetChecksum', 'totalOperations', 'successfulOperations', 'totalRps', 'successfulRps', 'errorPercent', 'p95ms', 'p99ms', 'cpu', 'ramMiB', 'networkBytes'];
+  if (compareRuns) {
+    const median = values => {
+      const sorted = values.slice().sort((a, b) => a - b);
+      const middle = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    };
+    const range = values => [Math.min(...values), Math.max(...values)];
+    const summaries = summaryPaths.map(path => {
+      let value;
+      try { value = JSON.parse(readFileSync(path, 'utf8')); }
+      catch (error) { if (error instanceof SyntaxError) throw new Error(`${path}: malformed summary JSON`); throw error; }
+      const summary = validateSummary(value, path);
+      if (summary.schemaVersion !== 2) throw new Error(`${path}: comparison requires schemaVersion 2 environment and k6 metadata`);
+      return summary;
+    });
+    const groups = new Map();
+    for (const summary of summaries) {
+      const config = summary.config;
+      const key = JSON.stringify([config.scenario, config.profile, config.vus, config.seconds, config.warmup,
+        config.pause, config.timeout, config.stages ?? null, summary.gitSha, summary.datasetChecksum,
+        summary.environmentRecordSha256, summary.k6Version]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(summary);
+    }
+    const columns = ['workload', 'profile', 'vus', 'seconds', 'warmupSeconds', 'thinkTimeSeconds', 'requestTimeout',
+      'spikeStages', 'gitSha', 'datasetChecksum', 'environmentRecordSha256', 'k6Version', 'protocol', 'runCount',
+      'p95MedianMs', 'p95MinMs', 'p95MaxMs',
+      'p99MedianMs', 'p99MinMs', 'p99MaxMs', 'successfulRpsMedian', 'successfulRpsMin', 'successfulRpsMax',
+      'errorPercentMedian', 'errorPercentMin', 'errorPercentMax', 'averageHttpResponseBodyBytesMedian'];
+    const rows = [];
+    for (const [key, runs] of groups) {
+      const [workload, profile, vus, seconds, warmup, pause, timeout, stages, gitSha, datasetChecksum,
+        environmentRecordSha256, k6Version] = JSON.parse(key);
+      const protocols = new Map();
+      for (const run of runs) {
+        if (!protocols.has(run.config.protocol)) protocols.set(run.config.protocol, []);
+        protocols.get(run.config.protocol).push(run);
+      }
+      for (const [protocol, protocolRuns] of protocols) {
+        const p95 = protocolRuns.map(r => r.data.metrics.qa_operation_ms.values['p(95)']);
+        const p99 = protocolRuns.map(r => r.data.metrics.qa_operation_ms.values['p(99)']);
+        const rps = protocolRuns.map(r => r.successfulRps);
+        const error = protocolRuns.map(r => r.data.metrics.qa_failure_rate.values.rate * 100);
+        const bodyBytes = protocolRuns.map(r => r.data.metrics.qa_http_response_body_bytes?.values?.avg)
+          .filter(Number.isFinite);
+        const p95Range = range(p95), p99Range = range(p99), rpsRange = range(rps), errorRange = range(error);
+        rows.push({ workload, profile, vus, seconds, warmupSeconds: warmup, thinkTimeSeconds: pause,
+          requestTimeout: timeout, spikeStages: stages ? JSON.stringify(stages) : null, gitSha, datasetChecksum,
+          environmentRecordSha256, k6Version, protocol, runCount: protocolRuns.length,
+          p95MedianMs: median(p95), p95MinMs: p95Range[0], p95MaxMs: p95Range[1],
+          p99MedianMs: median(p99), p99MinMs: p99Range[0], p99MaxMs: p99Range[1],
+          successfulRpsMedian: median(rps), successfulRpsMin: rpsRange[0], successfulRpsMax: rpsRange[1],
+          errorPercentMedian: median(error), errorPercentMin: errorRange[0], errorPercentMax: errorRange[1],
+          averageHttpResponseBodyBytesMedian: bodyBytes.length ? median(bodyBytes) : null });
+      }
+    }
+    console.log([columns.join(','), ...rows.map(row => columns.map(k =>
+      row[k] == null ? '' : `"${String(row[k]).replaceAll('"', '""')}"`).join(','))].join('\n'));
+    process.exit(0);
+  }
+  const columns = ['runId', 'protocol', 'workload', 'profile', 'gitSha', 'datasetChecksum', 'environmentRecordSha256', 'k6Version', 'totalOperations', 'successfulOperations', 'totalRps', 'successfulRps', 'errorPercent', 'p95ms', 'p99ms', 'averageHttpResponseBodyBytes', 'cpu', 'ramMiB', 'networkBytes'];
   const rows = summaryPaths.map(path => {
     let r;
     try { r = validateSummary(JSON.parse(readFileSync(path, 'utf8')), path); }
@@ -61,6 +127,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const m = r.data.metrics;
     const row = { ...r, protocol: r.config.protocol, workload: r.config.scenario, profile: r.config.profile,
       errorPercent: m.qa_failure_rate.values.rate * 100,
+      averageHttpResponseBodyBytes: m.qa_http_response_body_bytes?.values?.avg ?? null,
       p95ms: m.qa_operation_ms.values['p(95)'], p99ms: m.qa_operation_ms.values['p(99)'] };
     return columns.map(k => row[k] == null ? '' : `"${String(row[k]).replaceAll('"', '""')}"`).join(',');
   });

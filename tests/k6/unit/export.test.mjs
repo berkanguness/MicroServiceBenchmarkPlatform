@@ -9,18 +9,49 @@ import { fileURLToPath } from 'node:url';
 test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ym491-export-'));
   const file = join(dir, 'summary.json');
+  const secondFile = join(dir, 'summary-second.json');
+  const differentTimeoutFile = join(dir, 'summary-different-timeout.json');
   const script = fileURLToPath(new URL('../summarize.mjs', import.meta.url));
-  const sha = 'a'.repeat(40), checksum = 'b'.repeat(64);
-  const valid = { schemaVersion: 1, evidence: 'backend', config: { official: true, protocol: 'rest', scenario: 'S1', profile: 's1-200', seconds: 10 },
+  const sha = 'a'.repeat(40), checksum = 'b'.repeat(64), environmentHash = 'c'.repeat(64);
+  const valid = { schemaVersion: 2, evidence: 'backend', config: { official: true, protocol: 'rest', scenario: 'S1', profile: 's1-200', seconds: 10, vus: 200, warmup: 15, pause: 0, timeout: '10s' },
     runId: '20261120-120000', gitSha: sha, datasetChecksum: checksum, startedOperations: 10,
+    environmentRecordSha256: environmentHash, k6Version: 'k6 v2.3.0',
     status: 'completed', thresholdsPassed: true, incompleteOperations: 0, totalOperations: 10, successfulOperations: 10, totalRps: 1, successfulRps: 1,
     cpu: null, ramMiB: null, networkBytes: null, data: { metrics: {
       qa_operations: { values: { count: 10 } }, qa_successes: { values: { count: 10 } },
-      qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(95)': 12, 'p(99)': 14 } } } } };
+      qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(95)': 12, 'p(99)': 14 } },
+      qa_http_response_body_bytes: { values: { avg: 100 } } } } };
   writeFileSync(file, JSON.stringify(valid));
   const validateResult = spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' });
   assert.equal(validateResult.status, 0);
+  const second = { ...valid, runId: '20261120-121000', totalOperations: 20, successfulOperations: 20,
+    startedOperations: 20, totalRps: 2, successfulRps: 2,
+    data: { metrics: { qa_operations: { values: { count: 20 } }, qa_successes: { values: { count: 20 } },
+      qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(95)': 20, 'p(99)': 24 } },
+      qa_http_response_body_bytes: { values: { avg: 200 } } } } };
+  writeFileSync(secondFile, JSON.stringify(second));
+  const compare = spawnSync(process.execPath, [script, '--compare', file, secondFile], { encoding: 'utf8' });
+  assert.equal(compare.status, 0, compare.stderr);
+  assert.match(compare.stdout, /"rest","2","16","12","20","19","14","24"/);
+  assert.match(compare.stdout, /"2","16","12","20","19","14","24","1\.5","1","2","0","0","0","150"/);
+  writeFileSync(differentTimeoutFile, JSON.stringify({ ...valid, runId: '20261120-122000',
+    config: { ...valid.config, timeout: '20s' } }));
+  const separateConditions = spawnSync(process.execPath, [script, '--compare', file, secondFile, differentTimeoutFile], { encoding: 'utf8' });
+  assert.equal(separateConditions.status, 0, separateConditions.stderr);
+  assert.equal(separateConditions.stdout.trim().split(/\r?\n/).length, 3);
+  assert.match(separateConditions.stdout, /"10s"/);
+  assert.match(separateConditions.stdout, /"20s"/);
   try {
+    const legacy = { ...valid, schemaVersion: 1 };
+    delete legacy.environmentRecordSha256;
+    delete legacy.k6Version;
+    writeFileSync(file, JSON.stringify(legacy));
+    assert.equal(spawnSync(process.execPath, [script, file], { encoding: 'utf8' }).status, 0);
+    assert.equal(spawnSync(process.execPath, [script, '--compare', file], { encoding: 'utf8' }).status, 1);
+    writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, protocol: 'grpc' } }));
+    assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 0);
+    writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, protocol: 'grpc', scenario: 'S2b' } }));
+    assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 1);
     for (const change of [{},
       { evidence: 'mock-only' },
       { kind: 'http-smoke' },
@@ -44,5 +75,5 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
       assert.equal(result.status, Object.keys(change).length ? 1 : 0);
       if (!Object.keys(change).length) assert.match(result.stdout, /,,,\s*$/); // telemetry stays empty
     }
-  } finally { rmSync(file); rmdirSync(dir); }
+  } finally { rmSync(file); rmSync(secondFile); rmSync(differentTimeoutFile); rmdirSync(dir); }
 });

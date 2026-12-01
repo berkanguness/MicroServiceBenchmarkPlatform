@@ -6,6 +6,7 @@ import { request } from './lib/client.mjs';
 import { decode, validate, patientId, utf8Bytes, validateContentType } from './lib/contract.mjs';
 
 const c = config(__ENV);
+if (c.protocol === 'grpc') throw new Error('gRPC için load-grpc.js kullanın.');
 const started = new Counter('qa_started');
 const operations = new Counter('qa_operations');
 const successes = new Counter('qa_successes');
@@ -39,7 +40,7 @@ export default function () {
     const ok = result.ok && contentTypeOK && validate(result.value, c.scenario);
     operations.add(1); successes.add(ok ? 1 : 0); failures.add(!ok); latency.add(elapsed);
     if (!ok) reasons.add(1, { reason: !contentTypeOK ? 'incorrect_content_type' : result.ok ? 'invalid_content' : result.reason });
-    if (typeof response.body === 'string') bytes.add(utf8Bytes(response.body));
+    if (ok && typeof response.body === 'string') bytes.add(utf8Bytes(response.body));
   }
   if (c.pause) sleep(c.pause);
 }
@@ -49,14 +50,17 @@ export function handleSummary(data) {
   const incompleteOperations = count('qa_started') === null ? null : count('qa_started') - (count('qa_operations') || 0);
   const thresholdsPassed = Object.values(data.metrics).every(m => Object.values(m.thresholds || {}).every(t => t.ok === true));
   const summary = {
-    schemaVersion: 1, evidence: __ENV.EVIDENCE || 'backend',
+    schemaVersion: 2, evidence: __ENV.EVIDENCE || 'backend',
     status: incompleteOperations === 0 && thresholdsPassed ? 'completed' : 'failed-or-incomplete',
     thresholdsPassed, startedOperations: count('qa_started'), incompleteOperations,
     runId: __ENV.RUN_ID || null, gitSha: __ENV.GIT_SHA || null, datasetChecksum: __ENV.DATASET_CHECKSUM || null,
+    environmentRecordSha256: __ENV.ENVIRONMENT_SHA256 || null,
+    k6Version: __ENV.K6_VERSION || null,
     config: c, measurementBoundary: 'Requests started inside measurement window; completion may extend into graceful stop. Interrupted iterations must be reviewed. Raw built-in HTTP metrics include warmup; use qa_* for measurement.',
     totalOperations: count('qa_operations'), successfulOperations: count('qa_successes'),
     totalRps: count('qa_operations') === null ? null : count('qa_operations') / c.seconds,
     successfulRps: count('qa_successes') === null ? null : count('qa_successes') / c.seconds,
+    averageHttpResponseBodyBytes: data.metrics.qa_http_response_body_bytes?.values?.avg ?? null,
     cpu: null, ramMiB: null, networkBytes: null, serializationMs: null,
     data,
   };
