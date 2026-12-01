@@ -1,13 +1,13 @@
 # Azra — QA ve k6 hazırlığı
 
-Talimat Rev.2 adım 5–11 ve implementation-contract §7 esas alınmıştır. Bu paket HTTP test hazırlığıdır. Gerçek backend ve performans doğrulaması henüz yapılmadı. Docker/Compose/Prometheus/Grafana Doruk'un görevi; bu değişiklikler o dosyalara dokunmaz. Gerçek testler ortam ve servis teslimine bağlıdır. Doğrulanan k6 sürümü 2.3.0; yardımcı öz kontroller için Node.js 20+ gerekir (çalıştırılan sürüm 26.1.0). npm bağımlılığı yoktur.
+Talimat Rev.2 adım 5–11 ve implementation-contract §7 esas alınmıştır. REST, GraphQL ve gRPC test betikleri hazırdır; gerçek backend performans doğrulaması ortam erişimi bekliyor. Docker/Compose/Prometheus/Grafana Doruk'un görevidir. k6 v2.3.0; yardımcı öz kontroller için Node.js 20+ gerekir. npm bağımlılığı yoktur.
 
 ## Dosyalar
 
-- `smoke.js`: S1/S2, boş hasta, olmayan/geçersiz ID, GraphQL errors, S2b ve REST/GraphQL içerik eşdeğerliği. `PROTOCOL=rest` ile yalnız hazır olan REST başlayabilir.
-- `load.js`: S1/S2/S2b; ayrı ısınma penceresi, ölçülen operasyon metrikleri, sabit 50/200/500 VU ve yapılandırılabilir spike.
+- `smoke.js`: S1/S2, boş hasta, protokol hata eşlemeleri, S2b ve REST/GraphQL/gRPC cevap eşdeğerliği. `PROTOCOL=all` üç protokolü smoke eder.
+- `load.js` / `load-grpc.js`: S1/S2/S2b (S2b yalnız GraphQL); ayrı ısınma penceresi, ölçülen operasyon metrikleri, sabit 50/200/500 VU ve yapılandırılabilir spike.
 - `run.ps1`: tarihli sonuç klasörü, ham k6 çıktısı, özet, konsol, çıkış kodu ve varsa `/actuator/info` kaydı.
-- `summarize.mjs`: gerçek ölçüm özetlerini CSV'ye çevirir; mock, smoke ve shakedown kayıtlarını reddeder. CPU/RAM/ağ ölçülmeden sıfır yazılmaz.
+- `summarize.mjs`: gerçek ölçüm özetlerini CSV'ye çevirir; mock, smoke ve shakedown kayıtlarını reddeder. `--compare` aynı iş yükü, commit, veri ve ortam kaydındaki tekrarlar için protokol başına p95/p99 medyanı ve aralığı üretir. CPU/RAM/ağ ölçülmeden sıfır yazılmaz.
 - `unit/`: test kodunun doğrulanması için sentetik fixture ve loopback mock; proje verisi değildir.
 
 ## Şimdi, backend beklemeden
@@ -24,11 +24,13 @@ Repo kökünde PowerShell:
 
 ```powershell
 ./tests/k6/run.ps1 -Mode smoke -Protocol rest -BaseUrl http://HOST:8080 -ManagementUrl http://HOST:8081
-# GraphQL geldiğinde aynı işi iki protokolde karşılaştır:
+# REST ve GraphQL'i karşılaştır:
 ./tests/k6/run.ps1 -Mode smoke -Protocol both -BaseUrl http://HOST:8080 -ManagementUrl http://HOST:8081
+# Üç protokolü, doğrudan LabResultService üzerinde doğrula:
+./tests/k6/run.ps1 -Mode smoke -Protocol all -BaseUrl http://HOST:8080 -ManagementUrl http://HOST:8081 -GrpcUrl HOST:9091 -K6 'C:\Users\<user>\.copilot\tools\k6\v2.3.0\k6.exe'
 ```
 
-`k6` PATH'te değilse `-K6 'C:/.../k6.exe'` eklenir. `HOST` gerçek adresle değiştirilir. Smoke negatif testleri de gönderir; o sırada oluşan beklenen 400/404 cevapları performans hata oranı değildir. Smoke, performans ölçümünden ayrı koşar. Hasta bilgileri konsola basılmaz.
+`HOST` gerçek adresle değiştirilir. Smoke negatif testleri de gönderir; beklenen hata cevapları performans hata oranı değildir. gRPC, yerel `services/CommonProto/src/main/proto/lab.proto` dosyasını kullanır; reflection gerektirmez. Smoke performans ölçümünden ayrıdır ve hasta bilgilerini konsola basmaz. gRPC’de `abc` ve int64 taşma girdileri gönderilmez: bunlar sayı tipindeki Protobuf istek alanına kodlanamaz; ID 0/negatif ve bulunmayan ID sınanır.
 
 macOS/Linux veya doğrudan k6 kullanımı: `k6 run -e BASE_URL=http://HOST:8080 -e PROTOCOL=both tests/k6/smoke.js`. PowerShell wrapper kullanılmıyorsa tarihli çıktı klasörü, `--out json=...`, `SUMMARY_PATH`, sürüm/ortam ve Actuator kayıtları ayrıca sağlanmalıdır. Doğrudan k6'nın çıkış kodu eksik işlemleri tek başına göstermez; load özetindeki `status` da kontrol edilir.
 
@@ -36,9 +38,17 @@ macOS/Linux veya doğrudan k6 kullanımı: `k6 run -e BASE_URL=http://HOST:8080 
 
 Resmî `-Mode load` koşusunda wrapper önce BaseUrl/ManagementUrl'nin mutlak HTTP(S) adresleri olduğunu; Evidence'nin `backend` olduğunu; `/actuator/info` sürüm/veri metadata'sını; Git SHA'nın aktif depo SHA'sıyla uyumunu; 64 karakterlik veri checksum'ını; ortam kaydının zorunlu alanlarını; readiness uç noktasını; ve seçilen REST/GraphQL uç noktasının 200 + JSON content-type yanıtını doğrular. `mock-only`, `smoke` ve `shakedown` kayıtları resmî ön kontrolün kapsamına girmez ve CSV kapısından geçmez.
 
-`summary.json` en az şema sürümü, completed durumu, thresholdsPassed=true, sıfır incomplete işlem, pozitif toplam işlem, tutarlı sayaçlar, geçerli Git SHA/64 karakterlik dataset checksum ve bozulmamış `qa_*` metriklerini zorunlu kılar. Eksik veya bozuk özetler `summarize.mjs` tarafından reddedilir.
+Yeni koşular `summary.json` şema v2 üretir; completed durumu, thresholdsPassed=true, sıfır incomplete işlem, pozitif toplam işlem, tutarlı sayaçlar, geçerli Git SHA/dataset checksum/ortam kaydı SHA-256/k6 sürümü ve bozulmamış `qa_*` metrikleri zorunludur. Eski v1 özetler tekil CSV'ye aktarılabilir, ancak ortam/sürüm metadatası bulunmadığından karşılaştırma gruplamasına alınmaz. Resmî gRPC koşusunda Actuator/readiness yanında k6 ile S1 sözleşme çağrısı yapılır.
 
 Resmî wrapper aynı `summarize.mjs --validate <summary.json>` yolunu koşudan sonra çalıştırır. Dolayısıyla wrapper'ın başarı kararı, CSV aktarıcısının özet kurallarıyla aynı tutarlılık kontrolünü kullanır. Ön kontrol, `tests/k6/preflight.mjs` üzerinden mevcut `decode`/`validate` sözleşme tanımlarını kullanarak REST gövdesini ve GraphQL errors/null-root/kök alan şeklini doğrular.
+
+Tekrarları aynı koşullarda özetleyen karşılaştırma CSV'si:
+
+```powershell
+node tests/k6/summarize.mjs --compare .\results\run-1\summary.json .\results\run-2\summary.json
+```
+
+Karşılaştırma yalnız workload/profile/VU/süre/ısınma/think-time/timeout/spike aşamaları, commit, veri checksum'ı, k6 sürümü ve kaydedilmiş ortam SHA-256'sı aynı olan koşuları gruplar; her protokol için tekrar bazındaki p95/p99 medyanı ve min–max aralığını verir. Yüzdelikler ham örneklerden birleştirilmez; başarısız koşular review CSV'ye girmez, ham çıktıları saklanır. Protokol sırası gibi CSV'de olmayan kararlar yine deney kaydında doğrulanmalıdır.
 
 Doğrulama kayıtları test matrisinde QA-20..24 olarak izlenir:
 
@@ -75,7 +85,7 @@ $env:READY_FOR_MEASUREMENT='yes' # ön koşulları gerçekten kontrol ettikten s
 ./tests/k6/run.ps1 -Mode load -Protocol rest -BaseUrl http://HOST:8080 -ManagementUrl http://HOST:8081 -EnvironmentRecord ./environment.actual.json
 ```
 
-Diğer profiller: `low` = 50 VU, `high` = 500 VU; her ikisinde `DURATION_SECONDS` açıkça girilir. S2/S2b de bu profillerle çalışır. `spike` için başlangıç `VUS`, toplam `DURATION_SECONDS` ve `SPIKE_STAGES='[{"seconds":...,"target":...},...]'` gerekir; toplam süre tutarsızsa kod durur. Spike profili kararlaştırılmadan sayı uydurulmaz. `s1-200`, `low`, `shakedown` sıfır işlem hatası ister; high/spike yalnız işlem oluşmasını ister, doyma hataları raporda değerlendirilir. Mutlak p95 hedefi belgede yoktur, eklenmedi.
+Diğer profiller: `low` = 50 VU, `high` = 500 VU; her ikisinde `DURATION_SECONDS` açıkça girilir. S2 de REST/GraphQL/gRPC ile, S2b yalnız GraphQL ile çalışır. `spike` için başlangıç `VUS`, toplam `DURATION_SECONDS` ve `SPIKE_STAGES='[{"seconds":...,"target":...},...]'` gerekir; toplam süre tutarsızsa kod durur. Spike profili kararlaştırılmadan sayı uydurulmaz. `s1-200`, `low`, `shakedown` sıfır işlem hatası ister; high/spike yalnız işlem oluşmasını ister, doyma hataları raporda değerlendirilir. Mutlak p95 hedefi belgede yoktur, eklenmedi.
 
 Tek protokol bir seferde çalıştırılır. Ana hedef doğrudan LabResultService'tir; BFF/UI ayrı deneydir. S2b yalnız GraphQL'dir; S2 tam alanlarla aynı sonuç tablosunda eşdeğer deney diye karıştırılmaz.
 
@@ -85,13 +95,13 @@ Tek protokol bir seferde çalıştırılır. Ana hedef doğrudan LabResultServic
 - `qa_operations`, `qa_successes`, `qa_failure_rate`: sadece ölçüm penceresinde BAŞLAYAN işlemler. Toplam/başarılı RPS, ölçüm saniyesine bölünür. Son isteğin tamamlanması pencereyi aşabilir; kayıt bunun içindir.
 - Dahili `http_*` metrikleri ısınmayı da içerir. Ana karşılaştırmada `qa_*` kullanılır. Ham JSON ayrıca saklanır.
 - Graceful stop 15 saniye; spike düşüşünde gracefulRampDown 0 saniyedir. `qa_started` ile tamamlanan `qa_operations` arasındaki fark `incompleteOperations` olarak kaydedilir. Eksik işlem varsa özet `failed-or-incomplete` olur; wrapper başarılı sonuç döndürmez ve CSV dönüştürücü koşuyu reddeder. Log incelenir, yöntem gözden geçirilir. Bu ilk sürüm, drop/abort metrikleri için sunucu telemetrisi yerine geçmez.
-- Payload: UTF-8 HTTP cevap gövdesi baytı; ağ trafiği değildir. Hata gövdeleri de byte metriğine girebilir; hatalı koşu payload kıyaslaması için kullanılmaz. gRPC protobuf boyutu backend'in payload tablosundan gelecek.
+- Payload: `averageHttpResponseBodyBytes` yalnız başarılı REST/GraphQL cevaplarının UTF-8 gövde bayt ortalamasıdır; gRPC'de boş kalır. Protobuf serialized size backend `payload-sizes.json` tablosundan alınır; ikisi ağ trafiği değildir. Ağ I/O cAdvisor/Prometheus telemetrisinden gelir.
 - CPU/RAM/ağ ve serileştirme özette `null`; ölçülmediler. Doruk'un aynı zaman aralığındaki telemetrisiyle tamamlanacak.
 - Çıkış 0 tek başına deneyin geçerli olduğunu kanıtlamaz. Ortam, sürüm, veri, kesilen istekler ve eşdeğerlik kayıtları incelenir.
 
 ## Bekleyen işler
 
-gRPC istemcisi: PR6 şeması RFC/ortak API ile uyumlu olunca; VU başına bağlantı ve normalize edilmiş cevaplar eklenecek. Şimdilik `PROTOCOL=grpc` açık hata verir. İzleme açık/kapalı %3 deneyi, DB kesintisi ve istemci iptali, UI düğmesi ve runner API bu pakette uygulanmış sayılmaz. Doruk'un ortamı geldiğinde birlikte tamamlanır.
+gRPC k6 istemcisi artık `lab.proto` ile VU başına bağlantı açar; S1/S2 doğrulaması, hata kodları ve üçlü cevap eşdeğerliği smoke kapsamındadır. gRPC protokol mesaj boyutu k6 tarafından hesaplanmaz. İzleme açık/kapalı %3 deneyi, DB kesintisi/iptal ve toparlanma, UI kontrolü ve runner API hâlâ ortak ortam/ekip teslimi bekler.
 
 Resmî k6 başvuruları: [lifecycle](https://grafana.com/docs/k6/latest/using-k6/test-lifecycle/), [thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/), [custom summary](https://grafana.com/docs/k6/latest/results-output/end-of-test/custom-summary/).
 

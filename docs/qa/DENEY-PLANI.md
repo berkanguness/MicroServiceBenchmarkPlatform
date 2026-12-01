@@ -1,4 +1,4 @@
-# QA deney planı — 21 Kasım 2026
+# QA deney planı — 1 Aralık 2026
 
 Durum: ekip görüşmesine sunulan öneri. Aşağıdaki öneri değerler onaylanmış deney koşulları değildir; backend benchmark sonucu üretilmedi. Takip: #29, #31, #32, #33.
 
@@ -6,7 +6,7 @@ Durum: ekip görüşmesine sunulan öneri. Aşağıdaki öneri değerler onaylan
 
 - Talimat Rev.2: S1 her protokol için 200 VU ve 120 saniye; ısınma dışarıda. S2 hasta 1 için 100 rapor / 1000 sonuç. S2b yalnız GraphQL testName/resultValue alanlarıyla ayrı deney.
 - Backend sözleşmesi: S1 hasta 3 / son rapor 101 / 10 kalem; hasta 2 boş; 1001 bulunamadı. Seed 4912026, 1000 hasta / 10080 rapor / 100800 kalem; kampanya öncesinde full verification gerekir.
-- k6 doğrudan LabResultService'i ölçer. BFF/UI zamanları ayrı tutulur. GraphQL ve REST başarı durumları yanında içerik doğruluğu aranır; gRPC gelince aynı veri normalizasyonu gerekir.
+- k6 doğrudan LabResultService'i ölçer. BFF/UI zamanları ayrı tutulur. REST/GraphQL/gRPC başarı durumları ve içerik doğruluğu ortak ağaçta kontrol edilir.
 - Ana gecikme qa_operation_ms p95/p99; toplam ve başarılı RPS, hata oranı ayrı. Isınmayı içerebilen http_* metrikleriyle karıştırılmaz. İstemci doğrulama maliyeti ve k6 kaynak tüketimi raporlanır.
 - HTTP yanıt gövdesi baytı, protobuf serileştirilmiş mesaj boyutu ve ağ giriş/çıkışı farklı büyüklüklerdir. Serileştirme süresi ayrıca ölçülmeden çıkarılamaz.
 
