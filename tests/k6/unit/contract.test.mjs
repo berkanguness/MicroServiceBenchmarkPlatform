@@ -83,6 +83,17 @@ test('gRPC responses normalize to the shared REST/GraphQL contract', () => {
 test('UTF-8 counts Turkish and supplementary characters as bytes', () => {
   for (const text of ['Ölçüm', 'ABC', '🧪']) assert.equal(utf8Bytes(text), Buffer.byteLength(text));
 });
+test('gRPC smoke application error names match server statuses and fail closed', () => {
+  assert.equal(expectedGrpcError({ status: 5 }, 'PATIENT_NOT_FOUND'), true);
+  assert.equal(expectedGrpcError({ status: 3 }, 'INVALID_ARGUMENT'), true);
+  for (const response of [undefined, {}, { status: 0 }, { status: 14 }, { status: '5' }]) {
+    assert.equal(expectedGrpcError(response, 'PATIENT_NOT_FOUND'), false);
+  }
+  for (const code of ['UNKNOWN', 'toString', '__proto__']) {
+    assert.equal(expectedGrpcError({}, code), false);
+    assert.equal(expectedGrpcError({ status: 5 }, code), false);
+  }
+});
 test('measurement cannot silently invent metadata or warmup; S2b is GraphQL-only', () => {
   assert.throws(() => config({}));
   assert.throws(() => config({ PROFILE: 's1-200', WARMUP_SECONDS: '10' }));

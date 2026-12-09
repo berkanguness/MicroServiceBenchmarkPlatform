@@ -1,4 +1,4 @@
-const grpcStatusCodes = { INVALID_ARGUMENT: 3, NOT_FOUND: 5 };
+const grpcStatusCodes = { INVALID_ARGUMENT: 3, NOT_FOUND: 5, PATIENT_NOT_FOUND: 5 };
 
 const mapPatient = value => value && ({
   id: value.id,
@@ -52,5 +52,6 @@ export function decodeGrpc(response, scenario) {
 }
 
 export function expectedGrpcError(response, code) {
-  return response?.status === grpcStatusCodes[code];
+  return Object.hasOwn(grpcStatusCodes, code) && Number.isInteger(response?.status)
+    && response.status === grpcStatusCodes[code];
 }

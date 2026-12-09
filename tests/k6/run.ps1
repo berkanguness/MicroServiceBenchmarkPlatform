@@ -57,7 +57,13 @@ if ($official) {
     if (!$environment.$key) { throw "Ortam kaydında eksik: $key" }
   }
   Save-Json (Join-Path $out 'environment.json') $environment
-  $environmentHash = (Get-FileHash -LiteralPath (Join-Path $out 'environment.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+  # Use .NET directly: a child Windows PowerShell can inherit a PSModulePath
+  # without the Utility module containing Get-FileHash. Hash the saved bytes.
+  $sha256 = [System.Security.Cryptography.SHA256]::Create()
+  try {
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $out 'environment.json'))
+    $environmentHash = ([BitConverter]::ToString($sha256.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant()
+  } finally { $sha256.Dispose() }
 
   try {
     $ready = Invoke-WebRequest -UseBasicParsing "$($ManagementUrl.TrimEnd('/'))/actuator/health/readiness" -TimeoutSec 10

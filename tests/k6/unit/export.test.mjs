@@ -54,6 +54,10 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
     assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 0);
     writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, protocol: 'grpc', scenario: 'S2b' } }));
     assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 1);
+    writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, protocol: 'rest', scenario: 'S2b' } }));
+    assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 1);
+    writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, protocol: 'graphql', scenario: 'S2b' } }));
+    assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 0);
     for (const change of [{},
       { evidence: 'mock-only' },
       { kind: 'http-smoke' },

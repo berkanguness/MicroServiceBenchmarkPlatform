@@ -56,6 +56,7 @@ for (const readiness of ['UP', 'DOWN']) {
       // The boundary output is captured by the wrapper; its explicit version
       // failure proves the preceding GraphQL request/validation completed.
       assert.equal(output.includes('k6 version komutu'), readiness === 'UP', output);
+      if (readiness === 'DOWN') assert.match(output, /Readiness durumu UP/, output);
     } finally {
       child?.kill(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve));
       rmSync(tmp, { recursive: true, force: true });
