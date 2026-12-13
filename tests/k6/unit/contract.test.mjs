@@ -34,6 +34,9 @@ test('timeout, connection, redirects and non-200 2xx/3xx responses are anomalous
   assert.equal(validateContentType({ 'Content-Type': 'text/html' }, 'rest'), false);
   assert.equal(validateContentType({ 'content-type': 'application/json; charset=utf-8' }, 'rest'), true);
   assert.equal(validateContentType({ 'Content-Type': 'application/graphql-response+json' }, 'graphql'), true);
+  assert.equal(validateContentType({ 'Content-Type': 'text/plain; application/json' }, 'rest'), false);
+  assert.equal(validateContentType({ 'Content-Type': 'application/jsonp' }, 'rest'), false);
+  assert.equal(validateContentType({ 'Content-Type': 'application/graphql-response+json' }, 'rest'), false);
 });
 test('preflight rejects malformed REST JSON, GraphQL errors, null roots and invalid contract shapes', () => {
   const restValid = JSON.stringify(fixture('S1'));

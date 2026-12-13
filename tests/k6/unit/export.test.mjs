@@ -13,7 +13,7 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
   const differentTimeoutFile = join(dir, 'summary-different-timeout.json');
   const script = fileURLToPath(new URL('../summarize.mjs', import.meta.url));
   const sha = 'a'.repeat(40), checksum = 'b'.repeat(64), environmentHash = 'c'.repeat(64);
-  const valid = { schemaVersion: 2, evidence: 'backend', config: { official: true, protocol: 'rest', scenario: 'S1', profile: 's1-200', seconds: 10, vus: 200, warmup: 15, pause: 0, timeout: '10s' },
+  const valid = { schemaVersion: 2, evidence: 'backend', config: { official: true, protocol: 'rest', scenario: 'S1', profile: 'low', seconds: 10, vus: 50, warmup: 15, pause: 0, timeout: '10s' },
     runId: '20261120-120000', gitSha: sha, datasetChecksum: checksum, startedOperations: 10,
     environmentRecordSha256: environmentHash, k6Version: 'k6 v2.3.0',
     status: 'completed', thresholdsPassed: true, incompleteOperations: 0, totalOperations: 10, successfulOperations: 10, totalRps: 1, successfulRps: 1,
@@ -34,6 +34,41 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
   assert.equal(compare.status, 0, compare.stderr);
   assert.match(compare.stdout, /"rest","2","16","12","20","19","14","24"/);
   assert.match(compare.stdout, /"2","16","12","20","19","14","24","1\.5","1","2","0","0","0","150"/);
+  writeFileSync(differentTimeoutFile, JSON.stringify({ ...second, runId: valid.runId }));
+  const duplicateRuns = spawnSync(process.execPath, [script, '--compare', file, differentTimeoutFile], { encoding: 'utf8' });
+  assert.equal(duplicateRuns.status, 1);
+  const missingVus = { ...valid, config: { ...valid.config } };
+  delete missingVus.config.vus;
+  writeFileSync(differentTimeoutFile, JSON.stringify(missingVus));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
+  const invalidS1Profile = { ...valid, config: { ...valid.config, profile: 's1-200', vus: 200 } };
+  writeFileSync(differentTimeoutFile, JSON.stringify(invalidS1Profile));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
+  for (const config of [
+    { ...valid.config, profile: 'low', vus: 51 },
+    { ...valid.config, profile: 'high', vus: 50 },
+    { ...valid.config, profile: 'spike', vus: 1, stages: [{ seconds: 5, target: 10 }] }
+  ]) {
+    writeFileSync(differentTimeoutFile, JSON.stringify({ ...valid, config }));
+    assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
+  }
+  const badBodyBytes = { ...valid, data: { metrics: { ...valid.data.metrics,
+    qa_http_response_body_bytes: { values: { avg: 'unknown' } } } } };
+  writeFileSync(differentTimeoutFile, JSON.stringify(badBodyBytes));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
+  const grpcRun = { ...valid, config: { ...valid.config, protocol: 'grpc' },
+    data: { metrics: { ...valid.data.metrics } } };
+  delete grpcRun.data.metrics.qa_http_response_body_bytes;
+  writeFileSync(differentTimeoutFile, JSON.stringify(grpcRun));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 0);
+  const grpcWithHttpMetric = { ...grpcRun, data: { metrics: { ...grpcRun.data.metrics,
+    qa_http_response_body_bytes: {} } } };
+  writeFileSync(differentTimeoutFile, JSON.stringify(grpcWithHttpMetric));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
+  const malformedHttpMetric = { ...valid, data: { metrics: { ...valid.data.metrics,
+    qa_http_response_body_bytes: {} } } };
+  writeFileSync(differentTimeoutFile, JSON.stringify(malformedHttpMetric));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
   writeFileSync(differentTimeoutFile, JSON.stringify({ ...valid, runId: '20261120-122000',
     config: { ...valid.config, timeout: '20s' } }));
   const separateConditions = spawnSync(process.execPath, [script, '--compare', file, secondFile, differentTimeoutFile], { encoding: 'utf8' });
@@ -50,7 +85,7 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
     writeFileSync(file, JSON.stringify(legacy));
     assert.equal(spawnSync(process.execPath, [script, file], { encoding: 'utf8' }).status, 0);
     assert.equal(spawnSync(process.execPath, [script, '--compare', file], { encoding: 'utf8' }).status, 1);
-    writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, protocol: 'grpc' } }));
+    writeFileSync(file, JSON.stringify(grpcRun));
     assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 0);
     writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, protocol: 'grpc', scenario: 'S2b' } }));
     assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 1);

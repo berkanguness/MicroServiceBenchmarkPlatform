@@ -13,12 +13,27 @@ export function validateSummary(r, path = 'summary') {
   if (['smoke', 'shakedown'].includes(r.config.profile)) throw new Error(`${path}: smoke/shakedown runs cannot enter benchmark CSV`);
   if (!['rest', 'graphql', 'grpc'].includes(r.config.protocol) || !['S1', 'S2', 'S2b', 'S3'].includes(r.config.scenario)
       || (r.config.protocol !== 'graphql' && r.config.scenario === 'S2b')) throw new Error(`${path}: malformed protocol/scenario`);
-  if (!r.runId || !r.gitSha || !r.datasetChecksum) throw new Error(`${path}: runId/gitSha/datasetChecksum required`);
+  if (!r.runId || typeof r.runId !== 'string' || !r.gitSha || !r.datasetChecksum) throw new Error(`${path}: runId/gitSha/datasetChecksum required`);
   if (!/^[0-9a-f]{7,40}$/i.test(r.gitSha)) throw new Error(`${path}: malformed gitSha`);
   if (!/^[0-9a-f]{64}$/i.test(r.datasetChecksum)) throw new Error(`${path}: malformed datasetChecksum`);
   if (r.schemaVersion === 2) {
     if (!/^[0-9a-f]{64}$/i.test(r.environmentRecordSha256)) throw new Error(`${path}: malformed environment record SHA-256`);
     if (typeof r.k6Version !== 'string' || !r.k6Version.trim()) throw new Error(`${path}: k6Version required`);
+    const { profile, vus, warmup, pause, timeout, seconds, stages, scenario } = r.config;
+    if (!['s1-200', 'low', 'high', 'spike'].includes(profile)) throw new Error(`${path}: malformed official profile`);
+    if (!Number.isInteger(vus) || vus <= 0 || !Number.isInteger(warmup) || warmup <= 0
+        || typeof pause !== 'number' || !Number.isFinite(pause) || pause < 0
+        || typeof timeout !== 'string' || !timeout.trim()) throw new Error(`${path}: malformed load parameters`);
+    if ((profile === 's1-200' && (scenario !== 'S1' || vus !== 200 || seconds !== 120))
+        || (profile === 'low' && vus !== 50) || (profile === 'high' && vus !== 500)) {
+      throw new Error(`${path}: profile VUs/duration do not match the defined profile`);
+    }
+    if (profile === 'spike' && (!Array.isArray(stages) || !stages.length
+        || stages.some(s => !Number.isInteger(s.seconds) || s.seconds <= 0
+          || !Number.isInteger(s.target) || s.target < 0)
+        || stages.reduce((total, stage) => total + stage.seconds, 0) !== seconds)) {
+      throw new Error(`${path}: malformed spike stages or duration`);
+    }
   }
   if (r.status !== 'completed' || r.thresholdsPassed !== true || r.incompleteOperations !== 0 || !(r.totalOperations > 0)) {
     throw new Error(`${path}: failed/incomplete run cannot enter comparison CSV; review raw output separately`);
@@ -33,6 +48,16 @@ export function validateSummary(r, path = 'summary') {
   const successfulMetric = metrics.qa_successes?.values?.count;
   const failure = metrics.qa_failure_rate?.values?.rate;
   const operation = r.data.metrics.qa_operation_ms?.values;
+  const bodyBytesMetric = metrics.qa_http_response_body_bytes;
+  const bodyBytes = bodyBytesMetric?.values?.avg;
+  if (r.config.protocol === 'grpc' && bodyBytesMetric !== undefined) throw new Error(`${path}: gRPC summary cannot contain HTTP response body bytes`);
+  if (bodyBytesMetric !== undefined && (!isObject(bodyBytesMetric.values)
+      || typeof bodyBytes !== 'number' || !Number.isFinite(bodyBytes) || bodyBytes < 0)) {
+    throw new Error(`${path}: malformed qa_http_response_body_bytes`);
+  }
+  if (r.config.protocol !== 'grpc' && r.successfulOperations > 0 && bodyBytesMetric === undefined) {
+    throw new Error(`${path}: successful HTTP run missing response body byte metric`);
+  }
   if (typeof failure !== 'number' || !Number.isFinite(failure) || failure < 0 || failure > 1) throw new Error(`${path}: malformed qa_failure_rate`);
   if (typeof totalMetric !== 'number' || totalMetric !== r.totalOperations) throw new Error(`${path}: qa_operations count inconsistent with totalOperations`);
   if (typeof successfulMetric !== 'number' || successfulMetric !== r.successfulOperations) throw new Error(`${path}: qa_successes count inconsistent with successfulOperations`);
@@ -73,6 +98,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if (summary.schemaVersion !== 2) throw new Error(`${path}: comparison requires schemaVersion 2 environment and k6 metadata`);
       return summary;
     });
+    const runIds = new Set();
+    for (const summary of summaries) {
+      if (runIds.has(summary.runId)) throw new Error(`duplicate runId in comparison input: ${summary.runId}`);
+      runIds.add(summary.runId);
+    }
     const groups = new Map();
     for (const summary of summaries) {
       const config = summary.config;
