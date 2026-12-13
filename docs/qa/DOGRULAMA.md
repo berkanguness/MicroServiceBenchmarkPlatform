@@ -1,5 +1,37 @@
 # QA doğrulama kayıtları
 
+## Docker ve QA kodu denetimi — 13 Aralık 2026
+
+Bu ek, 9 Aralık kaydından sonra aynı proje verisiyle çalışan `doruk-qa` Compose ortamında yapılan doğrulamaları kaydeder. Eski kayıt tarihsel olarak korunmuştur; buradaki başarılı fonksiyonel kontroller de performans benchmark'ı değildir.
+
+### Ortam ve backend kanıtı
+
+- Çalışan Compose projesi `ym491local`; tanımlar `.codex/worktrees/ym491-20261209/doruk-qa/docker-compose.yml` ve `docker-compose.override.yml` içindedir. Ekip altyapısı değiştirilmedi.
+- `lab-result-service`, `lab-postgres`, `lab-prometheus`, `lab-grafana`, `lab-cadvisor` çalışıyor. Uygulama, PostgreSQL ve cAdvisor `healthy`; servis ve PostgreSQL konteynerlerinde OOM veya restart gözlenmedi.
+- Docker Desktop 4.102.0, Engine 29.10.1, Compose 5.8.1, WSL2 v2; container Java 21.0.13.1 ve PostgreSQL 17.12. Uygulamanın build SHA'sı `520fd2d9ba83c45ba9e3cacbd9f9c99b12b6f090`; image ID `sha256:666261b63c906c5d36d4cfb3fa24d1cd7aa25c23253b73a6ac4f04ad5e82b385`.
+- `bench,seed` profilleri ve `full` dataset doğrulaması görüldü. DB sayıları: 1.000 patient, 10.080 lab_report, 100.800 lab_test_item. Actuator dataset checksum ve DB checksum eşleşti: `a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d`.
+- Prometheus scrape targets `cadvisor`, `lab-result-service`, `prometheus` UP; cAdvisor CPU/RAM ve container network RX/TX sayaçları, ayrıca JVM memory ve Hikari metrik sorguları veri döndürdü. Network series `ym491local` Compose projesi ve `lab-result-service` etiketiyle uygulamaya eşlendi. Grafana 11.3.0 `/api/health` OK; Prometheus datasource health ayrıca `OK` ve “Successfully queried the Prometheus API” verdi. Bunlar mevcut konteyner sayaçları/telemetrisidir, benchmark penceresine eşlenmiş sonuç değildir.
+- Docker imaj/servis sağlık ve readiness kontrolleri geçti. `tests/k6/results/20261213-225221-197-smoke-all/` kaydında canlı backend smoke **44/44 check, 0 fail, exit 0**. Bu fonksiyonel/sözleşme smoke'udur.
+- Önceki kısa S1/S2/S2b/S3 protokol varyantlarının k6 shakedown kaydı **129/129 başarılı işlem** ve tamamlanmamış işlem olmadığını gösterir; 5 saniyelik ölçüm pencereleri nedeniyle bunlar yalnız pilot/teknik shakedown'dır. Smoke ve shakedown çıktıları önceki QA worktree'sindeki `tests/k6/results` altında tutulur; mock/unit, smoke, shakedown ve benchmark ayrı kanıt sınıflarıdır.
+- Test envanteri: 4 farklı mantıksal iş yükü (S1, S2, GraphQL-only S2b, isteğe bağlı S3); 10 protokol/iş yükü execution varyantı (S1×3, S2×3, S2b×1, S3×3). Bunlar 10 ayrı araştırma sorusu değildir. QA-01..24 test matrisi satırları da execution veya assertion adediyle karıştırılmamalıdır.
+
+### QA audit düzeltmeleri
+
+| Önem | Bulgu ve düzeltme |
+|---|---|
+| Medium | Content-Type alt dize araması `application/jsonp` ve `text/plain; application/json` gibi geçersiz tipleri kabul edebilirdi. `contract.mjs` artık parametre öncesi media type'ı tam eşitlikle kontrol ediyor; regresyonlar eklendi. |
+| Medium | Şema v2 özeti zorunlu yük profili parametrelerini yeterince doğrulamıyordu; `s1-200` için 200 VU/120 saniye, low/high VU, warmup, think-time, timeout ve spike stage toplamı kapıları eklendi. |
+| Medium | HTTP body-byte metriği sayısal ve protokole uygun değilse özet geçebiliyordu; HTTP başarılı run'larında metriği zorunlu/tutarlı, gRPC'de anahtarın hiç bulunmaması zorunlu kılındı. |
+| Low | Aynı `runId` karşılaştırmada iki kez verildiğinde tekrar sayısını şişirebilirdi; yinelenen ID artık reddediliyor. |
+
+`npm test --prefix tests/k6`: **17/17 başarılı** (15 Node kontrolü ve 2 Windows PowerShell wrapper regresyonu); k6 v2.3.0 ile `smoke.js`, `load.js`, `load-grpc.js` static inspect ve PowerShell parser/`git diff --check` de geçti. Bu testler QA kodu/sentetik fixture doğrulamasıdır; canlı endpoint erişimini veya performansı ölçmez. Değişen dosyalar yalnız QA kodu ve ilgili dokümantasyondur.
+
+### Benchmark için kalan güvenlik kapısı
+
+Host'ta son kontrolde 7.84 GiB fiziksel RAM'in yalnız **0.67 GiB**'ı boştu; Compose servisleri de bellek kullanıyordu. Bu nedenle bu oturumda 50/200/500 VU veya uzun soak koşusu başlatılmadı. CPU sıcaklığı Windows'tan okunabilir değildi. Önceki shakedown kayıtlarıyla bu karar çelişmez; bu oturumda yeni bir performans sonucu üretilmedi. Resmî tekrarlar için onaylı ve değişmez ortam kaydı, test sırası/tekrar politikası ve ekipçe ayrılmış kaynaklar hâlâ gereklidir.
+
+Azra'nın bağımsız işi: test kodu denetimi, k6 script/static checks, backend smoke/equivalence, kontrollü pilot, sonuç analizi ve raporlama. Ekip bağımlılıkları: Doruk — ortak Compose, resource limits, metric mapping, Grafana/Prometheus; Berkay — DB/data/REST/GraphQL; Berkan — gRPC/BFF/proto sözleşmesi; Aylin — UI akışı. UI benchmark başlatma ve izleme açık/kapalı %3 karşılaştırması da ekip entegrasyonu ve onayı bekler.
+
 ## 9 Aralık 2026 güncel inceleme
 
 Bu bölüm bu oturumda yeniden doğrulanan durumu gösterir. Aşağıdaki eski tarihli kayıtlar tarihsel kanıttır. Gerçek backend smoke, eşdeğerlik, shakedown veya resmi yük testi yapılmadı; performans ölçümü üretilmedi.

@@ -50,6 +50,8 @@ node tests/k6/summarize.mjs --compare .\results\run-1\summary.json .\results\run
 
 Karşılaştırma yalnız workload/profile/VU/süre/ısınma/think-time/timeout/spike aşamaları, commit, veri checksum'ı, k6 sürümü ve kaydedilmiş ortam SHA-256'sı aynı olan koşuları gruplar; her protokol için tekrar bazındaki p95/p99 medyanı ve min–max aralığını verir. Yüzdelikler ham örneklerden birleştirilmez; başarısız koşular review CSV'ye girmez, ham çıktıları saklanır. Protokol sırası gibi CSV'de olmayan kararlar yine deney kaydında doğrulanmalıdır.
 
+Şema v2 ayrıca resmî profilin VU/süre tanımını, warmup/think-time/timeout değerlerini ve spike aşamalarının toplam süresini doğrular. REST/GraphQL ölçümlerinde başarılı işlemler varsa HTTP cevap gövdesi bayt metriği sayısal ve sıfırdan büyük/eşit olmalı; gRPC özetinde bu HTTP metriği bulunmamalıdır. Karşılaştırma girdilerindeki `runId` değerleri benzersiz olmalıdır; yinelenen kimlikler tekrar sayısını yapay olarak büyütebileceğinden reddedilir.
+
 Doğrulama kayıtları test matrisinde QA-20..24 olarak izlenir:
 
 - QA-20: timeout/connection status 0
