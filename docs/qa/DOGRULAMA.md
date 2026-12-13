@@ -1,5 +1,40 @@
 # QA doğrulama kayıtları
 
+## Kapasite pilotları ve 200 VU backend bulgusu — 14 Aralık 2026
+
+Bu kayıt, yerel Docker ortamında yapılan kısa kapasite pilotlarını özetler. Bütün koşular `shakedown` profiliyle 5 saniye ısınma + 10 saniye ölçüm ve tek tekrardır; **resmî benchmark değildir** ve onaylı 30 saniye ısınma / 120 saniye ölçüm / üç tekrar yönteminin yerine geçmez.
+
+### Sonuçlar
+
+1, 5, 10 ve 50 VU seviyelerinde REST, GraphQL ve gRPC ayrı ayrı çalıştırıldı: 12 pilotta toplam **39.491 işlem başarılı**, QA hatası ve yarım kalan işlem yok. 200 VU’da protokol başına tek pilot çalıştırıldı:
+
+| Protokol | İşlem | Başarılı / hatalı | Ort. / medyan | p95 / p99 | Başarılı RPS |
+|---|---:|---:|---:|---:|---:|
+| REST | 4.492 | 4.488 / 4 | 396 / 296 ms | 1.018 / 1.486 ms | 448,8 |
+| GraphQL | 1.952 | 1.937 / 15 | 1.082 / 785 ms | 2.867 / 4.959 ms | 193,7 |
+| gRPC | 6.590 | 6.590 / 0 | 302 / 289 ms | 616 / 785 ms | 659 |
+
+Tüm 15 pilot birlikte **52.525 ölçülen işlem, 52.506 başarı, 19 hata ve 0 yarım kalan işlem** içerir. Ham HTTP sayaçları ısınmayı da kapsar: REST'te ham çıktıda görülen beş HTTP 503'ün biri ısınma penceresindedir; QA ölçüm penceresindeki dört hata ayrı sayılmıştır. GraphQL HTTP 200 yanıtlarındaki `errors` alanını hata sayar.
+
+REST ve GraphQL'deki 200 VU hataları backend günlükleriyle PostgreSQL bağlantı havuzu baskısına bağlandı: Hikari havuzu 20 bağlantının tamamını kullanıyor, bağlantı alma yaklaşık 2 saniye sonra zaman aşımına uğruyor ve bekleyen istek sayısı 100'ü aşıyordu. REST ölçüm penceresindeki dört HTTP 503, JSON olmayan hata içeriği nedeniyle QA hata etiketinde `incorrect_content_type` görünür; asıl durum HTTP 503 ve bağlantı havuzu tükenmesidir. GraphQL'de 15 işlem HTTP 200 olsa da `UNAVAILABLE` hataları içerir. gRPC'nin tek kısa 200 VU koşusu 6.590/6.590 başarılıdır. Bu tek ve kısa koşular protokoller arasında performans sıralaması çıkarmaya yetmez.
+
+### Kaynaklar ve karar
+
+200 VU REST/GraphQL/gRPC koşularında en düşük host kullanılabilir RAM sırasıyla 822/1.021/687 MiB; host CPU tepe örnekleri %93/%82/%79 ve `Pages/sec` tepe örnekleri 167/1.632/179 oldu. Seyrek k6 örneklerinde yük üreticisi CPU'su host kapasitesinin en çok %42/%24/%15'iydi; yük üreticisi darboğazı gözlenmedi, ancak örnek sayısı kesin dışlama için sınırlıdır. Servis ve PostgreSQL CPU kullanımı REST/GraphQL sırasında yükseldi. Host CPU için sürekli %95 üzeri durum, OOM veya konteyner restart'ı gözlenmedi.
+
+gRPC koşusu sonrası 30 saniyelik toparlanma penceresinde kullanılabilir RAM 897–1.012 MiB, CPU en çok %57 ve `Pages/sec` en çok 26 oldu; son kontrolde readiness UP, kullanılabilir RAM 1.019 MiB ve paging sıfırdı. Beş konteyner sağlıklı/çalışır durumdaydı; OOM ve restart yoktu. Kaynak limitleri değiştirilmedi: LabResultService 2 CPU / 1 GiB, PostgreSQL 1 CPU / 768 MiB, izleme konteynerlerinin her biri 0,5 CPU / 512 MiB. İşlemci sıcaklığı okunabilir bir sensör üzerinden doğrulanamadı.
+
+REST ve GraphQL'de hata görüldüğü için 200 VU seviyesi tüm protokoller açısından kararlı kabul edilmedi; **500 VU'ya geçilmedi**. Bu, daha yüksek yük seviyelerinin güvenli veya başarılı olduğu anlamına gelmez.
+
+### Kayıtlar, doğruluk sınırları ve kalan işler
+
+- Toplu makinece okunur sonuçlar `tests/k6/results/pilot-capacity-20261214.json` ve `.csv` dosyalarındadır. Her koşunun `raw.json`, `summary.json`, `run.json` ve mevcut host/container örnekleri kendi tarihli sonuç klasöründe korunur. İlgili 200 VU backend hata satırları `pilot-200vu-backend-diagnostics.log` dosyasındadır.
+- `tests/k6/.gitignore` altındaki `results/` kuralı ham sonuç klasörlerinin tamamını dışlar. 15 `raw.json` dosyası toplam 286,56 MiB, en büyüğü 41,06 MiB olduğu için Git'e eklenmedi; bunlar yerel ve ignore kapsamındadır. Yalnızca 27 KiB JSON ve 5,33 KiB CSV toplu sonuçları yayımlandı. Ham k6 çıktıları metrik/zaman etiketi içerir, yanıt gövdesi içermez. Ham JSON'larda e-posta, Bearer token, JWT ve `tcNo` alan/değer örüntüsü taraması eşleşme bulmadı; bu tarama diğer olası hassas biçimler için tam güvence değildir.
+- Host ve Docker kaynak örnekleri koşu klasörlerinde saklandı. Prometheus/cAdvisor erişilebilir olsa da bu koşular için ölçüm penceresiyle eşleştirilmiş ağ/CPU/RAM telemetrisi dışa aktarılmadı; k6 taşıma baytları gerçek toplam ağ trafiği olarak yorumlanmamalıdır. P90 özeti üretilmedi.
+- Koşul kodunun bulunduğu QA dalı `0ffbd751342a4f0b05ab42ae9bb848a8f5b988cb`, çalışan backend build SHA'sı `520fd2d9ba83c45ba9e3cacbd9f9c99b12b6f090` idi; birbirleriyle eşleşmiyor. Koşu metadata'sında ortam kaydı SHA-256 alanı null. Resmî runner'ın sürüm/ortam kapıları nedeniyle resmî benchmark başlatılmadı.
+- **Bekleyen QA:** eşleşen QA/backend SHA ve doğrulanmış ortam kaydı; ekipçe onaylı protokol sırası/cache/tekrar koşulları; 50/200/500 VU resmî koşuları; S1 200 VU/120 saniye üç tekrar; S2, GraphQL-only S2b ve varsa S3; spike; Prometheus/cAdvisor verisinin k6 pencerelerine eşlenmesi; izleme açık/kapalı %3 ek yük değerlendirmesi; DB kesintisi, istemci iptali ve toparlanma; frontend protokol/benchmark akışı; sonuç grafikleri, son kabul ve final raporu/sunum kanıtları.
+- **Ekip bağımlılıkları:** Berkay — 200 VU Hikari/DB havuz tükenmesinin incelenmesi ve REST/GraphQL; Berkan — gRPC sözleşmesi ve eşdeğer iş yükü; Doruk — ortak ortam, limitler ve zaman eşlemeli telemetri; Aylin — frontend kabul akışı. Yeni resmî ölçüm, bu bulgular ve ekipçe kesinleştirilecek koşullar ele alınmadan başlatılmamalıdır.
+
 ## Docker ve QA kodu denetimi — 13 Aralık 2026
 
 Bu ek, 9 Aralık kaydından sonra aynı proje verisiyle çalışan `doruk-qa` Compose ortamında yapılan doğrulamaları kaydeder. Eski kayıt tarihsel olarak korunmuştur; buradaki başarılı fonksiyonel kontroller de performans benchmark'ı değildir.
