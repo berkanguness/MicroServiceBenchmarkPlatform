@@ -64,6 +64,8 @@ test('canonical normalization changes IDs but does not hide changed numeric resu
 });
 test('gRPC responses normalize to the shared REST/GraphQL contract', () => {
   const s1 = fixture('S1');
+  assert.ok(decodeGrpc({ status: { toJSON: () => 0 }, message: s1 }, 'S1').ok);
+  assert.ok(expectedGrpcError({ status: { toJSON: () => 5 } }, 'PATIENT_NOT_FOUND'));
   const decodedS1 = decodeGrpc({ status: 0, message: s1 }, 'S1');
   assert.equal(decodedS1.ok, true);
   assert.ok(validate(decodedS1.value, 'S1'));

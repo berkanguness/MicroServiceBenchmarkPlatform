@@ -25,9 +25,20 @@ const mapReport = value => value && ({
   items: Array.isArray(value.items) ? value.items.map(mapItem) : [],
 });
 
+function grpcStatus(response) {
+  const status = response?.status;
+  // k6 exposes a Go enum whose JSON representation is the numeric wire code.
+  if (status && typeof status === 'object') {
+    const encoded = JSON.stringify(status);
+    if (/^(?:[0-9]|1[0-6])$/.test(encoded)) return Number(encoded);
+  }
+  return Number.isInteger(status) ? status : undefined;
+}
+
 export function decodeGrpc(response, scenario) {
-  if (!response || !Number.isInteger(response.status)) return { ok: false, reason: 'grpc_missing_status' };
-  if (response.status !== 0) return { ok: false, reason: `grpc_status_${response.status}` };
+  const status = grpcStatus(response);
+  if (status === undefined) return { ok: false, reason: 'grpc_missing_status' };
+  if (status !== 0) return { ok: false, reason: `grpc_status_${status}` };
   if (!response.message || typeof response.message !== 'object') return { ok: false, reason: 'grpc_missing_message' };
   if (!response.message.patient || typeof response.message.patient !== 'object') return { ok: false, reason: 'grpc_missing_patient' };
   if (scenario === 'S1') {
@@ -52,6 +63,6 @@ export function decodeGrpc(response, scenario) {
 }
 
 export function expectedGrpcError(response, code) {
-  return Object.hasOwn(grpcStatusCodes, code) && Number.isInteger(response?.status)
-    && response.status === grpcStatusCodes[code];
+  return Object.hasOwn(grpcStatusCodes, code) && Number.isInteger(grpcStatus(response))
+    && grpcStatus(response) === grpcStatusCodes[code];
 }
