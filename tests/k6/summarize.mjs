@@ -10,7 +10,7 @@ export function validateSummary(r, path = 'summary') {
   if (![1, 2].includes(r.schemaVersion)) throw new Error(`${path}: unsupported schemaVersion`);
   if (r.kind === 'http-smoke') throw new Error(`${path}: smoke runs cannot enter benchmark CSV`);
   if (r.evidence !== 'backend') throw new Error(`${path}: mock results cannot enter benchmark CSV`);
-  if (!isObject(r.config) || r.config.official !== true) throw new Error(`${path}: only official measurement summaries allowed`);
+  if (!isObject(r.config) || r.config.official !== true || r.config.pilot === true) throw new Error(`${path}: only official measurement summaries allowed`);
   if (['smoke', 'shakedown'].includes(r.config.profile)) throw new Error(`${path}: smoke/shakedown runs cannot enter benchmark CSV`);
   if (!['rest', 'graphql', 'grpc'].includes(r.config.protocol) || !['S1', 'S2', 'S2b', 'S3', 'S5', 'S8', 'S9', 'S10'].includes(r.config.scenario)
       || (r.config.protocol !== 'graphql' && r.config.scenario === 'S2b')) throw new Error(`${path}: malformed protocol/scenario`);

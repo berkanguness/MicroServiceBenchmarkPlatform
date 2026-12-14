@@ -13,7 +13,9 @@ export function config(env) {
   if ((scenario === 'S10') !== (profile === 'connection')) throw new Error('S10 yalnız connection profiliyle, connection profili yalnız S10 ile kullanılabilir');
   const positive = (v, label) => { const n = Number(v); if (!Number.isInteger(n) || n <= 0) throw new Error(`${label} pozitif tam sayı olmalı`); return n; };
   const warmup = positive(env.WARMUP_SECONDS, 'WARMUP_SECONDS');
-  const official = profile !== 'shakedown';
+  const pilot = env.QA_PILOT === 'yes';
+  if (pilot && (!['arrival-rate','connection'].includes(profile) || env.READY_FOR_MEASUREMENT === 'yes')) throw new Error('Invalid pilot profile');
+  const official = !pilot && profile !== 'shakedown';
   if (official && (!env.RUN_ID || !env.GIT_SHA || !env.DATASET_CHECKSUM || env.READY_FOR_MEASUREMENT !== 'yes')) {
     throw new Error('Ölçüm için RUN_ID/GIT_SHA/DATASET_CHECKSUM ve READY_FOR_MEASUREMENT=yes gerekli');
   }
@@ -84,7 +86,8 @@ export function config(env) {
   if (scenario !== 'S5' && env.S5_MIX) throw new Error('S5_MIX yalnız WORKLOAD=S5 ile kullanılabilir');
   if (scenario !== 'S9' && env.S9_OPERATION) throw new Error('S9_OPERATION yalnız WORKLOAD=S9 ile kullanılabilir');
   if (scenario !== 'S10' && env.CONNECTION_MODE) throw new Error('CONNECTION_MODE yalnız WORKLOAD=S10 ile kullanılabilir');
-  return { scenario, protocol, profile, warmup, vus, seconds, stages, s8, pause, mix, official,
+  if (pilot && (seconds > 15 || warmup > 5 || vus > 1 || maxVUs > 2 || arrivalRate > 5)) throw new Error('Pilot cap exceeded');
+  return { pilot, scenario, protocol, profile, warmup, vus, seconds, stages, s8, pause, mix, official,
     arrivalRate, preAllocatedVUs, maxVUs, operation, connectionMode,
     baseUrl: (env.BASE_URL || 'http://127.0.0.1:8080').replace(/\/$/, ''),
     grpcUrl: env.GRPC_URL || '127.0.0.1:9091', timeout: env.REQUEST_TIMEOUT || '10s' };

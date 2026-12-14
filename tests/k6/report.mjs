@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
+import { charts } from './lib/evidence.mjs';
 const median = values => {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
@@ -55,7 +56,7 @@ function readRun(inputPath) {
   const metrics = summary.data?.metrics ?? {};
   const config = summary.config ?? {};
   const isS8 = config.profile === 's8';
-  const runIsValid = summary.evidence === 'backend' && config.official === true
+  const runIsValid = summary.evidence === 'backend' && config.official === true && !config.pilot
     && config.profile !== 'shakedown' && typeof summary.runId === 'string' && summary.runId.trim() && summary.runId === run.runId
     && typeof summary.k6Version === 'string' && summary.k6Version.trim() && summary.status === 'completed' && summary.incompleteOperations === 0
     && summary.thresholdsPassed === true && run.exitCode === 0 && !run.safetyStop && !run.recoveryAlert
@@ -69,9 +70,12 @@ function readRun(inputPath) {
     config.maxVUs ?? null, config.operation ?? null, config.connectionMode ?? null, summary.gitSha, summary.datasetChecksum,
     summary.environmentRecordSha256, summary.k6Version,
   ]);
+  const startMs=Date.parse(run.k6StartedAt)+config.warmup*1000;
+  const endMs=startMs+config.seconds*1000;
   const loadSamples = isS8
     ? resourceSamples.filter(sample => ['s8_baseline', 's8_saturation', 's8_recovery'].includes(sample.phase))
-    : resourceSamples.filter(sample => sample.phase === 'load');
+    : resourceSamples.filter(sample => sample.phase === 'load' && (!finite(startMs) ||
+        (Date.parse(sample.timestamp)>=startMs && Date.parse(sample.timestamp)<=endMs)));
   const recoverySamples = resourceSamples.filter(sample => sample.phase === 'recovery' || sample.phase === 's8_recovery');
   const hikaricp = isS8
     ? resourceSamples.filter(sample => ['s8_baseline', 's8_saturation'].includes(sample.phase))
@@ -83,7 +87,9 @@ function readRun(inputPath) {
   let cpuSecondsPerSuccess = null;
   let memoryMiBSecondsPerSuccess = null;
   let netRxTxBytesPerSuccess = null;
-  if (loadSamples.length >= 3 && summary.successfulOperations > 0) {
+  const coverageMs=Date.parse(loadSamples.at(-1)?.timestamp)-Date.parse(loadSamples[0]?.timestamp);
+  const covered=!finite(startMs) || (!isS8 && coverageMs>=0.9*(endMs-startMs));
+  if (covered && loadSamples.length >= 3 && summary.successfulOperations > 0) {
     let cpuSeconds = 0, memoryMiBSeconds = 0, netBytes = 0, normalizedPairs = 0, netPairs = 0;
     let requiredPairs = 0;
     for (let index = 1; index < loadSamples.length; index++) {
@@ -92,7 +98,7 @@ function readRun(inputPath) {
       requiredPairs++;
       const elapsed = (Date.parse(current.timestamp) - Date.parse(previous.timestamp)) / 1000;
       const before = backendStats[index - 1], after = backendStats[index];
-      if (!(elapsed > 0) || !before || !after) continue;
+      if (!(elapsed > 0) || elapsed > 20 || !before || !after) continue;
       const cpuBefore = Number.parseFloat(before.CPUPerc);
       const cpuAfter = Number.parseFloat(after.CPUPerc);
       const memoryBefore = parseMiB(before.MemUsage);
@@ -127,6 +133,13 @@ function readRun(inputPath) {
     medianLatency: isS8 ? null : values.med ?? null,
     successfulRps: summary.successfulRps ?? null,
     errorRate: metrics.qa_failure_rate?.values?.rate ?? null,
+    dbCpuPct:safeMax(loadSamples.map(x=>parseFloat(x.dockerStats?.find(d=>d.Name==='lab-postgres')?.CPUPerc))),
+    dbMiB:safeMax(loadSamples.map(x=>parseMiB(x.dockerStats?.find(d=>d.Name==='lab-postgres')?.MemUsage))),
+    jvmThreads:safeMax(loadSamples.flatMap(x=>x.jvmMetrics??[]).filter(m=>m.metric==='jvm_threads_live_threads').map(m=>m.value)),
+    jvmHeapMiB:safeMax(loadSamples.map(x=>{
+      const heap=(x.jvmMetrics??[]).filter(m=>m.metric==='jvm_memory_used_bytes' && m.labels?.area==='heap');
+      return heap.length?heap.reduce((n,m)=>n+m.value,0)/1048576:null;
+    })),
     hostMinAvailableMiB: safeMin(loadSamples.map(sample => sample.availableMiB)),
     hostMaxCpuPercent: safeMax(loadSamples.map(sample => sample.hostCpuPercent)),
     hostMaxPagesPerSec: safeMax(loadSamples.map(sample => sample.pagesPerSec)),
@@ -144,7 +157,7 @@ function readRun(inputPath) {
     arrivalRateAttainmentPercent: summary.arrivalRateAttainmentPercent ?? null,
     droppedIterations: summary.droppedIterations ?? null,
     resourceSamples,
-    validity: runIsValid ? 'completed; review approval/metadata' : config.profile === 'shakedown' ? 'pilot; excluded from comparison' : 'invalid/incomplete; excluded from comparison',
+    validity: runIsValid ? 'completed; review approval/metadata' : config.pilot || config.profile === 'shakedown' ? 'pilot; excluded from comparison' : 'invalid/incomplete; excluded from comparison',
   };
 }
 
@@ -284,10 +297,49 @@ const audit = runs.map(r => {
     dropped, wholeRunDroppedRate: r.config.scenario === 'S9' && finite(dropped) && finite(iterations)
       && iterations + dropped > 0 ? dropped / (iterations + dropped) : null,
     cpuSecondsPerSuccess: r.cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess: r.memoryMiBSecondsPerSuccess,
+    dbCpuPct:r.dbCpuPct,dbMiB:r.dbMiB,jvmThreads:r.jvmThreads,jvmHeapMiB:r.jvmHeapMiB,
+    successfulOpsPerCpuSecond:r.cpuSecondsPerSuccess>0?1/r.cpuSecondsPerSuccess:null,
     networkBytesPerSuccess: r.netRxTxBytesPerSuccess, hikariPendingMax: r.hikariPendingMax };
 });
 writeFileSync(join(outputDir, 'run-audit.json'), JSON.stringify(audit, null, 2));
 
+let series=0;
+for(const group of groups.values()){
+  const rows=group.map(r=>{
+    const a=audit.find(x=>x.runId===r.runId);
+    const backend=r.resourceSamples.filter(s=>s.phase==='load').map(s=>s.dockerStats?.find(d=>d.Name==='lab-result-service')).filter(Boolean);
+    return {...a,label:r.config.protocol+' '+r.config.vus+'VU '+r.runId,
+      peakCpuPct:safeMax(backend.map(d=>parseFloat(d.CPUPerc))),
+      peakMiB:safeMax(backend.map(d=>parseMiB(d.MemUsage))),
+      httpBytes:r.summary.averageHttpResponseBodyBytes,
+      hikariActiveMax:r.hikariActiveMax,recoverySeconds:r.run.s8RecoverySeconds,
+      saturationP95:r.summary.phaseMetrics?.saturation?.p95Ms};
+  });
+  for(const protocol of new Set(group.map(r=>r.config.protocol))){
+    const runs=group.filter(r=>r.config.protocol===protocol);
+    if(runs.length>=3) rows.push({label:protocol+' repeats',p95CvPct:cv(runs.map(r=>r.p95).filter(finite)),rpsSd:stdDev(runs.map(r=>r.successfulRps).filter(finite))});
+  }
+  charts(rows,join(outputDir,'group-'+(++series)));
+}
+const curves=new Map();
+for (const r of runs.filter(r=>r.runIsValid && r.config.scenario==='S1' && ['capacity','s1-200','high'].includes(r.config.profile))){
+  const c=r.config;
+  const key=JSON.stringify([r.summary.gitSha,r.summary.datasetChecksum,r.summary.environmentRecordSha256,r.summary.k6Version,c.warmup,c.seconds,c.pause,c.timeout]);
+  if(!curves.has(key)) curves.set(key,[]);
+  curves.get(key).push(r);
+}
+let curveIndex=0;
+for(const curve of curves.values()){
+  const points=[];
+  for(const vus of [...new Set(curve.map(r=>r.config.vus))].sort((a,b)=>a-b)){
+    for(const p of ['rest','graphql','grpc']){
+      const subset=curve.filter(r=>r.config.vus===vus && r.config.protocol===p);
+      if(subset.length!==3 || !subset.every(r=>finite(r.p95)&&finite(r.successfulRps))) continue;
+      points.push({label:vus+' VU '+p,p95Ms:median(subset.map(r=>r.p95)),successfulRps:median(subset.map(r=>r.successfulRps))});
+    }
+  }
+  if(points.length) charts(points,join(outputDir,'scale-'+(++curveIndex)));
+}
 const lines = ['# k6 test report', '', 'Failed, incomplete, safety-stopped and metadata-invalid runs remain listed but are excluded from comparison aggregates.',
   'Percentiles are per-run values; S8 uses phase-tagged percentiles because whole-run values combine distinct phases. Resource-normalized values require valid same-phase container counter pairs.', ''];
 for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries()) {

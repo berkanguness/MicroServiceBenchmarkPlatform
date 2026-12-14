@@ -200,3 +200,30 @@ Son komut yalnız mevcut yerel pilotları denetler. Resmî rapor için ayrı bir
 qa_timeout_rate ölçüm içindeki HTTP 1050 veya gRPC durum 4 yanıtlarını sayar. Bağlantı kurulmadan kesilen iterasyonları ayrıca inceleyin. S10 bağlantı ölçüsünden ısınma çıkarılır. S9 wholeRunDroppedRate = dropped / (iterations + dropped), ısınma dahil tüm koşuyu kapsar. S8 için faz tablolarını kullanın. Eksik ölçü null kalır. Ham kayıtlar ve ortam bilgileri yerelde tutulur.
 
 [330 koşuluk plan](../../docs/qa/DENEY-PLANI.md) · [Gereksinim matrisi](../../docs/qa/GEREKSINIM-IZLENEBILIRLIK-MATRISI.md) · [Kaynaklar](../../docs/qa/BENCHMARK-ARASTIRMA-VE-KAYNAKLAR.md)
+
+## Aşamalı QA çalıştırma • 14 Aralık, ikinci revizyon
+
+Depo kökünde Node ve pwsh kullanılır. Aşağıdaki komutlar yük üretmez. Şablon için yeni bir çıktı adı kullanın.
+
+```powershell
+pwsh -NoProfile -File tests/k6/run-final-suite.ps1
+node tests/k6/campaign.mjs core all
+node tests/k6/campaign.mjs recommended S10
+node tests/k6/campaign.mjs full S4
+node tests/k6/evidence.mjs --template tests/k6/results/blank-evidence.json
+```
+
+Üç plan için doğrudan satır sayısı 48/156/156, dış koşul sayısı 48/48/174. Plan üretiminde 96/204/330 toplamları doğrulanır. S4 etiketi 200 ve 500 VU noktalarını da seçer. S8a için S8, soak ve spike için küçük harfli etiket kullanılır. S12/S17 ek yük oluşturmaz. S8d bütünlük kontrolü S8b ve S8c denemelerinin içindedir.
+
+- Yerel pilot için ayrı bir pwsh sürecinde local-pilots.ps1 çalışır. Cases parametresi S3, S5, S9, reuse ve fresh değerlerini, Protocols ise rest, graphql ve grpc değerlerini alır. Varsayılan her birini sırayla çalıştırır. Yalnız Windows'ta yerel 8080/8081/9090/9091 uçları ve çalışan lab-result-service için kullanın. S9 geçici 3 iterasyon/s, 1 ayrılmış ve en çok 2 VU. S10 1 VU. S3/S5 1/2 VU ve 150 ms bekleme. Hepsinde 2 s ısınma ve 10 s ölçüm. S5 her 100 işlemde 80/20 dağılımını koruyan 21 adımlı permütasyon kullanır. Kısa pencerelerde gerçek sayıları yazın.
+- pilot-audit.mjs çıktı.json koşuDizini ... komutu gerçek pilotların kaynak örneklerini ve S5 dağılımını denetler. Kabul edilen pilotların da official alanı false kalır. Ayrı smoke çıktısındaki protokol eşleşmesi aynı SHA ve checksum'a ait olmalıdır.
+- unit/guard-child.ps1 -K6 k6 yalıtılmış uyku betiğiyle gerçek alt süreç sonlandırmasını sınar. Ağ isteği yoktur. Düşük RAM ve paging üç, CPU dört, üretici CPU üç ardışık örnekte tetiklenir. OOM, restart ve izleme arızası bekletilmez. Toparlanma altı örnektir. Son üç örnek kararsızsa kalıcı alarm olmadığı sürece en fazla üç ek örnek alınır. Alarm halinde seri durur. Örnekleme işleminin kendisi zaman aldığı için gerçek aralık zaman damgalarından hesaplanır.
+- Dış deneylerde blank-evidence içinden tek senaryoyu ayrı bir JSON dizisine alın. [Sözleşmedeki](../../docs/qa/QA-DENEY-KABULU.md) alanları gerçek kayıtlardan doldurun. `node tests/k6/evidence.mjs kayıt.json yeniDizin` tablo ve SVG üretir. Girdi eksik veya tutarsızsa rapor verilmez. Bu araç hiçbir hata enjekte etmez ve monitoring modunu değiştirmez.
+
+### Onaylı ortamla devam etme
+
+campaign.mjs için plan komutunun sonuna yalnız ortam kabulünden sonra ortam JSON yolu ve --execute eklenir. all ile çalıştırmaya izin verilmez. run.ps1 ortam alanlarına ek olarak qaSha, backendSha, dataset, approved, approvedBy, approvedAt, approvalRef, allowed (etiket dizisi), profileApprovals (profil başına kanıt), 200 VU ve S8 için safetyApproved ve lowerLoadEvidence, 500/spike için ayrıca highLoadApproved ve generatorCapacityEvidence gerekir. S9 için s9.rate, s9.pre ve s9.max, S8 için s8RecoveryApproval sağlanır. QA_K6 isteğe bağlı yürütülebilir dosya yoludur. Ortam imzası tüm dosyanın SHA-256 değeridir. Değişen ortam yeni kampanya sayılır. Tekrar ve gerçek sıra için JSONL satırındaki row alanı kullanılır.
+
+Aynı dosya ve etiketle tekrar çalıştırıldığında results altındaki JSONL günlüğü taranır. verified satırları ham dosya ve özet parmak izi, ortam, kimlik, zaman aralığı ve toparlanma yeniden doğrulanarak atlanır. failed ve invalid satırları korunur. Önceki geçerli koşular yeniden yazılmaz. Bir süreç kesilirse campaign.lock ve .pending dosyaları devamı engelleyebilir. Çalışan süreç ve yarım denemenin kanıtları incelenmeden kilit kaldırılmamalıdır. Farklı ortam dosyaları arasında kayıt aktarılmaz. Kampanya tamamlandığında report.mjs seçili geçerli klasörler üzerinde otomatik çalışır.
+
+group-* altındaki metrics.md ve grafikler koşu bazındadır. scale-* grafikleri aynı ortamda üç geçerli tekrarın medyanını kullanır. Ayrı seçimleri birleştirmek için report.mjs aracına yalnız ilgili doğrulanmış klasörleri verin. Kaynak maliyetleri yaklaşık olup zaman kapsamı %90'ın altındaysa veya ardışık aralık 20 saniyeyi aşıyorsa hesaplanmaz. Rapor klasörünü her üretimde yenileyin.

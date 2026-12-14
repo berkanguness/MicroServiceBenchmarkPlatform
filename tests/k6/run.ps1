@@ -7,13 +7,15 @@ param(
   [string]$GrpcUrl = '127.0.0.1:9091',
   [string]$K6 = 'k6',
   [ValidateSet('backend','mock-only')][string]$Evidence = 'backend',
+  [ValidatePattern('^[0-9a-f]{32}$')][string]$TrialId,
+  [switch]$Pilot,
   [string]$EnvironmentRecord
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'resource-guard.psm1') -Force
 if ($Mode -eq 'load' -and $Protocol -in @('both','all')) { throw 'Yük testi tek protokolle çalışır: rest, graphql veya grpc.' }
 $profile = if ($env:PROFILE) { $env:PROFILE } else { 'shakedown' }
-$runId = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+$runId = if ($TrialId) { $TrialId } else { Get-Date -Format 'yyyyMMdd-HHmmss-fff' }
 $startedAt = (Get-Date).ToString('o')
 $out = Join-Path $PSScriptRoot "results/$runId-$Mode-$Protocol"
 New-Item -ItemType Directory -Path $out | Out-Null
@@ -70,6 +72,7 @@ function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $proces
     k6WorkingSetMiB = $null
     readiness = $null
     hikariMetrics = @()
+    jvmMetrics = @()
     prometheusError = $null
     containers = @()
     dockerStats = @()
@@ -151,11 +154,15 @@ function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $proces
     }
   }
   try {
-    $query = '{__name__=~"hikaricp_connections_(active|idle|max|min|pending)|hikaricp_connections_timeout_total"}'
+    $query = '{__name__=~"hikaricp_connections_(active|idle|max|min|pending)|hikaricp_connections_timeout_total|jvm_gc_pause_seconds_count|jvm_threads_live_threads|jvm_memory_used_bytes"}'
     $encoded = [Uri]::EscapeDataString($query)
     $prometheus = Invoke-RestMethod "$($prometheusUrl.TrimEnd('/'))/api/v1/query?query=$encoded" -TimeoutSec 3
     if ($prometheus.status -ne 'success') { throw "Prometheus query status=$($prometheus.status)" }
     foreach ($metric in $prometheus.data.result) {
+      if ($metric.metric.__name__ -like 'jvm_*') {
+        $sample.jvmMetrics += [pscustomobject]@{ metric=[string]$metric.metric.__name__; labels=$metric.metric; value=[double]$metric.value[1]; timestamp=[double]$metric.value[0] }
+        continue
+      }
       $sample.hikariMetrics += [pscustomobject]@{
         metric = [string]$metric.metric.__name__
         labels = $metric.metric
@@ -180,7 +187,8 @@ Assert-AbsoluteEndpoint 'BaseUrl' $BaseUrl
 Assert-AbsoluteEndpoint 'ManagementUrl' $ManagementUrl
 if ($Protocol -in @('grpc','all')) { Assert-GrpcTarget $GrpcUrl }
 
-$official = $Mode -eq 'load' -and $profile -ne 'shakedown'
+if ($Pilot -and ($Mode -ne 'load' -or $profile -notin @('arrival-rate','connection') -or $BaseUrl -ne 'http://127.0.0.1:8080' -or $GrpcUrl -ne '127.0.0.1:9091')) { throw 'Only local S9/S10 pilots allowed' }
+$official = !$Pilot -and $Mode -eq 'load' -and $profile -ne 'shakedown'
 $info = $null
 $environmentHash = $null
 try {
@@ -198,7 +206,11 @@ if ($official) {
   if ($checksum -notmatch '^[0-9a-fA-F]{64}$') { throw 'Actuator lab.dataset.checksumSha256 geçerli bir SHA-256 değil.' }
   $localSha = (& git rev-parse HEAD 2>$null | Out-String).Trim()
   if ($LASTEXITCODE -ne 0 -or !$localSha) { throw 'Aktif depo Git SHA okunamadı.' }
-  if (!$localSha.StartsWith($sha, [StringComparison]::OrdinalIgnoreCase) -and !$sha.StartsWith($localSha, [StringComparison]::OrdinalIgnoreCase)) {
+  if ($TrialId) {
+    if (!$EnvironmentRecord) { throw 'Missing approval' }
+    $verified = Get-Content -LiteralPath $EnvironmentRecord -Raw | ConvertFrom-Json
+    if ($verified.qaSha -ne $localSha -or $verified.backendSha -ne $sha -or $verified.dataset -ne $checksum -or $verified.approved -ne $true -or !$verified.approvalRef -or $sha.Length -ne 40) { throw 'Campaign identity mismatch' }
+  } elseif (!$localSha.StartsWith($sha, [StringComparison]::OrdinalIgnoreCase) -and !$sha.StartsWith($localSha, [StringComparison]::OrdinalIgnoreCase)) {
     throw "Git SHA uyuşmazlığı: depo=$localSha actuator=$sha"
   }
   if (!$EnvironmentRecord) { throw 'Doruk ile hazırlanan ortam kaydını -EnvironmentRecord ile verin.' }
@@ -275,7 +287,7 @@ if ($official -and $Protocol -eq 'grpc') {
   if ($preflight.data.metrics.checks.values.rate -ne 1) { throw 'gRPC S1 sözleşme ön kontrolü geçmedi.' }
 }
 $arguments = @('run','--out',"json=$(Join-Path $out 'raw.json')",'-e',"PROFILE=$profile",'-e',"EVIDENCE=$Evidence",'-e',"RUN_ID=$runId",'-e',"PROTOCOL=$Protocol",'-e',"BASE_URL=$BaseUrl",'-e',"SUMMARY_PATH=$(Join-Path $out 'summary.json')")
-$arguments += @('-e',"K6_VERSION=$version")
+$arguments += @('-e',"K6_VERSION=$version",'-e',("QA_PILOT=" + $(if ($Pilot) {'yes'} else {'no'})))
 foreach ($key in @('WORKLOAD','VUS','DURATION_SECONDS','WARMUP_SECONDS','THINK_TIME_SECONDS','REQUEST_TIMEOUT','S5_MIX','SPIKE_STAGES','ARRIVAL_RATE','PREALLOCATED_VUS','MAX_VUS','S9_OPERATION','CONNECTION_MODE','READY_FOR_MEASUREMENT','S8_BASELINE_VUS','S8_SATURATION_VUS','S8_BASELINE_SECONDS','S8_RAMP_UP_SECONDS','S8_SATURATION_SECONDS','S8_RAMP_DOWN_SECONDS','S8_RECOVERY_SECONDS')) {
   $value = [Environment]::GetEnvironmentVariable($key)
   if ($value) { $arguments += @('-e',"$key=$value") }
@@ -295,6 +307,7 @@ try {
   if ($Mode -eq 'load') {
     $containerNames = @(Get-DockerNames)
     $baseline = @{}
+    if ($Evidence -eq 'backend' -and $containerNames -notcontains 'lab-result-service') { throw 'Missing lab-result-service resource telemetry' }
     if ($containerNames.Count) {
       foreach ($container in @(Get-DockerSnapshot $containerNames)) {
         $baseline[$container.Name.TrimStart('/')] = [pscustomobject]@{
@@ -344,7 +357,7 @@ try {
     if (!$k6Process.Start()) { throw 'k6 process could not be started.' }
     $stdoutTask = $k6Process.StandardOutput.ReadToEndAsync()
     $stderrTask = $k6Process.StandardError.ReadToEndAsync()
-    $script:PreviousK6Sample = $null
+    $script:PreviousK6Sample = @{ timestamp=$k6StartedAt; cpuSeconds=0 }
     try {
       while (!$k6Process.HasExited) {
         Start-Sleep -Seconds 5
@@ -368,7 +381,7 @@ try {
         if ($decision) {
           $safetyStop = $decision
           Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='load'; decision=$decision; samples=$resourceSamples; limits=$guardLimits }
-          if (!$k6Process.HasExited) { Stop-Process -Id $k6Process.Id -Force }
+          Stop-GuardedK6 $k6Process $safetyStop
           $k6Process.WaitForExit()
           break
         }
@@ -377,14 +390,15 @@ try {
       $safetyStop = [pscustomobject]@{ stop=$true; code='resource-monitor-error'; reason=$_.Exception.Message }
       Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='load'; decision=$safetyStop; samples=$resourceSamples; limits=$guardLimits }
       $k6Process.Refresh()
-      if (!$k6Process.HasExited) { Stop-Process -Id $k6Process.Id -Force }
+      Stop-GuardedK6 $k6Process $safetyStop
       $k6Process.WaitForExit()
     }
     $k6Process.WaitForExit()
     $k6Process.Refresh()
     if ($safetyStop) { $exit = 1 } else { $exit = $k6Process.ExitCode }
 
-    for ($sampleNumber = 1; $sampleNumber -le 6; $sampleNumber++) {
+    for ($sampleNumber = 1; $sampleNumber -le 9; $sampleNumber++) {
+      if ($sampleNumber -gt 6 -and ($recoveryAlert -or (Test-ResourceStabilityWindow -Samples $resourceSamples))) { break }
       Start-Sleep -Seconds 5
       $resourceSamples += Get-ResourceSample 'recovery' $containerNames $baseline $null $ManagementUrl $PrometheusUrl
       Save-Json $resourcePath $resourceSamples
@@ -392,6 +406,9 @@ try {
       if ($recoveryDecision) { $recoveryAlert = $recoveryDecision }
     }
 
+    if (!(Test-ResourceStabilityWindow -Samples $resourceSamples) -and !$recoveryAlert) {
+      $recoveryAlert = @{code='unstable-recovery';reason='Final three samples not stable'}
+    }
     $stdoutText = $stdoutTask.GetAwaiter().GetResult()
     $stderrText = $stderrTask.GetAwaiter().GetResult()
     [IO.File]::WriteAllText($stdoutPath, $stdoutText, $utf8)
@@ -407,13 +424,14 @@ try {
   if ($Mode -eq 'load' -and $exit -eq 0) {
     $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw | ConvertFrom-Json
     if ($summary.status -ne 'completed') { $exit = 1 }
+    if ($Pilot -and ($summary.config.official -or !$summary.config.pilot -or $summary.totalOperations -le 0 -or $summary.totalOperations -ne $summary.successfulOperations -or $summary.incompleteOperations -ne 0 -or $summary.droppedIterations -gt 0 -or ($profile -eq 'arrival-rate' -and $summary.startedOperations -ne $summary.scheduledMeasurementIterations))) { $exit = 1 }
     if ($official -and $profile -ne 's8') {
       & node (Join-Path $PSScriptRoot 'summarize.mjs') --validate (Join-Path $out 'summary.json')
       if ($LASTEXITCODE -ne 0) { $exit = 1 }
     }
   }
 } finally {
-  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; k6StartedAt=$(if($k6StartedAt){$k6StartedAt.ToString('o')}else{$null}); completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
+  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; k6StartedAt=$(if($k6StartedAt){$k6StartedAt.ToString('o')}else{$null}); completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($recoveryAlert) { 'recovery-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
 }
 if ($Mode -eq 'load' -and $profile -eq 's8' -and (Test-Path -LiteralPath (Join-Path $out 'summary.json'))) {
   $evaluationPath = Join-Path $out 's8-evaluation.json'
@@ -437,4 +455,5 @@ if ($Mode -eq 'load' -and $profile -eq 's8' -and (Test-Path -LiteralPath (Join-P
   Save-Json (Join-Path $out 'run.json') $runRecord
 }
 Write-Host "Sonuç klasörü: $out"
+if ($recoveryAlert) { throw "Recovery failed: $($recoveryAlert.code)" }
 if ($exit -ne 0) { throw "k6 exit code: $exit. Sonuçları inceleyin." }

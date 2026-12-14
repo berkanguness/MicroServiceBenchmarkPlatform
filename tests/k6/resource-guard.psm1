@@ -79,4 +79,12 @@ function Test-ResourceStabilityWindow {
   return $true
 }
 
-Export-ModuleMember -Function Get-ResourceSafetyDecision, Get-ResourceGuardLimits, Test-ResourceStabilityWindow
+function Stop-GuardedK6 {
+  param([System.Diagnostics.Process]$Child, $Decision)
+  if (!$Decision.stop -or $Child.HasExited) { return }
+  if ($Child.ProcessName -ne 'k6') { throw 'Unexpected child executable' }
+  $Child.Kill()
+  if (!$Child.WaitForExit(5000)) { throw 'k6 did not exit' }
+}
+
+Export-ModuleMember -Function Stop-GuardedK6, Get-ResourceSafetyDecision, Get-ResourceGuardLimits, Test-ResourceStabilityWindow

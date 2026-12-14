@@ -16,6 +16,7 @@ export function operationScenario(scenario, iteration, mix) {
   if (!Number.isInteger(iteration) || iteration < 0) throw new Error(`${scenario} requires a non-negative scenario iteration`);
   if (scenario === 'S3') return iteration % 2 === 0 ? 'S1' : 'S2';
   if (!Array.isArray(mix) || mix.length !== 2) throw new Error('S5 requires a validated S1/S2 mix');
-  const position = iteration % 100;
+  // Coprime stride visits each slot exactly once, spreading S2 across short windows.
+  const position = ((iteration % 100) * 21) % 100;
   return position < mix[0].percent ? mix[0].scenario : mix[1].scenario;
 }

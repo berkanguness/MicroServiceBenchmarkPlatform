@@ -22,3 +22,14 @@ G = Gereksinim Analiz Belgesi Rev.2, T = Talimat Rev.2 (adım), İ = İlerleme R
 ## Ders belgelerinin sınırı
 
 Yerel YM-491-492 arşivindeki “1- 2026 Bahar Bilgilendirme” 15 Haziran tarihini içeriyor. Güz takvimini doğrulamıyor. “2- Notlandırma” dönem sonu sunumuna 10 ve ürüne 30 jüri puanı, rapora 20 danışman puanı ayırıyor. Güz 2020 El Kitabı II.10 demo hazırlığını destekliyor. Güncel dönem için ayrıca teyit gerekli. 21 Aralık planlama hedefidir. Demo için temiz açılış, aynı hasta verisi, üç protokol, panel ve kayıtlı sonuç zincirini prova et.
+
+## İkinci denetim • 14 Aralık
+
+|Kaynak|Bölüm|Gereksinim|Sorumlu|Senaryo|Durum|Kanıt|Eksik|Çözüm ve kabul|Öncelik|
+|---|---|---|---|---|---|---|---|---|---|
+|G, T|3.3 / 1–2|Teknoloji ve sürüm beyanı|Azra, ekip|Kurulum|Statik kontrol tamam|Kök pom.xml Boot 4.1.1 ve Java 21, CommonProto/LabResultService/PatientService modülleri. frontend/package.json React ^19.3.1, TS ~7.0.2 ve Tailwind ^4.3.3|Çalışan imaj teyidi|Doruk imaj digest ve derleme kayıtlarını eşlesin|P0|
+|G, T|3.1, 3.3 / 2|Tek komut|Doruk|Tümü|Açık|QA dalında docker compose config --no-interpolate --services dört altyapı servisi döndürüyor. Normal doğrulama GRAFANA_ADMIN_PASSWORD eksikliğinde durdu, LAB_DB_PASSWORD uyarısı verdi.|Bu kopyada backend tanımı ve yerel ortam kaydı yok|Onaylı sürümde gizli değerleri paylaşmadan temiz kurulum gösterilsin|P0|
+|G|3.3|API ve lisans|Azra, ekip|S1/S2/S2b|Envanter tamam|Postman koleksiyonunda 11 REST ve 7 GraphQL örneği. Kök LICENSE Apache 2.0. Frontend lock dosyasında 103 paket girdisi, MIT 64, Apache-2.0 23, ISC 2, BSD-3-Clause 1, MPL-2.0 12, CC-BY-4.0 1.|Postman çalıştırma, Swagger, Maven geçişli bağımlılıklar ve dağıtım koşulları|Envanter tek başına lisans uygunluğu kanıtlamaz. Paket bildirimleri ve API çıktısı teslimde kontrol edilsin.|P0|
+|G, T|3.3 / 10|İzleme maliyeti|Azra, Doruk|ON/OFF|Şablon ve hesap hazır|evidence.mjs, 30 satır|Doğrulanmış geçiş yok|Pilot ve mock veriyi dışla, beş çifti tamamla|P0|
+|İ|6|Arıza ve geri dönüş|Azra, servis sahipleri|S8a–d|Çevrimdışı hazırlık tamam|[Kabul sözleşmesi](QA-DENEY-KABULU.md) ve unit/evidence.test.mjs|Yetkili tatbikat|İki olay ailesinde bütünlük ve servis kanıtı|P0|
+|T|11–12|Rapor, devam ve izlenebilirlik|Azra|Tümü|Araçlar hazır|campaign.mjs, pilot-audit.mjs ve [rapor](FINAL-RAPOR-VE-DEMO.md)|Resmî kampanya doğrulaması|Temiz QA sürümü ve ortam onayıyla aşamalı çalıştır|P0|

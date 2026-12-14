@@ -5,6 +5,7 @@ param(
   [string]$PrometheusUrl = 'http://127.0.0.1:9090',
   [string]$GrpcUrl = '127.0.0.1:9091',
   [string]$K6 = 'k6',
+  [switch]$AsJson,
   [switch]$Execute
 )
 $ErrorActionPreference = 'Stop'
@@ -159,6 +160,18 @@ $timed = $projectedRunCount - $manifest.gatedRunCounts.'S8-fault-subtests'.runs
 $duration = ($plan | Measure-Object seconds -Sum).Sum + ($timed - $plan.Count) * $manifest.measurementSeconds + $timed * ($manifest.warmupSeconds + 30)
 if ($timed -ne $manifest.projectedBenchmarkRunCountExcludingS8FaultSubtests -or $duration -ne $manifest.estimatedLowerBoundSecondsExcludingS8FaultSubtests) {
   throw "Plan duration mismatch: $timed timed rows, $duration seconds."
+}
+$core = @($plan | Where-Object {
+  $_.profile -in @('s1-200','high','spike') -or ($_.profile -eq 'capacity' -and $_.workload -in @('S2','S2b')) -or
+  ($_.profile -eq 'capacity' -and $_.workload -eq 'S1' -and $_.vus -eq 50)
+})
+$common = $manifest.gatedRunCounts.'monitoring-overhead'.runs + $manifest.gatedRunCounts.'S8-fault-subtests'.runs
+if (($core.Count + $common) -ne 96 -or ($plan.Count + $common) -ne 204 -or $projectedRunCount -ne 330) { throw "Campaign counts mismatch: $($core.Count), $common, $($plan.Count), $projectedRunCount" }
+if ($AsJson) {
+  if ($Execute) { throw 'AsJson is plan-only' }
+  foreach ($row in $plan) { $row | Add-Member -NotePropertyName core -NotePropertyValue ($row -in $core) }
+  ConvertTo-Json -InputObject $plan -Depth 12 -Compress
+  exit 0
 }
 if (!$Execute) {
   Write-Output ("Plan only: {0} configured direct-load rows + {1} gated rows = {2} projected runs; no test was started." -f $plan.Count,$deferredRunCount,$projectedRunCount)

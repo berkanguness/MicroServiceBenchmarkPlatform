@@ -30,3 +30,9 @@
 3. [Rapor aracından](../../tests/k6/README.md) tablo, denetim JSON’u ve uygun grupların SVG’lerini al. Başarısız denemeleri ve dışlama nedenlerini ekle. Yüksek hata ile hızlanan yanıtları başarılı RPS’den ayrı yorumla.
 4. CPU saniyesi / başarılı işlem ve RX+TX farkı / başarılı işlem için aynı ölçüm aralığını kullan. Sıfır başarı, sayaç sıfırlanması veya eksik örnek varsa oranı boş bırak. Bellek tepe değerini ayrıca göster. Hikari bekleme, JVM GC ve DB kuyruklarını zaman ekseninde eşleştir. Nedensellik için kontrollü deney gerekir.
 5. ON/OFF için öneri, sabit yükte her çift için 100 × (p95_ON / p95_OFF − 1). Protokol başına beş çiftin tamamı ve medyanı raporlanır. OFF sırasında bağımsız istemci ölçümü sürer. Ölçüt ve %3 karar kuralı önceden onaylanmadan geçti denmez.
+
+## Yöntemin uygulamadaki karşılığı • 14 Aralık
+
+S9 pilotundaki geçici 3 iterasyon/s, k6 sabit geliş hızını sınamak için seçildi. Doygunluk veya ortak final RPS değeri çıkarılamaz. S10 bağlantı kurulumu ısınma dışında izlenir. Sürekli bağlantıda ölçüm sırasında yeni bağlantı kurulmadıysa kurulum süresi eksik kalabilir. S5 deterministik dağılımı kısa örneklemlerde iki türün de görülmesi için 100 konum üzerinde 21 adımla dolaşır. 21 ve 100 aralarında asaldır. Bir tam tur her konumu bir kez ziyaret eder. Kısmi turda gözlenen dağılım ham olay etiketlerinden raporlanır. Bu seçimler proje yöntemidir.
+
+[Ölçüm sözleşmesi ve ON/OFF kararı](QA-DENEY-KABULU.md) ile [rapor ve sunum taslağı](FINAL-RAPOR-VE-DEMO.md) kaynaklardaki genel önerileri YM491 kararlarından ayırır.

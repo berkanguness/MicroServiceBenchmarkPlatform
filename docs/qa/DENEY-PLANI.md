@@ -177,3 +177,30 @@ S6/S7 için gerekli backend/ortam desteği hariç mevcut planın tamamı yaklaş
 14 Aralık QA regresyonu ve plan. 15 Aralık sürüm, vital kararı, veri ve ortam kabulü. 16 Aralık güvenli alt basamaklar ve S2. 17 Aralık geçerliyse 200, ardından 500 ve spike. 18 Aralık izleme çiftleri ve yetkili fault tatbikatı. 19 Aralık hazır ek deneyler ve tekrarlar. 20 Aralık analiz, UI provası ve rapor. 21 Aralık arşiv ve teslim. Kapılar açılmazsa eksik sonuçları açıkça işaretle ve kapsam kararını ekibe taşı.
 
 Azra için kalan aktif emek tahmini 3–5 saat ortam ve sözleşme kabulü, 4–7 saat kampanya denetimi, 5–8 saat analiz, 3–5 saat rapor ve demo. Toplam 15–25 saat. Otomasyonla kısmen çakışır. Yeni adaptör geliştirme, ekip bekleme ve arıza çözümü hariçtir.
+
+## İkinci revizyon • pilotlar ve aşamalı yürütme
+
+Bu bölüm aynı tarihli önceki pilot durumlarını günceller. Kapsam, tekrar sayısı ve öncelikler değişmedi. 48 doğrudan çekirdek satır ve 48 dış koşul, 156 doğrudan önerilen satır ve 48 dış koşul, 156 doğrudan tam satır ve 174 dış koşul otomatik kontrol edilir. S4 ve S1 ortak koşusu yeniden kullanılabilir. ON/OFF, S8b/c ve dış sözleşme gereken senaryoları doğrudan yürütülebilir saymayın.
+
+|Senaryo|Doğrulama ve rapor|Pilot durumu, resmî ölçüm için ek kapı|
+|---|---|---|
+|S1|contract, smoke, 200 VU planı ve yüzdelikler|Önceki kapasite pilotları. Vital kararı açık.|
+|S2|100 × 10 kalem, kanonik eşleşme ve tüm alanlar|Smoke ve tarihsel pilot. Hedef sürümde yeniden doğrula.|
+|S2b|Tam yanıttan iki alan projeksiyonu|Smoke ve tarihsel pilot. S2 GraphQL ile eşleştir.|
+|S3|50/50 dönüşüm testi, pilot-audit|Üç protokolde kısa pilot. Gerçek süre ve tekrarlar bekliyor.|
+|S4|Basamak planı, scale grafikleri|Önceki pilotlar. Hikari ve 500 VU güvenliği açık.|
+|S5|Kısa pencere birim testi, ham query_type sayımı|2 VU üç protokolde pilot. Nihai oranı ayrıca doğrula.|
+|S6|Durum denetimi ve hit/miss tablo şablonu|Yalnız mock, cache kontrolü bekliyor.|
+|S7|Limit, hash ve boyut kontrolü, 27 satır|Yalnız mock, eşdeğer endpoint ve boyut sayaçları bekliyor.|
+|S8|Faz testleri, dış olay ve bütünlük denetimi|Tatbikat yapılmadı. İzolasyon ve yetki gerekiyor.|
+|S9|Geliş hızı, hedefe erişim ve drop kontrolü|3 iterasyon/s ile üç protokol pilotu. Final RPS ve VU bütçesi açık.|
+|S10|Bağlantı modu ve sınır testleri|REST iki mod. [Son pilot kaydı](DOGRULAMA.md) diğer protokollerin durumunu gösterir.|
+|S11|Trace, hop ve yanıt hash kontrolü|Yalnız mock. BFF gerekiyor.|
+|S12|S4/S8 kaynakları, DB CPU/RAM ve JVM/Hikari tabloları|Hikari gözlemi var. SQL bekleme zamanları eksik.|
+|S13|Girdi hash, örnek ve encode süresi denetimi|Yalnız mock. İzole serializer ölçümü gerekiyor.|
+|S14|İşlem sayısı, geçici veri ve geri yükleme kontrolü|Yalnız mock. Güvenli yazma sözleşmesi gerekiyor.|
+|S15|Üç gecikme düzeyi ve tolerans kontrolü|Yalnız mock. İzole ağ gerekiyor.|
+|S16|İç içe yanıt, çağrı, trace ve SQL sayısı kontrolü|Yalnız mock. Ortak sorgu ve SQL izi gerekiyor.|
+|S17|CPU saniyesi/başarı ve tersi, zaman kapsamı kontrolü|Yeterli zaman örneğiyle gerçek seri bekliyor.|
+
+Tüm satırlarda resmî ölçüm bekliyor. Harici kontrollerin girdisi sahibi tarafından üretilen kanıttır. [Kabul koşulları](QA-DENEY-KABULU.md) ve [çalıştırıcı](../../tests/k6/README.md) birlikte kullanılmalıdır. Saat hesabı önceki tablodaki varsayımlara dayanır. Bu cihazdaki 10 s ölçümlü pilotlarda bile toplam gözlem ve hazırlık bir dakikayı aşabildi. Kaynak duruşları ve tekrarlar için ek süre ayırın.
