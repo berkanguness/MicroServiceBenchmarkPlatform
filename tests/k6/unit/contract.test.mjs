@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decode, validate, expectedError, canonical, utf8Bytes, validateContentType, patientId } from '../lib/contract.mjs';
 import { decodeGrpc, expectedGrpcError } from '../lib/grpc-contract.mjs';
-import { config } from '../lib/config.mjs';
+import { config, k6Scenario } from '../lib/config.mjs';
 import { operationScenario, parseMix } from '../lib/workload.mjs';
 import { fixture } from './fixture.mjs';
 import { validateProbe } from '../preflight.mjs';
@@ -152,4 +152,37 @@ test('S4 capacity profile is a metadata-gated bounded VU run', () => {
   assert.equal(config(env).seconds, 120);
   assert.throws(() => config({ ...env, VUS: '500' }));
   assert.throws(() => config({ ...env, VUS: '0' }));
+});
+test('S9 uses a fixed open-model arrival rate and requires explicit bounded VU allocation', () => {
+  const env = {
+    WORKLOAD: 'S9', PROTOCOL: 'rest', PROFILE: 'arrival-rate', S9_OPERATION: 'S1',
+    ARRIVAL_RATE: '12', PREALLOCATED_VUS: '12', MAX_VUS: '20',
+    WARMUP_SECONDS: '30', DURATION_SECONDS: '120', THINK_TIME_SECONDS: '0',
+    RUN_ID: 'arrival-rate-test', GIT_SHA: 'a'.repeat(40), DATASET_CHECKSUM: 'b'.repeat(64),
+    READY_FOR_MEASUREMENT: 'yes', EVIDENCE: 'backend',
+  };
+  const result = config(env);
+  assert.equal(result.arrivalRate, 12);
+  assert.equal(result.operation, 'S1');
+  assert.deepEqual(k6Scenario(result), {
+    executor: 'constant-arrival-rate', rate: 12, timeUnit: '1s', duration: '150s',
+    preAllocatedVUs: 12, maxVUs: 20, gracefulStop: '15s',
+  });
+  assert.throws(() => config({ ...env, MAX_VUS: '201' }));
+  assert.throws(() => config({ ...env, PREALLOCATED_VUS: '21' }));
+  assert.throws(() => config({ ...env, ARRIVAL_RATE: undefined }));
+  assert.throws(() => config({ ...env, THINK_TIME_SECONDS: '1' }));
+  assert.throws(() => config({ ...env, S9_OPERATION: 'S2b' }));
+});
+test('S10 isolates connection reuse modes and caps each connection campaign at 200 VUs', () => {
+  const env = {
+    WORKLOAD: 'S10', PROTOCOL: 'grpc', PROFILE: 'connection', CONNECTION_MODE: 'reuse',
+    VUS: '50', WARMUP_SECONDS: '30', DURATION_SECONDS: '120', THINK_TIME_SECONDS: '0',
+    RUN_ID: 'connection-reuse-test', GIT_SHA: 'a'.repeat(40), DATASET_CHECKSUM: 'b'.repeat(64),
+    READY_FOR_MEASUREMENT: 'yes', EVIDENCE: 'backend',
+  };
+  assert.equal(config(env).connectionMode, 'reuse');
+  assert.equal(config({ ...env, CONNECTION_MODE: 'fresh' }).connectionMode, 'fresh');
+  assert.throws(() => config({ ...env, CONNECTION_MODE: 'per-request' }));
+  assert.throws(() => config({ ...env, VUS: '201' }));
 });

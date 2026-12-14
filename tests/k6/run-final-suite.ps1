@@ -17,25 +17,41 @@ for ($repetition = 1; $repetition -le [int]$manifest.repetitions; $repetition++)
     foreach ($protocol in $orderedProtocols) {
       if ($workload.protocols -contains $protocol) {
         $plan += [pscustomobject]@{
-          labels = @($workload.scenario)
+          labels = if ($workload.labels) { @($workload.labels) } else { @($workload.scenario) }
           workload = [string]$workload.scenario
           profile = [string]$workload.profile
           vus = [int]$workload.vus
+          seconds = [int]$manifest.measurementSeconds
           mix = [string]$workload.mix
+          spikeStages = $null
+          arrivalRate = $null
+          preAllocatedVUs = $null
+          maxVUs = $null
+          operation = $null
+          connectionMode = $null
+          status = 'configured'
           protocol = [string]$protocol
           repetition = $repetition
         }
       }
     }
   }
-  foreach ($vus in $manifest.s4S8CapacityWorkload.vus) {
+  foreach ($vus in $manifest.s4Scalability.vus) {
     foreach ($protocol in $orderedProtocols) {
       $plan += [pscustomobject]@{
-        labels = @($manifest.s4S8CapacityWorkload.labels)
-        workload = [string]$manifest.s4S8CapacityWorkload.scenario
-        profile = [string]$manifest.s4S8CapacityWorkload.profile
+        labels = @($manifest.s4Scalability.labels)
+        workload = [string]$manifest.s4Scalability.scenario
+        profile = [string]$manifest.s4Scalability.profile
         vus = [int]$vus
+        seconds = [int]$manifest.measurementSeconds
         mix = ''
+        spikeStages = $null
+        arrivalRate = $null
+        preAllocatedVUs = $null
+        maxVUs = $null
+        operation = $null
+        connectionMode = $null
+        status = 'configured'
         protocol = [string]$protocol
         repetition = $repetition
       }
@@ -48,18 +64,106 @@ for ($repetition = 1; $repetition -le [int]$manifest.repetitions; $repetition++)
         workload = [string]$manifest.s8Recovery.scenario
         profile = [string]$manifest.s8Recovery.profile
         vus = [int]$manifest.s8Recovery.baselineVus
+        seconds = [int]$manifest.s8Recovery.baselineSeconds
         mix = ''
+        spikeStages = $null
+        arrivalRate = $null
+        preAllocatedVUs = $null
+        maxVUs = $null
+        operation = $null
+        connectionMode = $null
+        status = 'team-approval-required'
         protocol = [string]$protocol
         repetition = $repetition
       }
     }
   }
+  foreach ($definition in @($manifest.required500Vus, $manifest.spike, $manifest.soak)) {
+    foreach ($protocol in $orderedProtocols) {
+      if ($definition.protocols -contains $protocol) {
+        $stagesJson = if ($definition.stages) { ConvertTo-Json -InputObject @($definition.stages) -Compress -Depth 10 } else { $null }
+        $plan += [pscustomobject]@{
+          labels = @($definition.labels)
+          workload = [string]$definition.scenario
+          profile = [string]$definition.profile
+          vus = [int]$definition.vus
+          seconds = [int]$definition.seconds
+          mix = ''
+          spikeStages = $stagesJson
+          arrivalRate = $null
+          preAllocatedVUs = $null
+          maxVUs = $null
+          operation = $null
+          connectionMode = $null
+          status = if ($definition.profile -eq 'high' -or $definition.profile -eq 'spike') { 'requires-lower-load-safety-gate' } else { 'team-duration-approval-required' }
+          protocol = [string]$protocol
+          repetition = $repetition
+        }
+      }
+    }
+  }
+  foreach ($protocol in $orderedProtocols) {
+    if ($manifest.s9ArrivalRate.protocols -contains $protocol) {
+      $plan += [pscustomobject]@{
+        labels = @($manifest.s9ArrivalRate.labels)
+        workload = [string]$manifest.s9ArrivalRate.scenario
+        profile = [string]$manifest.s9ArrivalRate.profile
+        vus = if ($manifest.s9ArrivalRate.preAllocatedVUs) { [int]$manifest.s9ArrivalRate.preAllocatedVUs } else { 0 }
+        seconds = [int]$manifest.measurementSeconds
+        mix = ''
+        spikeStages = $null
+        arrivalRate = $manifest.s9ArrivalRate.targetRps
+        preAllocatedVUs = $manifest.s9ArrivalRate.preAllocatedVUs
+        maxVUs = $manifest.s9ArrivalRate.maxVUs
+        operation = [string]$manifest.s9ArrivalRate.operation
+        connectionMode = $null
+        status = [string]$manifest.s9ArrivalRate.status
+        protocol = [string]$protocol
+        repetition = $repetition
+      }
+    }
+  }
+  foreach ($mode in $manifest.s10ConnectionReuse.modes) {
+    foreach ($protocol in $orderedProtocols) {
+      if ($manifest.s10ConnectionReuse.protocols -contains $protocol) {
+        $plan += [pscustomobject]@{
+          labels = @($manifest.s10ConnectionReuse.labels)
+          workload = [string]$manifest.s10ConnectionReuse.scenario
+          profile = [string]$manifest.s10ConnectionReuse.profile
+          vus = [int]$manifest.s10ConnectionReuse.vus
+          seconds = [int]$manifest.s10ConnectionReuse.seconds
+          mix = ''
+          spikeStages = $null
+          arrivalRate = $null
+          preAllocatedVUs = $null
+          maxVUs = $null
+          operation = [string]$manifest.s10ConnectionReuse.operation
+          connectionMode = [string]$mode
+          status = [string]$manifest.s10ConnectionReuse.status
+          protocol = [string]$protocol
+          repetition = $repetition
+        }
+      }
+    }
+  }
+}
+$deferredRunCount = 0
+foreach ($gate in $manifest.gatedRunCounts.PSObject.Properties) {
+  $deferredRunCount += [int]$gate.Value.runs
+}
+$projectedRunCount = $plan.Count + $deferredRunCount
+if ($projectedRunCount -ne [int]$manifest.projectedKnownRunCount) {
+  throw "Final-suite manifest count mismatch: generated $projectedRunCount; declared $($manifest.projectedKnownRunCount)."
 }
 if (!$Execute) {
-  Write-Output ("Plan only: {0} sequential runs; no test was started." -f $plan.Count)
-  Write-Output ($plan | Format-Table repetition,labels,workload,profile,vus,protocol -AutoSize | Out-String)
-  Write-Output 'Run with -Execute -EnvironmentRecord <verified-file> only after final team image, dataset and environment gates are ready.'
+  Write-Output ("Plan only: {0} configured direct-load rows + {1} gated rows = {2} projected runs; no test was started." -f $plan.Count,$deferredRunCount,$projectedRunCount)
+  Write-Output ("Estimated lower bound: {0}" -f $manifest.estimatedLowerBound)
+  Write-Output ($plan | Format-Table repetition,labels,workload,profile,vus,seconds,protocol,status -AutoSize | Out-String)
+  Write-Output 'The 200-VU S4 point reuses the mandatory S1/200-VU run; S9/S10 and listed dependency gates remain blocked in the complete-suite execution path.'
   exit 0
+}
+if ($deferredRunCount -gt 0 -or @($plan | Where-Object { $_.status -ne 'configured' }).Count -gt 0) {
+  throw "Execution refused before starting k6: the full 18-scenario plan has $deferredRunCount dependency-gated runs and unresolved method/safety approvals."
 }
 if (!$EnvironmentRecord -or !(Test-Path -LiteralPath $EnvironmentRecord -PathType Leaf)) {
   throw '-Execute requires an existing verified -EnvironmentRecord.'
@@ -97,10 +201,13 @@ foreach ($item in $plan) {
   $env:WORKLOAD = $item.workload
   $env:VUS = [string]$item.vus
   $env:WARMUP_SECONDS = [string]$manifest.warmupSeconds
-  $env:DURATION_SECONDS = [string]$manifest.measurementSeconds
+  $env:DURATION_SECONDS = [string]$item.seconds
   $env:THINK_TIME_SECONDS = [string]$manifest.thinkTimeSeconds
   $env:REQUEST_TIMEOUT = [string]$manifest.requestTimeout
   $env:READY_FOR_MEASUREMENT = 'yes'
+  foreach ($key in @('ARRIVAL_RATE','PREALLOCATED_VUS','MAX_VUS','S9_OPERATION','CONNECTION_MODE','SPIKE_STAGES','S5_MIX')) {
+    Remove-Item "Env:$key" -ErrorAction SilentlyContinue
+  }
   if ($item.workload -eq 'S8') {
     $env:S8_BASELINE_VUS = [string]$manifest.s8Recovery.baselineVus
     $env:S8_SATURATION_VUS = [string]$manifest.s8Recovery.saturationVus
@@ -111,6 +218,14 @@ foreach ($item in $plan) {
     $env:S8_RECOVERY_SECONDS = [string]$manifest.s8Recovery.recoverySeconds
   }
   if ($item.mix) { $env:S5_MIX = $item.mix } else { Remove-Item Env:S5_MIX -ErrorAction SilentlyContinue }
+  if ($item.spikeStages) { $env:SPIKE_STAGES = $item.spikeStages }
+  if ($item.arrivalRate) {
+    $env:ARRIVAL_RATE = [string]$item.arrivalRate
+    $env:PREALLOCATED_VUS = [string]$item.preAllocatedVUs
+    $env:MAX_VUS = [string]$item.maxVUs
+    $env:S9_OPERATION = [string]$item.operation
+  }
+  if ($item.connectionMode) { $env:CONNECTION_MODE = [string]$item.connectionMode }
 
   $runStarted = Get-Date
   $runError = $null
@@ -129,9 +244,13 @@ foreach ($item in $plan) {
   $record = [pscustomobject]@{
     suiteId = $suiteId
     labels = $item.labels
+    planStatus = $item.status
     workload = $item.workload
     profile = $item.profile
     vus = $item.vus
+    seconds = $item.seconds
+    arrivalRate = $item.arrivalRate
+    connectionMode = $item.connectionMode
     protocol = $item.protocol
     repetition = $item.repetition
     runId = if ($run) { $run.runId } else { $null }
@@ -171,6 +290,9 @@ $suite = [pscustomobject]@{
   stopReason = $stopReason
   remainingPlan = $remaining
   notIncluded = $manifest.notIncluded
+  projectedKnownRunCount = $manifest.projectedKnownRunCount
+  deferredRunCount = $deferredRunCount
+  estimatedLowerBound = $manifest.estimatedLowerBound
 }
 $outPath = Join-Path $PSScriptRoot "results/final-suite-$suiteId.json"
 New-Item -ItemType Directory -Path (Split-Path $outPath) -Force | Out-Null

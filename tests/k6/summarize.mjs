@@ -12,9 +12,20 @@ export function validateSummary(r, path = 'summary') {
   if (r.evidence !== 'backend') throw new Error(`${path}: mock results cannot enter benchmark CSV`);
   if (!isObject(r.config) || r.config.official !== true) throw new Error(`${path}: only official measurement summaries allowed`);
   if (['smoke', 'shakedown'].includes(r.config.profile)) throw new Error(`${path}: smoke/shakedown runs cannot enter benchmark CSV`);
-  if (!['rest', 'graphql', 'grpc'].includes(r.config.protocol) || !['S1', 'S2', 'S2b', 'S3', 'S5', 'S8'].includes(r.config.scenario)
+  if (!['rest', 'graphql', 'grpc'].includes(r.config.protocol) || !['S1', 'S2', 'S2b', 'S3', 'S5', 'S8', 'S9', 'S10'].includes(r.config.scenario)
       || (r.config.protocol !== 'graphql' && r.config.scenario === 'S2b')) throw new Error(`${path}: malformed protocol/scenario`);
   if ((r.config.scenario === 'S8') !== (r.config.profile === 's8')) throw new Error(`${path}: S8 workload and profile must be selected together`);
+  if ((r.config.scenario === 'S9') !== (r.config.profile === 'arrival-rate')) throw new Error(`${path}: S9 workload and arrival-rate profile must be selected together`);
+  if ((r.config.scenario === 'S10') !== (r.config.profile === 'connection')) throw new Error(`${path}: S10 workload and connection profile must be selected together`);
+  if (r.config.scenario === 'S9' && (!['S1', 'S2'].includes(r.config.operation)
+      || !Number.isInteger(r.config.arrivalRate) || r.config.arrivalRate <= 0
+      || !Number.isInteger(r.config.preAllocatedVUs) || r.config.preAllocatedVUs <= 0
+      || !Number.isInteger(r.config.maxVUs) || r.config.preAllocatedVUs > r.config.maxVUs || r.config.maxVUs > 200
+      || r.config.pause !== 0)) throw new Error(`${path}: malformed S9 arrival-rate settings`);
+  if (r.config.scenario === 'S10' && (!['reuse', 'fresh'].includes(r.config.connectionMode)
+      || !Number.isInteger(r.config.vus) || r.config.vus <= 0 || r.config.vus > 200 || r.config.pause !== 0)) {
+    throw new Error(`${path}: malformed S10 connection settings`);
+  }
   if (r.config.profile === 's8') {
     const phases = r.phaseMetrics;
     if (r.s8Evaluation?.evaluation?.status !== 'passed') {
@@ -41,13 +52,22 @@ export function validateSummary(r, path = 'summary') {
     if (!/^[0-9a-f]{64}$/i.test(r.environmentRecordSha256)) throw new Error(`${path}: malformed environment record SHA-256`);
     if (typeof r.k6Version !== 'string' || !r.k6Version.trim()) throw new Error(`${path}: k6Version required`);
     const { profile, vus, warmup, pause, timeout, seconds, stages, scenario } = r.config;
-    if (!['s1-200', 'low', 'high', 'spike', 'capacity', 's8'].includes(profile)) throw new Error(`${path}: malformed official profile`);
+    if (!['s1-200', 'low', 'high', 'spike', 'capacity', 's8', 'arrival-rate', 'connection'].includes(profile)) throw new Error(`${path}: malformed official profile`);
     if (!Number.isInteger(vus) || vus <= 0 || !Number.isInteger(warmup) || warmup <= 0
         || typeof pause !== 'number' || !Number.isFinite(pause) || pause < 0
         || typeof timeout !== 'string' || !timeout.trim()) throw new Error(`${path}: malformed load parameters`);
     if ((profile === 's1-200' && (scenario !== 'S1' || vus !== 200 || seconds !== 120))
         || (profile === 'low' && vus !== 50) || (profile === 'high' && vus !== 500)) {
       throw new Error(`${path}: profile VUs/duration do not match the defined profile`);
+    }
+    if (profile === 'arrival-rate' && (!Number.isInteger(r.config.arrivalRate) || r.config.arrivalRate <= 0
+        || !Number.isInteger(r.config.preAllocatedVUs) || r.config.preAllocatedVUs !== vus
+        || !Number.isInteger(r.config.maxVUs) || r.config.preAllocatedVUs > r.config.maxVUs || r.config.maxVUs > 200
+        || !['S1', 'S2'].includes(r.config.operation) || pause !== 0)) {
+      throw new Error(`${path}: malformed arrival-rate executor settings`);
+    }
+    if (profile === 'connection' && (!['reuse', 'fresh'].includes(r.config.connectionMode) || vus > 200 || pause !== 0)) {
+      throw new Error(`${path}: malformed connection-reuse experiment settings`);
     }
     if (profile === 'capacity' && vus > 200) throw new Error(`${path}: capacity profile is limited to 200 VUs`);
     if (profile === 's8') {
@@ -103,6 +123,20 @@ export function validateSummary(r, path = 'summary') {
   for (const key of ['totalRps', 'successfulRps']) {
     if (typeof r[key] !== 'number' || !Number.isFinite(r[key]) || r[key] < 0) throw new Error(`${path}: malformed ${key}`);
   }
+  if (r.config.scenario === 'S9') {
+    const targetCount = r.config.arrivalRate * r.config.seconds;
+    const expectedAttainment = r.startedOperations / targetCount * 100;
+    const close = (actual, expected) => typeof actual === 'number' && Number.isFinite(actual)
+      && Math.abs(actual - expected) <= 1e-6 * Math.max(1, Math.abs(expected));
+    if (!close(r.targetIterationsPerSecond, r.config.arrivalRate)
+        || !close(r.scheduledMeasurementIterations, targetCount)
+        || !close(r.actualMeasurementIterationRate, r.startedOperations / r.config.seconds)
+        || !close(r.arrivalRateAttainmentPercent, expectedAttainment)
+        || (r.droppedIterations !== null && r.droppedIterations !== undefined
+          && (!Number.isInteger(r.droppedIterations) || r.droppedIterations < 0))) {
+      throw new Error(`${path}: malformed measured arrival-rate outputs`);
+    }
+  }
   const close = (actual, expected) => Math.abs(actual - expected) <= 1e-6 * Math.max(1, Math.abs(expected));
   const expectedFailure = (r.totalOperations - r.successfulOperations) / r.totalOperations;
   if (!close(failure, expectedFailure)) throw new Error(`${path}: qa_failure_rate inconsistent with successfulOperations`);
@@ -153,7 +187,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const summary of summaries) {
       const config = summary.config;
       const key = JSON.stringify([config.scenario, config.profile, config.vus, config.seconds, config.warmup,
-        config.pause, config.timeout, config.stages ?? null, config.mix ?? null, summary.gitSha, summary.datasetChecksum,
+        config.pause, config.timeout, config.stages ?? null, config.mix ?? null, config.arrivalRate ?? null,
+        config.preAllocatedVUs ?? null, config.maxVUs ?? null, config.operation ?? null, config.connectionMode ?? null,
+        summary.gitSha, summary.datasetChecksum,
         summary.environmentRecordSha256, summary.k6Version]);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(summary);
@@ -164,10 +200,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       'p99MedianMs', 'p99MinMs', 'p99MaxMs', 'successfulRpsMedian', 'successfulRpsMin', 'successfulRpsMax',
       'errorPercentMedian', 'errorPercentMin', 'errorPercentMax', 'averageHttpResponseBodyBytesMedian'];
     columns.push('p90MedianMs', 'p90MinMs', 'p90MaxMs', 'p95StdDevMs', 'p95CvPercent',
-      'p99StdDevMs', 'p99CvPercent', 'successfulRpsStdDev', 'successfulRpsCvPercent');
+      'p99StdDevMs', 'p99CvPercent', 'successfulRpsStdDev', 'successfulRpsCvPercent',
+      'targetArrivalRate', 'preAllocatedVUs', 'maxVUs', 'arrivalRateAttainmentPercent', 'droppedIterations',
+      'operation', 'connectionMode');
     const rows = [];
     for (const [key, runs] of groups) {
-      const [workload, profile, vus, seconds, warmup, pause, timeout, stages, mix, gitSha, datasetChecksum,
+      const [workload, profile, vus, seconds, warmup, pause, timeout, stages, mix, arrivalRate,
+        preAllocatedVUs, maxVUs, operation, connectionMode, gitSha, datasetChecksum,
         environmentRecordSha256, k6Version] = JSON.parse(key);
       const protocols = new Map();
       for (const run of runs) {
@@ -205,7 +244,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
               p90MaxMs: p90.length === protocolRuns.length ? range(p90)[1] : null,
               p95StdDevMs: sampleStdDev(p95), p95CvPercent: cvPercent(p95),
               p99StdDevMs: sampleStdDev(p99), p99CvPercent: cvPercent(p99),
-              successfulRpsStdDev: sampleStdDev(rps), successfulRpsCvPercent: cvPercent(rps) });
+              successfulRpsStdDev: sampleStdDev(rps), successfulRpsCvPercent: cvPercent(rps),
+              targetArrivalRate: arrivalRate, preAllocatedVUs, maxVUs, arrivalRateAttainmentPercent: null,
+              droppedIterations: null, operation, connectionMode });
           }
           continue;
         }
@@ -233,7 +274,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           p90MaxMs: hasP90ForAllRuns ? range(p90)[1] : null,
           p95StdDevMs: sampleStdDev(p95), p95CvPercent: cvPercent(p95),
           p99StdDevMs: sampleStdDev(p99), p99CvPercent: cvPercent(p99),
-          successfulRpsStdDev: sampleStdDev(rps), successfulRpsCvPercent: cvPercent(rps) });
+          successfulRpsStdDev: sampleStdDev(rps), successfulRpsCvPercent: cvPercent(rps),
+          targetArrivalRate: arrivalRate, preAllocatedVUs, maxVUs,
+          arrivalRateAttainmentPercent: protocolRuns.length === 1
+            ? protocolRuns[0].arrivalRateAttainmentPercent
+            : median(protocolRuns.map(run => run.arrivalRateAttainmentPercent).filter(Number.isFinite)),
+          droppedIterations: protocolRuns.every(run => Number.isInteger(run.droppedIterations))
+            ? protocolRuns.reduce((total, run) => total + run.droppedIterations, 0) : null,
+          operation, connectionMode });
       }
     }
     console.log([columns.join(','), ...rows.map(row => columns.map(k =>

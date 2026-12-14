@@ -276,7 +276,7 @@ if ($official -and $Protocol -eq 'grpc') {
 }
 $arguments = @('run','--out',"json=$(Join-Path $out 'raw.json')",'-e',"PROFILE=$profile",'-e',"EVIDENCE=$Evidence",'-e',"RUN_ID=$runId",'-e',"PROTOCOL=$Protocol",'-e',"BASE_URL=$BaseUrl",'-e',"SUMMARY_PATH=$(Join-Path $out 'summary.json')")
 $arguments += @('-e',"K6_VERSION=$version")
-foreach ($key in @('WORKLOAD','VUS','DURATION_SECONDS','WARMUP_SECONDS','THINK_TIME_SECONDS','REQUEST_TIMEOUT','S5_MIX','SPIKE_STAGES','READY_FOR_MEASUREMENT','S8_BASELINE_VUS','S8_SATURATION_VUS','S8_BASELINE_SECONDS','S8_RAMP_UP_SECONDS','S8_SATURATION_SECONDS','S8_RAMP_DOWN_SECONDS','S8_RECOVERY_SECONDS')) {
+foreach ($key in @('WORKLOAD','VUS','DURATION_SECONDS','WARMUP_SECONDS','THINK_TIME_SECONDS','REQUEST_TIMEOUT','S5_MIX','SPIKE_STAGES','ARRIVAL_RATE','PREALLOCATED_VUS','MAX_VUS','S9_OPERATION','CONNECTION_MODE','READY_FOR_MEASUREMENT','S8_BASELINE_VUS','S8_SATURATION_VUS','S8_BASELINE_SECONDS','S8_RAMP_UP_SECONDS','S8_SATURATION_SECONDS','S8_RAMP_DOWN_SECONDS','S8_RECOVERY_SECONDS')) {
   $value = [Environment]::GetEnvironmentVariable($key)
   if ($value) { $arguments += @('-e',"$key=$value") }
 }

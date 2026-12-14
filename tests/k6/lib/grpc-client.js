@@ -11,6 +11,12 @@ export function connectGrpc(address, timeout) {
   connectedAddress = address;
 }
 
+export function disconnectGrpc() {
+  if (connectedAddress === undefined) return;
+  client.close();
+  connectedAddress = undefined;
+}
+
 export function requestGrpc(scenario, id, timeout) {
   const method = scenario === 'S1' ? 'GetPatientSummary' : 'GetPatientLabHistory';
   return client.invoke(`hospital.LabService/${method}`, { patientId: String(id) }, {

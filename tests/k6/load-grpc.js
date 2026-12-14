@@ -1,7 +1,7 @@
 import { sleep } from 'k6';
 import exec from 'k6/execution';
 import { Counter, Rate, Trend } from 'k6/metrics';
-import { config } from './lib/config.mjs';
+import { config, k6Scenario } from './lib/config.mjs';
 import { getS8Phase, summarizeS8PhaseMetrics } from './lib/s8-recovery.mjs';
 import { patientId, validate } from './lib/contract.mjs';
 import { decodeGrpc } from './lib/grpc-contract.mjs';
@@ -16,14 +16,12 @@ const failures = new Rate('qa_failure_rate');
 const dataIntegrityErrors = new Counter('qa_data_integrity_errors');
 const reasons = new Counter('qa_failure_reasons');
 const latency = new Trend('qa_operation_ms', true);
+const connectionSetup = new Trend('qa_connection_setup_ms', true);
 const queryTypeTags = c.scenario === 'S5' ? workload => ({ query_type: workload }) : () => ({});
-const stages = [{ duration: `${c.warmup}s`, target: c.vus }, ...(c.stages
-  ? c.stages.map(s => ({ duration: `${s.seconds}s`, target: s.target }))
-  : [{ duration: `${c.seconds}s`, target: c.vus }])];
 
 export const options = {
-  scenarios: { benchmark: { executor: 'ramping-vus', startVUs: c.vus, stages, gracefulRampDown: '0s', gracefulStop: '15s' } },
-  thresholds: c.profile === 'high' || c.profile === 'spike' || c.profile === 's8'
+  scenarios: { benchmark: k6Scenario(c) },
+  thresholds: c.profile === 'high' || c.profile === 'spike' || c.profile === 's8' || c.profile === 'arrival-rate'
     ? { qa_operations: ['count>0'] }
     : { qa_operations: ['count>0'], qa_failure_rate: ['rate==0'] },
   summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
@@ -32,20 +30,40 @@ export const options = {
 };
 
 export default function () {
-  if (__ITER === 0) connectGrpc(c.grpcUrl, c.timeout);
   const sinceStart = (Date.now() - exec.scenario.startTime) / 1000;
-  const workload = c.scenario === 'S8' ? 'S1' : operationScenario(c.scenario, exec.scenario.iterationInTest, c.mix);
+  const workload = c.scenario === 'S8' || c.scenario === 'S10' ? 'S1'
+    : c.scenario === 'S9' ? c.operation : operationScenario(c.scenario, exec.scenario.iterationInTest, c.mix);
   const s8Phase = c.s8 ? getS8Phase(sinceStart, { ...c.s8, warmupSeconds: c.warmup }) : null;
   const measured = c.s8
     ? ['baseline', 'saturation', 'recovery'].includes(s8Phase.phase)
     : sinceStart >= c.warmup && sinceStart < c.warmup + c.seconds;
-  const tags = c.s8 && measured
-    ? { phase: s8Phase.phase, ...(s8Phase.recoveryWindow ? { recovery_window: s8Phase.recoveryWindow } : {}) }
-    : {};
+  const tags = { ...queryTypeTags(workload),
+    ...(c.scenario === 'S10' ? { connection_mode: c.connectionMode } : {}),
+    ...(c.s8 && measured ? { phase: s8Phase.phase, ...(s8Phase.recoveryWindow ? { recovery_window: s8Phase.recoveryWindow } : {}) } : {}) };
   if (measured) started.add(1, { ...queryTypeTags(workload), ...tags });
-  const start = Date.now();
+  let connectionStartedAt = null;
+  let start;
+  if (c.scenario === 'S10' && c.connectionMode === 'fresh') {
+    start = Date.now();
+    disconnectGrpc();
+    connectionStartedAt = Date.now();
+    connectGrpc(c.grpcUrl, c.timeout);
+  } else {
+    if (__ITER === 0) {
+      connectionStartedAt = Date.now();
+      connectGrpc(c.grpcUrl, c.timeout);
+      if (c.scenario === 'S10') {
+        connectionSetup.add(Date.now() - connectionStartedAt, { connection_mode: c.connectionMode, phase: measured ? 'measurement' : 'warmup' });
+      }
+    }
+    start = Date.now();
+  }
+  if (c.scenario === 'S10' && c.connectionMode === 'fresh' && measured) {
+    connectionSetup.add(Date.now() - connectionStartedAt, { connection_mode: c.connectionMode, phase: 'measurement' });
+  }
   const response = requestGrpc(workload, patientId(workload), c.timeout);
   const elapsed = Date.now() - start;
+  if (c.scenario === 'S10' && c.connectionMode === 'fresh') disconnectGrpc();
   if (measured) {
     const result = decodeGrpc(response, workload);
     const ok = result.ok && validate(result.value, workload);
@@ -77,6 +95,12 @@ export function handleSummary(data) {
     totalOperations: count('qa_operations'), successfulOperations: count('qa_successes'),
     totalRps: count('qa_operations') === null ? null : count('qa_operations') / c.seconds,
     successfulRps: count('qa_successes') === null ? null : count('qa_successes') / c.seconds,
+    targetIterationsPerSecond: c.profile === 'arrival-rate' ? c.arrivalRate : null,
+    scheduledMeasurementIterations: c.profile === 'arrival-rate' ? c.arrivalRate * c.seconds : null,
+    actualMeasurementIterationRate: count('qa_started') === null ? null : count('qa_started') / c.seconds,
+    arrivalRateAttainmentPercent: c.profile === 'arrival-rate' && c.arrivalRate > 0
+      ? count('qa_started') / (c.arrivalRate * c.seconds) * 100 : null,
+    droppedIterations: data.metrics.dropped_iterations?.values?.count ?? null,
     cpu: null, ramMiB: null, networkBytes: null, serializationMs: null, protobufSerializedBytes: null,
     phaseMetrics,
     data,

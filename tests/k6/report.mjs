@@ -63,7 +63,8 @@ function readRun(inputPath) {
     && /^[a-f\d]{64}$/i.test(summary.environmentRecordSha256 ?? '')
   const groupKey = JSON.stringify([
     config.scenario, config.profile, config.vus, config.seconds, config.warmup, config.pause, config.timeout,
-    config.stages ?? null, config.mix ?? null, summary.gitSha, summary.datasetChecksum,
+    config.stages ?? null, config.mix ?? null, config.arrivalRate ?? null, config.preAllocatedVUs ?? null,
+    config.maxVUs ?? null, config.operation ?? null, config.connectionMode ?? null, summary.gitSha, summary.datasetChecksum,
     summary.environmentRecordSha256, summary.k6Version,
   ]);
   const loadSamples = isS8
@@ -136,6 +137,10 @@ function readRun(inputPath) {
       ? (readinessAt - lastLoadAt) / 1000 : null,
     recoveryReadinessSampleCount: recoverySamples.length,
     cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess, netRxTxBytesPerSuccess,
+    targetIterationsPerSecond: summary.targetIterationsPerSecond ?? null,
+    actualMeasurementIterationRate: summary.actualMeasurementIterationRate ?? null,
+    arrivalRateAttainmentPercent: summary.arrivalRateAttainmentPercent ?? null,
+    droppedIterations: summary.droppedIterations ?? null,
     resourceSamples,
     validity: runIsValid ? (config.profile === 'shakedown' ? 'completed pilot; not official benchmark' : 'completed; review approval/metadata') : 'invalid/incomplete; excluded from comparison',
   };
@@ -265,12 +270,19 @@ for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries(
   const first = groupRuns[0];
   const title = `${first.config.scenario} / ${first.config.profile} / ${first.config.vus} VU / ${first.config.seconds}s`;
   lines.push(`## ${title}`, '', `Valid completed runs: ${groupRuns.length}; group key includes duration, warmup, think-time, timeout, protocol mix, backend SHA, dataset checksum, environment SHA and k6 version.`, '');
-  lines.push('| Protocol | Run ID | Status | Operations / success | Error rate | p90 / p95 / p99 ms | Successful RPS | Host min RAM MiB | Host max CPU / paging | Hikari active / pending max | Recovery Hikari active / pending max | Readiness UP observed after load (s; readiness only) | CPU sec / success | Working-set MiB·sec / success | App-container RX+TX byte / success |',
-    '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  lines.push('| Protocol | Run ID | Status | Operations / success | Error rate | p90 / p95 / p99 ms | Successful RPS | Target / actual iterations/s | Arrival attainment / dropped | Connection mode | Connection setup p95 ms | Host min RAM MiB | Host max CPU / paging | Hikari active / pending max | Recovery Hikari active / pending max | Readiness UP observed after load (s; readiness only) | CPU sec / success | Working-set MiB·sec / success | App-container RX+TX byte / success |',
+    '|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const run of groupRuns) {
     const operations = run.summary.totalOperations ?? '—';
     const successes = run.summary.successfulOperations ?? '—';
-    lines.push(`| ${run.config.protocol ?? run.run.protocol ?? 'unknown'} | ${run.runId} | ${run.validity} | ${operations} / ${successes} | ${finite(run.errorRate) ? `${fmt(run.errorRate * 100)}%` : '—'} | ${fmt(run.p90)} / ${fmt(run.p95)} / ${fmt(run.p99)} | ${fmt(run.successfulRps)} | ${fmt(run.hostMinAvailableMiB)} | ${fmt(run.hostMaxCpuPercent)}% / ${fmt(run.hostMaxPagesPerSec)} | ${fmt(run.hikariActiveMax)} / ${fmt(run.hikariPendingMax)} | ${fmt(run.recoveryHikariActiveMax)} / ${fmt(run.recoveryHikariPendingMax)} | ${fmt(run.recoveryReadinessUpSeconds)} (${run.recoveryReadinessSampleCount} samples; readiness only) | ${fmt(run.cpuSecondsPerSuccess)} | ${fmt(run.memoryMiBSecondsPerSuccess)} | ${fmt(run.netRxTxBytesPerSuccess)} |`);
+    const arrival = finite(run.targetIterationsPerSecond)
+      ? `${fmt(run.targetIterationsPerSecond)} / ${fmt(run.actualMeasurementIterationRate)}`
+      : '—';
+    const arrivalStatus = finite(run.arrivalRateAttainmentPercent)
+      ? `${fmt(run.arrivalRateAttainmentPercent)}% / ${run.droppedIterations ?? '—'}`
+      : '—';
+    const connectionSetupP95 = run.metrics.qa_connection_setup_ms?.values?.['p(95)'];
+    lines.push(`| ${run.config.protocol ?? run.run.protocol ?? 'unknown'} | ${run.runId} | ${run.validity} | ${operations} / ${successes} | ${finite(run.errorRate) ? `${fmt(run.errorRate * 100)}%` : '—'} | ${fmt(run.p90)} / ${fmt(run.p95)} / ${fmt(run.p99)} | ${fmt(run.successfulRps)} | ${arrival} | ${arrivalStatus} | ${run.config.connectionMode ?? '—'} | ${fmt(connectionSetupP95)} | ${fmt(run.hostMinAvailableMiB)} | ${fmt(run.hostMaxCpuPercent)}% / ${fmt(run.hostMaxPagesPerSec)} | ${fmt(run.hikariActiveMax)} / ${fmt(run.hikariPendingMax)} | ${fmt(run.recoveryHikariActiveMax)} / ${fmt(run.recoveryHikariPendingMax)} | ${fmt(run.recoveryReadinessUpSeconds)} (${run.recoveryReadinessSampleCount} samples; readiness only) | ${fmt(run.cpuSecondsPerSuccess)} | ${fmt(run.memoryMiBSecondsPerSuccess)} | ${fmt(run.netRxTxBytesPerSuccess)} |`);
   }
   if (first.config.scenario === 'S8') {
     lines.push('', '### S8 faz bazlı ve toparlanma penceresi sonuçları', '',
