@@ -40,7 +40,25 @@ services:
       timeout: 3s
       retries: 10
       start_period: 40s      
-
+  patient-service:
+    build:
+      context: .
+      dockerfile: services/PatientService/Dockerfile
+    container_name: patient-service
+    depends_on:
+      lab-result-service:
+        condition: service_healthy
+    environment:
+      LAB_BASE_URL: http://lab-result-service:8080
+      LAB_GRPC_ADDRESS: lab-result-service:9091
+    ports:
+      - "127.0.0.1:8085:8085"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8085/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 40s
   prometheus:
     image: prom/prometheus:v3.0.0
     container_name: lab-prometheus
