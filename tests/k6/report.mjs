@@ -49,23 +49,31 @@ function readRun(inputPath) {
   const runDir = folder.toLowerCase().endsWith('.json') ? resolve(folder, '..') : folder;
   const summary = readOptionalJson(summaryPath) ?? {};
   const run = readOptionalJson(join(runDir, 'run.json')) ?? {};
+  const s8Evaluation = readOptionalJson(join(runDir, 's8-evaluation.json')) ?? summary.s8Evaluation ?? null;
   let resourceSamples = readOptionalJson(join(runDir, 'resource-monitor.json')) ?? [];
   if (!Array.isArray(resourceSamples)) resourceSamples = [resourceSamples];
   const metrics = summary.data?.metrics ?? {};
+  const config = summary.config ?? {};
+  const isS8 = config.profile === 's8';
   const runIsValid = summary.status === 'completed' && summary.incompleteOperations === 0
     && summary.thresholdsPassed === true && run.exitCode === 0 && !run.safetyStop && !run.recoveryAlert
+    && (!isS8 || s8Evaluation?.evaluation?.status === 'passed')
     && /^[a-f\d]{40}$/i.test(summary.gitSha ?? '')
     && /^[a-f\d]{64}$/i.test(summary.datasetChecksum ?? '')
     && /^[a-f\d]{64}$/i.test(summary.environmentRecordSha256 ?? '')
-  const config = summary.config ?? {};
   const groupKey = JSON.stringify([
     config.scenario, config.profile, config.vus, config.seconds, config.warmup, config.pause, config.timeout,
     config.stages ?? null, config.mix ?? null, summary.gitSha, summary.datasetChecksum,
     summary.environmentRecordSha256, summary.k6Version,
   ]);
-  const loadSamples = resourceSamples.filter(sample => sample.phase === 'load');
-  const recoverySamples = resourceSamples.filter(sample => sample.phase === 'recovery');
-  const hikaricp = loadSamples.flatMap(sample => sample.hikariMetrics ?? []);
+  const loadSamples = isS8
+    ? resourceSamples.filter(sample => ['s8_baseline', 's8_saturation', 's8_recovery'].includes(sample.phase))
+    : resourceSamples.filter(sample => sample.phase === 'load');
+  const recoverySamples = resourceSamples.filter(sample => sample.phase === 'recovery' || sample.phase === 's8_recovery');
+  const hikaricp = isS8
+    ? resourceSamples.filter(sample => ['s8_baseline', 's8_saturation'].includes(sample.phase))
+      .flatMap(sample => sample.hikariMetrics ?? [])
+    : loadSamples.flatMap(sample => sample.hikariMetrics ?? []);
   const recoveryHikari = recoverySamples.flatMap(sample => sample.hikariMetrics ?? []);
   const backendStats = loadSamples.map(sample => (sample.dockerStats ?? [])
     .find(stat => stat.Name === 'lab-result-service') ?? null);
@@ -74,8 +82,11 @@ function readRun(inputPath) {
   let netRxTxBytesPerSuccess = null;
   if (loadSamples.length >= 3 && summary.successfulOperations > 0) {
     let cpuSeconds = 0, memoryMiBSeconds = 0, netBytes = 0, normalizedPairs = 0, netPairs = 0;
+    let requiredPairs = 0;
     for (let index = 1; index < loadSamples.length; index++) {
       const previous = loadSamples[index - 1], current = loadSamples[index];
+      if (isS8 && previous.phase !== current.phase) continue;
+      requiredPairs++;
       const elapsed = (Date.parse(current.timestamp) - Date.parse(previous.timestamp)) / 1000;
       const before = backendStats[index - 1], after = backendStats[index];
       if (!(elapsed > 0) || !before || !after) continue;
@@ -93,21 +104,24 @@ function readRun(inputPath) {
         netPairs++;
       }
     }
-    if (normalizedPairs === loadSamples.length - 1) {
+    if (requiredPairs > 0 && normalizedPairs === requiredPairs) {
       cpuSecondsPerSuccess = cpuSeconds / summary.successfulOperations;
       memoryMiBSecondsPerSuccess = memoryMiBSeconds / summary.successfulOperations;
     }
-    if (netPairs === loadSamples.length - 1) netRxTxBytesPerSuccess = netBytes / summary.successfulOperations;
+    if (requiredPairs > 0 && netPairs === requiredPairs) netRxTxBytesPerSuccess = netBytes / summary.successfulOperations;
   }
   const values = metrics.qa_operation_ms?.values ?? {};
   const lastLoadAt = Date.parse(loadSamples.at(-1)?.timestamp ?? '');
   const firstReadyRecovery = recoverySamples.find(sample => sample.readiness === 'UP');
   const readinessAt = Date.parse(firstReadyRecovery?.timestamp ?? '');
   return {
-    folder: basename(runDir), run, summary, config, metrics, groupKey, runIsValid,
+    folder: basename(runDir), run, summary, s8Evaluation, config, metrics, groupKey, runIsValid,
     runId: summary.runId ?? run.runId ?? basename(runDir),
-    p90: values['p(90)'] ?? null, p95: values['p(95)'] ?? null, p99: values['p(99)'] ?? null,
-    averageLatency: values.avg ?? null, medianLatency: values.med ?? null,
+    p90: isS8 ? null : values['p(90)'] ?? null,
+    p95: isS8 ? null : values['p(95)'] ?? null,
+    p99: isS8 ? null : values['p(99)'] ?? null,
+    averageLatency: isS8 ? null : values.avg ?? null,
+    medianLatency: isS8 ? null : values.med ?? null,
     successfulRps: summary.successfulRps ?? null,
     errorRate: metrics.qa_failure_rate?.values?.rate ?? null,
     hostMinAvailableMiB: safeMin(loadSamples.map(sample => sample.availableMiB)),
@@ -118,10 +132,11 @@ function readRun(inputPath) {
     hikariPendingMax: maxHikari(hikaricp, 'hikaricp_connections_pending'),
     recoveryHikariActiveMax: maxHikari(recoveryHikari, 'hikaricp_connections_active'),
     recoveryHikariPendingMax: maxHikari(recoveryHikari, 'hikaricp_connections_pending'),
-    recoveryReadinessUpSeconds: Number.isFinite(lastLoadAt) && Number.isFinite(readinessAt)
+    recoveryReadinessUpSeconds: !isS8 && Number.isFinite(lastLoadAt) && Number.isFinite(readinessAt)
       ? (readinessAt - lastLoadAt) / 1000 : null,
     recoveryReadinessSampleCount: recoverySamples.length,
     cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess, netRxTxBytesPerSuccess,
+    resourceSamples,
     validity: runIsValid ? (config.profile === 'shakedown' ? 'completed pilot; not official benchmark' : 'completed; review approval/metadata') : 'invalid/incomplete; excluded from comparison',
   };
 }
@@ -141,9 +156,49 @@ function maxHikari(metrics, name) {
   return values.length ? Math.max(...values) : null;
 }
 
-function renderSvg(runs, title, outputPath) {
+function s8PhaseValues(run, phaseId) {
+  const phases = run.summary.phaseMetrics;
+  return phaseId === 'baseline' || phaseId === 'saturation'
+    ? phases?.[phaseId]
+    : phases?.recoveryWindows?.find(window => window.id === phaseId);
+}
+
+function s8Telemetry(run, phaseId) {
+  const isRecovery = phaseId.startsWith('w');
+  const samples = run.resourceSamples.filter(sample => isRecovery
+    ? sample.phase === 's8_recovery' && sample.recoveryWindow === phaseId
+    : sample.phase === `s8_${phaseId}`);
+  const values = name => samples.flatMap(sample => (sample.hikariMetrics ?? [])
+    .filter(metric => metric.metric === name).map(metric => Number(metric.value)))
+    .filter(Number.isFinite);
+  const timeoutCounts = values('hikaricp_connections_timeout_total');
+  const orderedTimeouts = samples.map(sample => (sample.hikariMetrics ?? [])
+    .find(metric => metric.metric === 'hikaricp_connections_timeout_total'))
+    .map(metric => Number(metric?.value));
+  const timeoutDelta = orderedTimeouts.length > 0 && orderedTimeouts.every(Number.isFinite)
+    && orderedTimeouts.at(-1) >= orderedTimeouts[0]
+    ? orderedTimeouts.at(-1) - orderedTimeouts[0] : null;
+  const readiness = samples.length
+    ? [...new Set(samples.map(sample => sample.readiness || 'missing'))].join(', ')
+    : null;
+  const containerIncidents = samples.filter(sample => sample.containerFailure
+    || (sample.containers ?? []).some(container => container.oomKilled === true)).length;
+  return {
+    sampleCount: samples.length,
+    hikariActiveMax: safeMax(values('hikaricp_connections_active')),
+    hikariPendingMax: safeMax(values('hikaricp_connections_pending')),
+    hikariTimeoutDelta: timeoutDelta,
+    timeoutSamples: timeoutCounts.length,
+    hostMinAvailableMiB: safeMin(samples.map(sample => sample.availableMiB)),
+    hostMaxCpuPercent: safeMax(samples.map(sample => sample.hostCpuPercent)),
+    hostMaxPagesPerSec: safeMax(samples.map(sample => sample.pagesPerSec)),
+    readiness,
+    containerIncidents,
+  };
+}
+
+function renderSvg(runs, title, outputPath, series = ['p90', 'p95', 'p99']) {
   const protocols = ['rest', 'graphql', 'grpc'].filter(protocol => runs.some(run => run.config.protocol === protocol && run.runIsValid));
-  const series = ['p90', 'p95', 'p99'];
   const colors = { p90: '#2f81f7', p95: '#d29922', p99: '#f85149' };
   const medians = protocols.map(protocol => Object.fromEntries(series.map(metric => {
     const values = runs.filter(run => run.runIsValid && run.config.protocol === protocol)
@@ -156,7 +211,7 @@ function renderSvg(runs, title, outputPath) {
   const elements = [`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
     '<rect width="100%" height="100%" fill="#0d1117"/>',
     `<text x="${width / 2}" y="30" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="18">${escapeXml(title)}</text>`,
-    '<text x="450" y="52" fill="#8b949e" text-anchor="middle" font-family="sans-serif" font-size="12">Tek koşul grubu; tekrar bazında p90/p95/p99 medyanı (ms)</text>'];
+    `<text x="450" y="52" fill="#8b949e" text-anchor="middle" font-family="sans-serif" font-size="12">Tek koşul grubu; tekrar bazında ${series.join('/')} medyanı (ms)</text>`];
   for (let tick = 0; tick <= 4; tick++) {
     const y = top + plotHeight - plotHeight * tick / 4;
     elements.push(`<line x1="${left}" y1="${y}" x2="850" y2="${y}" stroke="#30363d"/>`,
@@ -176,7 +231,7 @@ function renderSvg(runs, title, outputPath) {
     elements.push(`<text x="${center}" y="${top + plotHeight + 24}" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="13">${protocol}</text>`);
   });
   series.forEach((metric, index) => {
-    const x = 340 + index * 90;
+    const x = (900 - series.length * 90) / 2 + index * 90;
     elements.push(`<rect x="${x}" y="380" width="12" height="12" fill="${colors[metric]}"/>`,
       `<text x="${x + 18}" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">${metric}</text>`);
   });
@@ -205,19 +260,45 @@ for (const run of runs.filter(item => item.runIsValid)) {
 mkdirSync(outputDir, { recursive: true });
 
 const lines = ['# k6 test report', '', 'Failed, incomplete, safety-stopped and metadata-invalid runs remain listed but are excluded from comparison aggregates.',
-  'Percentiles are per-run values; only their run-level distributions are summarized. Resource-normalized values require at least three active samples and valid container counter deltas.', ''];
+  'Percentiles are per-run values; S8 uses phase-tagged percentiles because whole-run values combine distinct phases. Resource-normalized values require valid same-phase container counter pairs.', ''];
 for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries()) {
   const first = groupRuns[0];
   const title = `${first.config.scenario} / ${first.config.profile} / ${first.config.vus} VU / ${first.config.seconds}s`;
   lines.push(`## ${title}`, '', `Valid completed runs: ${groupRuns.length}; group key includes duration, warmup, think-time, timeout, protocol mix, backend SHA, dataset checksum, environment SHA and k6 version.`, '');
-  lines.push('| Protocol | Run ID | Status | Operations / success | Error rate | p90 / p95 / p99 ms | Successful RPS | Host min RAM MiB | Host max CPU / paging | Hikari load active / pending max | Recovery Hikari active / pending max | Readiness UP observed after load (s) | CPU sec / success | Working-set MiB·sec / success | App-container RX+TX byte / success |',
+  lines.push('| Protocol | Run ID | Status | Operations / success | Error rate | p90 / p95 / p99 ms | Successful RPS | Host min RAM MiB | Host max CPU / paging | Hikari active / pending max | Recovery Hikari active / pending max | Readiness UP observed after load (s; readiness only) | CPU sec / success | Working-set MiB·sec / success | App-container RX+TX byte / success |',
     '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const run of groupRuns) {
     const operations = run.summary.totalOperations ?? '—';
     const successes = run.summary.successfulOperations ?? '—';
     lines.push(`| ${run.config.protocol ?? run.run.protocol ?? 'unknown'} | ${run.runId} | ${run.validity} | ${operations} / ${successes} | ${finite(run.errorRate) ? `${fmt(run.errorRate * 100)}%` : '—'} | ${fmt(run.p90)} / ${fmt(run.p95)} / ${fmt(run.p99)} | ${fmt(run.successfulRps)} | ${fmt(run.hostMinAvailableMiB)} | ${fmt(run.hostMaxCpuPercent)}% / ${fmt(run.hostMaxPagesPerSec)} | ${fmt(run.hikariActiveMax)} / ${fmt(run.hikariPendingMax)} | ${fmt(run.recoveryHikariActiveMax)} / ${fmt(run.recoveryHikariPendingMax)} | ${fmt(run.recoveryReadinessUpSeconds)} (${run.recoveryReadinessSampleCount} samples; readiness only) | ${fmt(run.cpuSecondsPerSuccess)} | ${fmt(run.memoryMiBSecondsPerSuccess)} | ${fmt(run.netRxTxBytesPerSuccess)} |`);
   }
-  lines.push('', '### Tekrarlar arası değişkenlik', '',
+  if (first.config.scenario === 'S8') {
+    lines.push('', '### S8 faz bazlı ve toparlanma penceresi sonuçları', '',
+      'S8 için tüm-run p90/p95/p99 değerleri fazları karıştırdığı için yukarıdaki özet ve genel grafiklere alınmaz; aşağıdaki yüzdelikler faza özeldir.',
+      '',
+      '| Protocol | Run ID | Phase/window | p90 / p95 / p99 ms | Successful RPS | QA error rate | Data-integrity errors | Hikari active / pending max | Timeout delta | Host min RAM / max CPU / max Pages/sec | Readiness | Container incidents | Window result | Reason | Recovery seconds |',
+      '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---|---:|');
+    for (const run of groupRuns) {
+      const phases = ['baseline', 'saturation', ...(run.summary.phaseMetrics?.recoveryWindows ?? []).map(window => window.id)];
+      for (const phase of phases) {
+        const values = s8PhaseValues(run, phase);
+        const telemetry = s8Telemetry(run, phase);
+        const windowResult = phase.startsWith('w')
+          ? run.s8Evaluation?.evaluation?.windowResults?.find(window => window.id === phase)
+          : null;
+        const evaluation = !windowResult ? 'not evaluated'
+          : !windowResult.verified ? 'not-verified'
+            : windowResult.passed ? 'pass' : 'fail';
+        const reasons = windowResult?.reasons?.length ? windowResult.reasons.join('<br>') : '—';
+        const recoveryEnd = phase.startsWith('w') && run.s8Evaluation?.evaluation?.recoverySeconds
+          === Number(phase.slice(1)) * 30 ? run.s8Evaluation.evaluation.recoverySeconds : null;
+        lines.push(`| ${run.config.protocol} | ${run.runId} | ${phase} | ${fmt(values?.p90Ms)} / ${fmt(values?.p95Ms)} / ${fmt(values?.p99Ms)} | ${fmt(values?.successfulRps)} | ${finite(values?.errorRate) ? `${fmt(values.errorRate * 100)}%` : '—'} | ${fmt(values?.dataIntegrityErrors)} | ${fmt(telemetry.hikariActiveMax)} / ${fmt(telemetry.hikariPendingMax)} | ${fmt(telemetry.hikariTimeoutDelta)} (${telemetry.timeoutSamples}/${telemetry.sampleCount} samples) | ${fmt(telemetry.hostMinAvailableMiB)} / ${fmt(telemetry.hostMaxCpuPercent)}% / ${fmt(telemetry.hostMaxPagesPerSec)} | ${telemetry.readiness ?? '—'} (${telemetry.sampleCount} samples) | ${telemetry.sampleCount ? telemetry.containerIncidents : '—'} | ${evaluation} | ${reasons} | ${fmt(recoveryEnd)} |`);
+      }
+    }
+    lines.push('', '> Saturation-phase failures are reported separately and do not enter recovery error-rate evaluation. The recovery timestamp is the first completed 30-second window meeting all criteria.', '');
+  }
+  if (first.config.scenario !== 'S8') {
+    lines.push('', '### Tekrarlar arası değişkenlik', '',
     '| Protocol | n | p90 median / min–max ms | p95 median / min–max ms | p95 SD / CV | p99 median / min–max ms | p99 SD / CV | Successful RPS median / min–max | RPS SD / CV |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const protocol of ['rest', 'graphql', 'grpc']) {
@@ -231,10 +312,42 @@ for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries(
     const p90 = stats('p90'), p95 = stats('p95'), p99 = stats('p99'), rps = stats('successfulRps');
     lines.push(`| ${protocol} | ${protocolRuns.length} | ${fmt(p90.median)} / ${p90.range ? `${fmt(p90.range[0])}–${fmt(p90.range[1])}` : '—'} | ${fmt(p95.median)} / ${p95.range ? `${fmt(p95.range[0])}–${fmt(p95.range[1])}` : '—'} | ${fmt(p95.sd)} / ${fmt(p95.cv)}% | ${fmt(p99.median)} / ${p99.range ? `${fmt(p99.range[0])}–${fmt(p99.range[1])}` : '—'} | ${fmt(p99.sd)} / ${fmt(p99.cv)}% | ${fmt(rps.median)} / ${rps.range ? `${fmt(rps.range[0])}–${fmt(rps.range[1])}` : '—'} | ${fmt(rps.sd)} / ${fmt(rps.cv)}% |`);
   }
+    const svgPath = join(outputDir, `latency-${groupIndex + 1}.svg`);
+    renderSvg(groupRuns, `${title} — p90/p95/p99`, svgPath);
+    lines.push(`![${title} latency chart](./${basename(svgPath)})`, '');
+  } else {
+    lines.push('### S8 faz bazlı tekrar değişkenliği', '',
+      '| Protocol | Phase/window | n | p95 median / min–max ms | p95 SD / CV | Successful RPS median / min–max | RPS SD / CV | QA error median / min–max |',
+      '|---|---|---:|---:|---:|---:|---:|---:|');
+    for (const protocol of ['rest', 'graphql', 'grpc']) {
+      const protocolRuns = groupRuns.filter(run => run.config.protocol === protocol);
+      if (!protocolRuns.length) continue;
+      for (const phase of ['baseline', 'saturation', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6']) {
+        const phaseRuns = protocolRuns.map(run => s8PhaseValues(run, phase));
+        const p95 = phaseRuns.map(values => values?.p95Ms).filter(finite);
+        const rps = phaseRuns.map(values => values?.successfulRps).filter(finite);
+        const errors = phaseRuns.map(values => values?.errorRate).filter(finite);
+        const stat = values => values.length ? {
+          median: median(values), range: [Math.min(...values), Math.max(...values)],
+          sd: stdDev(values), cv: cv(values),
+        } : { median: null, range: null, sd: null, cv: null };
+        const p95Stats = stat(p95), rpsStats = stat(rps), errorStats = stat(errors);
+        lines.push(`| ${protocol} | ${phase} | ${p95.length}/${protocolRuns.length} | ${fmt(p95Stats.median)} / ${p95Stats.range ? `${fmt(p95Stats.range[0])}–${fmt(p95Stats.range[1])}` : '—'} | ${fmt(p95Stats.sd)} / ${fmt(p95Stats.cv)}% | ${fmt(rpsStats.median)} / ${rpsStats.range ? `${fmt(rpsStats.range[0])}–${fmt(rpsStats.range[1])}` : '—'} | ${fmt(rpsStats.sd)} / ${fmt(rpsStats.cv)}% | ${finite(errorStats.median) ? `${fmt(errorStats.median * 100)}% / ${fmt(errorStats.range[0] * 100)}–${fmt(errorStats.range[1] * 100)}%` : '—'} |`);
+      }
+    }
+    for (const phase of ['baseline', 'saturation', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6']) {
+      const phaseRuns = groupRuns.map(run => ({
+        ...run,
+        p90: null,
+        p95: s8PhaseValues(run, phase)?.p95Ms ?? null,
+        p99: null,
+      }));
+      const svgPath = join(outputDir, `latency-${groupIndex + 1}-s8-${phase}.svg`);
+      renderSvg(phaseRuns, `${title} — ${phase} p95`, svgPath, ['p95']);
+      lines.push(`![S8 ${phase} p95 chart](./${basename(svgPath)})`, '');
+    }
+  }
   lines.push('', `> ${first.config.profile === 'shakedown' ? 'Pilot data: descriptive only, not official benchmark evidence or a protocol ranking.' : 'Benchmark grouping does not itself establish approval, causal attribution or statistical significance.'}`, '');
-  const svgPath = join(outputDir, `latency-${groupIndex + 1}.svg`);
-  renderSvg(groupRuns, `${title} — p90/p95/p99`, svgPath);
-  lines.push(`![${title} latency chart](./${basename(svgPath)})`, '');
 }
 const invalidRuns = runs.filter(run => !run.runIsValid);
 if (invalidRuns.length) {

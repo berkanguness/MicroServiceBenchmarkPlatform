@@ -41,6 +41,19 @@ for ($repetition = 1; $repetition -le [int]$manifest.repetitions; $repetition++)
       }
     }
   }
+  foreach ($protocol in $orderedProtocols) {
+    if ($manifest.s8Recovery.protocols -contains $protocol) {
+      $plan += [pscustomobject]@{
+        labels = @($manifest.s8Recovery.labels)
+        workload = [string]$manifest.s8Recovery.scenario
+        profile = [string]$manifest.s8Recovery.profile
+        vus = [int]$manifest.s8Recovery.baselineVus
+        mix = ''
+        protocol = [string]$protocol
+        repetition = $repetition
+      }
+    }
+  }
 }
 if (!$Execute) {
   Write-Output ("Plan only: {0} sequential runs; no test was started." -f $plan.Count)
@@ -50,6 +63,24 @@ if (!$Execute) {
 }
 if (!$EnvironmentRecord -or !(Test-Path -LiteralPath $EnvironmentRecord -PathType Leaf)) {
   throw '-Execute requires an existing verified -EnvironmentRecord.'
+}
+$environment = Get-Content -LiteralPath $EnvironmentRecord -Raw | ConvertFrom-Json
+$approval = $environment.s8RecoveryApproval
+$approvalMatches = $approval -and
+  $approval.approved -eq $true -and
+  $approval.acceptanceVersion -eq $manifest.s8Recovery.acceptanceVersion -and
+  $approval.approvedBy -and
+  $approval.approvedAt -and
+  $approval.evidence -and
+  $approval.baselineVus -eq [int]$manifest.s8Recovery.baselineVus -and
+  $approval.saturationVus -eq [int]$manifest.s8Recovery.saturationVus -and
+  $approval.baselineSeconds -eq [int]$manifest.s8Recovery.baselineSeconds -and
+  $approval.rampUpSeconds -eq [int]$manifest.s8Recovery.rampUpSeconds -and
+  $approval.saturationSeconds -eq [int]$manifest.s8Recovery.saturationSeconds -and
+  $approval.rampDownSeconds -eq [int]$manifest.s8Recovery.rampDownSeconds -and
+  $approval.recoverySeconds -eq [int]$manifest.s8Recovery.recoverySeconds
+if (!$approvalMatches) {
+  throw 'The verified environment record must contain dated team approval matching the proposed S8 run parameters.'
 }
 $methodologyValid = ([int]$manifest.repetitions) -eq 3 -and ([int]$manifest.warmupSeconds) -eq 30 -and ([int]$manifest.measurementSeconds) -eq 120 -and ([int]$manifest.thinkTimeSeconds) -eq 0 -and ([string]$manifest.requestTimeout) -eq '30s'
 if (!$methodologyValid) {
@@ -70,6 +101,15 @@ foreach ($item in $plan) {
   $env:THINK_TIME_SECONDS = [string]$manifest.thinkTimeSeconds
   $env:REQUEST_TIMEOUT = [string]$manifest.requestTimeout
   $env:READY_FOR_MEASUREMENT = 'yes'
+  if ($item.workload -eq 'S8') {
+    $env:S8_BASELINE_VUS = [string]$manifest.s8Recovery.baselineVus
+    $env:S8_SATURATION_VUS = [string]$manifest.s8Recovery.saturationVus
+    $env:S8_BASELINE_SECONDS = [string]$manifest.s8Recovery.baselineSeconds
+    $env:S8_RAMP_UP_SECONDS = [string]$manifest.s8Recovery.rampUpSeconds
+    $env:S8_SATURATION_SECONDS = [string]$manifest.s8Recovery.saturationSeconds
+    $env:S8_RAMP_DOWN_SECONDS = [string]$manifest.s8Recovery.rampDownSeconds
+    $env:S8_RECOVERY_SECONDS = [string]$manifest.s8Recovery.recoverySeconds
+  }
   if ($item.mix) { $env:S5_MIX = $item.mix } else { Remove-Item Env:S5_MIX -ErrorAction SilentlyContinue }
 
   $runStarted = Get-Date
@@ -104,7 +144,8 @@ foreach ($item in $plan) {
   }
   $runHistory += $record
   $completed = $run -and $run.exitCode -eq 0 -and !$run.safetyStop -and !$run.recoveryAlert `
-    -and $run.resultStatus -eq 'completed-review-required'
+    -and $run.resultStatus -eq 'completed-review-required' `
+    -and ($item.workload -ne 'S8' -or $run.s8EvaluationStatus -eq 'passed')
   if (!$completed) {
     $stopReason = if ($runError) { $runError } elseif ($run -and $run.safetyStop) {
       [string]$run.safetyStop.reason

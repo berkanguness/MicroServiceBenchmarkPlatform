@@ -21,7 +21,22 @@
     "profile": "capacity",
     "vus": [1, 5, 10, 25, 50, 100, 200],
     "protocols": ["rest", "graphql", "grpc"],
-    "labels": ["S4", "S8"]
+    "labels": ["S4"]
+  },
+  "s8Recovery": {
+    "acceptanceVersion": "s8-recovery-v1",
+    "scenario": "S8",
+    "profile": "s8",
+    "baselineVus": 5,
+    "baselineSeconds": 60,
+    "rampUpSeconds": 10,
+    "saturationVus": 200,
+    "saturationSeconds": 60,
+    "rampDownSeconds": 1,
+    "recoverySeconds": 180,
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["S8"],
+    "proposedPendingTeamApproval": true
   },
   "notIncluded": [
     "500 VU is not required and is excluded from the default capacity ladder.",

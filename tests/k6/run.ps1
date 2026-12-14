@@ -33,10 +33,34 @@ function Get-DockerSnapshot([string[]]$names) {
   $parsed = ConvertFrom-Json -InputObject $json
   return $parsed
 }
+function Get-S8ResourcePhase([double]$elapsedSeconds) {
+  $warmup = [double]$env:WARMUP_SECONDS
+  $baseline = [double]$env:S8_BASELINE_SECONDS
+  $rampUp = [double]$env:S8_RAMP_UP_SECONDS
+  $saturation = [double]$env:S8_SATURATION_SECONDS
+  $rampDown = [double]$env:S8_RAMP_DOWN_SECONDS
+  $recovery = [double]$env:S8_RECOVERY_SECONDS
+  $baselineEnd = $warmup + $baseline
+  $saturationStart = $baselineEnd + $rampUp
+  $saturationEnd = $saturationStart + $saturation
+  $recoveryStart = $saturationEnd + $rampDown
+  if ($elapsedSeconds -lt $warmup) { return [pscustomobject]@{ phase='load'; recoveryWindow=$null } }
+  if ($elapsedSeconds -lt $baselineEnd) { return [pscustomobject]@{ phase='s8_baseline'; recoveryWindow=$null } }
+  if ($elapsedSeconds -lt $saturationStart) { return [pscustomobject]@{ phase='s8_ramp-up'; recoveryWindow=$null } }
+  if ($elapsedSeconds -lt $saturationEnd) { return [pscustomobject]@{ phase='s8_saturation'; recoveryWindow=$null } }
+  if ($elapsedSeconds -lt $recoveryStart) { return [pscustomobject]@{ phase='s8_ramp-down'; recoveryWindow=$null } }
+  $recoveryElapsed = $elapsedSeconds - $recoveryStart
+  if ($recoveryElapsed -ge $recovery) { return [pscustomobject]@{ phase='s8_complete'; recoveryWindow=$null } }
+  return [pscustomobject]@{
+    phase = 's8_recovery'
+    recoveryWindow = "w$([math]::Floor($recoveryElapsed / 30) + 1)"
+  }
+}
 function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $process, [string]$managementUrl, [string]$prometheusUrl) {
   $sample = [ordered]@{
     timestamp = (Get-Date).ToString('o')
     phase = $phase
+    recoveryWindow = $null
     availableMiB = $null
     hostCpuPercent = $null
     logicalProcessors = $null
@@ -114,7 +138,7 @@ function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $proces
     } catch { $sample.containerFailure = "Docker resource/health sampling failed: $($_.Exception.Message)" }
   }
 
-  if ($phase -eq 'load') {
+  if ($phase -in @('load','s8_baseline','s8_ramp-up','s8_saturation','s8_ramp-down','s8_complete')) {
     $sample.readiness = 'not-polled-during-load'
   } else {
     try {
@@ -182,6 +206,25 @@ if ($official) {
   foreach ($key in @('resourceLimits','imageDigests','cachePolicy','protocolOrder','repetition','monitoringMode','equivalenceEvidence','fullVerificationEvidence')) {
     if (!$environment.$key) { throw "Ortam kaydında eksik: $key" }
   }
+  if ($profile -eq 's8') {
+    $approval = $environment.s8RecoveryApproval
+    $approvalMatches = $approval -and
+      $approval.approved -eq $true -and
+      $approval.acceptanceVersion -eq 's8-recovery-v1' -and
+      $approval.approvedBy -and
+      $approval.approvedAt -and
+      $approval.evidence -and
+      $approval.baselineVus -eq [int]$env:S8_BASELINE_VUS -and
+      $approval.saturationVus -eq [int]$env:S8_SATURATION_VUS -and
+      $approval.baselineSeconds -eq [int]$env:S8_BASELINE_SECONDS -and
+      $approval.rampUpSeconds -eq [int]$env:S8_RAMP_UP_SECONDS -and
+      $approval.saturationSeconds -eq [int]$env:S8_SATURATION_SECONDS -and
+      $approval.rampDownSeconds -eq [int]$env:S8_RAMP_DOWN_SECONDS -and
+      $approval.recoverySeconds -eq [int]$env:S8_RECOVERY_SECONDS
+    if (!$approvalMatches) {
+      throw 'S8 resmi koşusu için deney parametreleriyle eşleşen, tarihli ekip onayı ortam kaydında bulunmalı.'
+    }
+  }
   Save-Json (Join-Path $out 'environment.json') $environment
   # Use .NET directly: a child Windows PowerShell can inherit a PSModulePath
   # without the Utility module containing Get-FileHash. Hash the saved bytes.
@@ -233,7 +276,7 @@ if ($official -and $Protocol -eq 'grpc') {
 }
 $arguments = @('run','--out',"json=$(Join-Path $out 'raw.json')",'-e',"PROFILE=$profile",'-e',"EVIDENCE=$Evidence",'-e',"RUN_ID=$runId",'-e',"PROTOCOL=$Protocol",'-e',"BASE_URL=$BaseUrl",'-e',"SUMMARY_PATH=$(Join-Path $out 'summary.json')")
 $arguments += @('-e',"K6_VERSION=$version")
-foreach ($key in @('WORKLOAD','VUS','DURATION_SECONDS','WARMUP_SECONDS','THINK_TIME_SECONDS','REQUEST_TIMEOUT','S5_MIX','SPIKE_STAGES','READY_FOR_MEASUREMENT')) {
+foreach ($key in @('WORKLOAD','VUS','DURATION_SECONDS','WARMUP_SECONDS','THINK_TIME_SECONDS','REQUEST_TIMEOUT','S5_MIX','SPIKE_STAGES','READY_FOR_MEASUREMENT','S8_BASELINE_VUS','S8_SATURATION_VUS','S8_BASELINE_SECONDS','S8_RAMP_UP_SECONDS','S8_SATURATION_SECONDS','S8_RAMP_DOWN_SECONDS','S8_RECOVERY_SECONDS')) {
   $value = [Environment]::GetEnvironmentVariable($key)
   if ($value) { $arguments += @('-e',"$key=$value") }
 }
@@ -247,6 +290,7 @@ $exit = 1
 $safetyStop = $null
 $resourceSamples = @()
 $recoveryAlert = $null
+$k6StartedAt = $null
 try {
   if ($Mode -eq 'load') {
     $containerNames = @(Get-DockerNames)
@@ -296,6 +340,7 @@ try {
     $startInfo.StandardErrorEncoding = [System.Text.Encoding]::UTF8
     $k6Process = New-Object System.Diagnostics.Process
     $k6Process.StartInfo = $startInfo
+    $k6StartedAt = Get-Date
     if (!$k6Process.Start()) { throw 'k6 process could not be started.' }
     $stdoutTask = $k6Process.StandardOutput.ReadToEndAsync()
     $stderrTask = $k6Process.StandardError.ReadToEndAsync()
@@ -305,7 +350,16 @@ try {
         Start-Sleep -Seconds 5
         $k6Process.Refresh()
         if ($k6Process.HasExited) { break }
-        $resourceSamples += Get-ResourceSample 'load' $containerNames $baseline $k6Process $ManagementUrl $PrometheusUrl
+        $samplePhase = 'load'
+        $recoveryWindow = $null
+        if ($profile -eq 's8') {
+          $phaseInfo = Get-S8ResourcePhase ((Get-Date) - $k6StartedAt).TotalSeconds
+          $samplePhase = [string]$phaseInfo.phase
+          $recoveryWindow = $phaseInfo.recoveryWindow
+        }
+        $sample = Get-ResourceSample $samplePhase $containerNames $baseline $k6Process $ManagementUrl $PrometheusUrl
+        $sample.recoveryWindow = $recoveryWindow
+        $resourceSamples += $sample
         Save-Json $resourcePath $resourceSamples
         $decision = Get-ResourceSafetyDecision -Samples $resourceSamples
         $lastSample = $resourceSamples[-1]
@@ -353,13 +407,34 @@ try {
   if ($Mode -eq 'load' -and $exit -eq 0) {
     $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw | ConvertFrom-Json
     if ($summary.status -ne 'completed') { $exit = 1 }
-    if ($official) {
+    if ($official -and $profile -ne 's8') {
       & node (Join-Path $PSScriptRoot 'summarize.mjs') --validate (Join-Path $out 'summary.json')
       if ($LASTEXITCODE -ne 0) { $exit = 1 }
     }
   }
 } finally {
-  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
+  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; k6StartedAt=$(if($k6StartedAt){$k6StartedAt.ToString('o')}else{$null}); completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
+}
+if ($Mode -eq 'load' -and $profile -eq 's8' -and (Test-Path -LiteralPath (Join-Path $out 'summary.json'))) {
+  $evaluationPath = Join-Path $out 's8-evaluation.json'
+  & node (Join-Path $PSScriptRoot 's8-evaluate.mjs') (Join-Path $out 'summary.json') `
+    (Join-Path $out 'run.json') (Join-Path $out 'resource-monitor.json') $evaluationPath
+  if ($LASTEXITCODE -ne 0) { $exit = 1 }
+  $runRecord = Get-Content -LiteralPath (Join-Path $out 'run.json') -Raw | ConvertFrom-Json
+  $evaluation = Get-Content -LiteralPath $evaluationPath -Raw | ConvertFrom-Json
+  if ($evaluation.evaluation.status -ne 'passed') { $exit = 1 }
+  $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw | ConvertFrom-Json
+  $summary | Add-Member -NotePropertyName s8Evaluation -NotePropertyValue $evaluation -Force
+  Save-Json (Join-Path $out 'summary.json') $summary
+  if ($official) {
+    & node (Join-Path $PSScriptRoot 'summarize.mjs') --validate (Join-Path $out 'summary.json')
+    if ($LASTEXITCODE -ne 0) { $exit = 1 }
+  }
+  $runRecord | Add-Member -NotePropertyName s8EvaluationStatus -NotePropertyValue $evaluation.evaluation.status -Force
+  $runRecord | Add-Member -NotePropertyName s8RecoverySeconds -NotePropertyValue $evaluation.evaluation.recoverySeconds -Force
+  $runRecord | Add-Member -NotePropertyName s8TargetMet -NotePropertyValue $evaluation.evaluation.targetMet -Force
+  $runRecord | Add-Member -NotePropertyName exitCode -NotePropertyValue $exit -Force
+  Save-Json (Join-Path $out 'run.json') $runRecord
 }
 Write-Host "Sonuç klasörü: $out"
 if ($exit -ne 0) { throw "k6 exit code: $exit. Sonuçları inceleyin." }

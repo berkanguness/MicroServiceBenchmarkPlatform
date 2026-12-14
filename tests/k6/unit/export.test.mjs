@@ -32,8 +32,8 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
   writeFileSync(secondFile, JSON.stringify(second));
   const compare = spawnSync(process.execPath, [script, '--compare', file, secondFile], { encoding: 'utf8' });
   assert.equal(compare.status, 0, compare.stderr);
-  assert.match(compare.stdout, /"rest","2","16","12","20","19","14","24"/);
-  assert.match(compare.stdout, /"2","16","12","20","19","14","24","1\.5","1","2","0","0","0","150"/);
+  assert.match(compare.stdout, /"rest","all-measured","2","2","16","12","20","19","14","24"/);
+  assert.match(compare.stdout, /"all-measured","2","2","16","12","20","19","14","24","1\.5","1","2","0","0","0","150"/);
   assert.match(compare.stdout, /p90MedianMs,p90MinMs,p90MaxMs,p95StdDevMs,p95CvPercent/);
   assert.match(compare.stdout, /"15","10","20","5\.656854249492381","35\.3553390593273\d"/);
   writeFileSync(differentTimeoutFile, JSON.stringify({ ...second, runId: valid.runId }));
@@ -137,4 +137,64 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
       if (!Object.keys(change).length) assert.match(result.stdout, /,,,\s*$/); // telemetry stays empty
     }
   } finally { rmSync(file); rmSync(secondFile); rmSync(differentTimeoutFile); rmdirSync(dir); }
+});
+
+test('S8 CSV export and comparison use phase metrics and require a passing evaluation', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ym491-s8-export-'));
+  const firstFile = join(dir, 's8-first.json');
+  const secondFile = join(dir, 's8-second.json');
+  const script = fileURLToPath(new URL('../summarize.mjs', import.meta.url));
+  const phase = p95Ms => ({
+    durationSeconds: 30, operations: 300, successfulOperations: 300, totalRps: 10,
+    successfulRps: 10, errorRate: 0, dataIntegrityErrors: 0,
+    p90Ms: p95Ms - 10, p95Ms, p99Ms: p95Ms + 20,
+  });
+  const makeSummary = (runId, p95Ms) => ({
+    schemaVersion: 2, evidence: 'backend', config: {
+      official: true, protocol: 'rest', scenario: 'S8', profile: 's8', seconds: 300,
+      vus: 5, warmup: 30, pause: 0, timeout: '30s',
+      stages: [{ seconds: 60, target: 5 }, { seconds: 10, target: 200 },
+        { seconds: 60, target: 200 }, { seconds: 1, target: 5 }, { seconds: 180, target: 5 }],
+      s8: { baselineVus: 5, baselineSeconds: 60, rampUpSeconds: 10, saturationVus: 200,
+        saturationSeconds: 60, rampDownSeconds: 1, recoverySeconds: 180 },
+    },
+    runId, gitSha: 'a'.repeat(40), datasetChecksum: 'b'.repeat(64), environmentRecordSha256: 'c'.repeat(64),
+    k6Version: 'k6 v2.3.0', startedOperations: 1800, status: 'completed', thresholdsPassed: true,
+    incompleteOperations: 0, totalOperations: 1800, successfulOperations: 1800, totalRps: 6,
+    successfulRps: 6, s8Evaluation: { evaluation: { status: 'passed' } },
+    phaseMetrics: {
+      baseline: phase(p95Ms), saturation: phase(p95Ms * 3),
+      recoveryWindows: Array.from({ length: 6 }, (_, index) => ({ id: `w${index + 1}`, ...phase(p95Ms + index) })),
+    },
+    data: { metrics: {
+      qa_operations: { values: { count: 1800 } }, qa_successes: { values: { count: 1800 } },
+      qa_failure_rate: { values: { rate: 0 } },
+      qa_operation_ms: { values: { 'p(90)': 900, 'p(95)': 999, 'p(99)': 1200 } },
+      qa_http_response_body_bytes: { values: { avg: 100 } },
+    } },
+  });
+  writeFileSync(firstFile, JSON.stringify(makeSummary('s8-1', 100)));
+  writeFileSync(secondFile, JSON.stringify(makeSummary('s8-2', 110)));
+  try {
+    const csv = spawnSync(process.execPath, [script, firstFile], { encoding: 'utf8' });
+    assert.equal(csv.status, 0, csv.stderr);
+    assert.match(csv.stdout, /phase/);
+    assert.match(csv.stdout, /"baseline"/);
+    assert.match(csv.stdout, /"w6"/);
+    assert.match(csv.stdout, /"100"/);
+    assert.doesNotMatch(csv.stdout, /"999"/);
+
+    const comparison = spawnSync(process.execPath, [script, '--compare', firstFile, secondFile], { encoding: 'utf8' });
+    assert.equal(comparison.status, 0, comparison.stderr);
+    assert.match(comparison.stdout, /phase,runCount,phaseRunCount/);
+    assert.match(comparison.stdout, /"baseline","2","2","105"/);
+    assert.match(comparison.stdout, /"saturation","2","2","315"/);
+    assert.doesNotMatch(comparison.stdout, /"999"/);
+
+    const unverified = { ...makeSummary('s8-unverified', 100), s8Evaluation: undefined };
+    writeFileSync(firstFile, JSON.stringify(unverified));
+    const rejected = spawnSync(process.execPath, [script, firstFile], { encoding: 'utf8' });
+    assert.equal(rejected.status, 1);
+    assert.match(rejected.stderr, /passing, evidence-based evaluation/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -59,12 +59,92 @@ test('report keeps run-level percentiles, variability, resource normalization an
     const markdown = readFileSync(join(output, 'report.md'), 'utf8');
     assert.match(markdown, /p90 \/ p95 \/ p99/);
     assert.match(markdown, /p95 SD \/ CV/);
-    assert.match(markdown, /Hikari load active \/ pending max/);
+    assert.match(markdown, /Hikari active \/ pending max/);
     assert.match(markdown, /Recovery Hikari active \/ pending max/);
     assert.match(markdown, /10 \(1 samples; readiness only\)/);
     assert.match(markdown, /Working-set MiB·sec \/ success/);
     assert.match(markdown, /failed-run: invalid\/incomplete/);
     assert.ok(existsSync(join(output, 'latency-1.svg')));
     assert.match(readFileSync(join(output, 'latency-1.svg'), 'utf8'), /S1 \/ capacity \/ 50 VU/);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('S8 report uses phase percentiles and includes recovery telemetry instead of whole-run percentiles', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'ym491-s8-report-'));
+  const runDir = join(tmp, 's8-run');
+  const output = join(tmp, 'report');
+  mkdirSync(runDir);
+  const phase = (p95Ms, errorRate = 0) => ({
+    durationSeconds: 30, operations: 300, successfulOperations: 300, totalRps: 10,
+    successfulRps: 10, errorRate, dataIntegrityErrors: 0,
+    p90Ms: p95Ms - 10, p95Ms, p99Ms: p95Ms + 20,
+  });
+  const recoveryWindows = Array.from({ length: 6 }, (_, index) => ({
+    id: `w${index + 1}`, ...phase(100),
+  }));
+  const summary = {
+    runId: 's8-rest-1', status: 'completed', thresholdsPassed: true, incompleteOperations: 0,
+    totalOperations: 1800, successfulOperations: 1800, successfulRps: 6,
+    gitSha: 'a'.repeat(40), datasetChecksum: 'b'.repeat(64), environmentRecordSha256: 'c'.repeat(64),
+    k6Version: 'k6 v2.3.0', evidence: 'backend',
+    config: { scenario: 'S8', profile: 's8', official: true, protocol: 'rest', vus: 5, seconds: 300,
+      warmup: 30, pause: 0, timeout: '30s', stages: [], mix: null },
+    data: { metrics: {
+      qa_operation_ms: { values: { avg: 500, med: 400, 'p(90)': 800, 'p(95)': 999, 'p(99)': 1200 } },
+      qa_failure_rate: { values: { rate: 0 } },
+    } },
+    phaseMetrics: {
+      baseline: phase(100), saturation: phase(900, 0.2), recoveryWindows,
+    },
+    s8Evaluation: {
+      evaluation: {
+        status: 'passed', recoverySeconds: 30,
+        windowResults: recoveryWindows.map(window => ({ id: window.id, verified: true, passed: true, reasons: [] })),
+      },
+    },
+  };
+  const run = { runId: summary.runId, exitCode: 0, resultStatus: 'completed-review-required' };
+  const resources = [{
+    phase: 'preflight',
+    containers: [{ name: 'lab-result-service', restartCount: 0 }],
+  }];
+  const appendSamples = (phaseName, firstSecond, recoveryWindow = null) => {
+    for (let index = 0; index < 6; index++) {
+      resources.push({
+        phase: phaseName, recoveryWindow,
+        timestamp: new Date(Date.UTC(2026, 11, 14, 0, 0, firstSecond + index * 5)).toISOString(),
+        availableMiB: 1400 - index * 10, hostCpuPercent: 35, pagesPerSec: 0,
+        readiness: phaseName === 's8_recovery' ? 'UP' : 'not-polled-during-load',
+        containers: [{ name: 'lab-result-service', status: 'running', health: 'healthy', restartCount: 0, oomKilled: false }],
+        dockerStats: [{ Name: 'lab-result-service', CPUPerc: '20%', MemUsage: '100MiB / 1024MiB',
+          NetIO: `${100 + index * 10}MB / ${200 + index * 10}MB` }],
+        hikariMetrics: [
+          { metric: 'hikaricp_connections_active', value: phaseName === 's8_saturation' ? 20 : 2 },
+          { metric: 'hikaricp_connections_pending', value: 0 },
+          { metric: 'hikaricp_connections_timeout_total', value: 4 },
+        ],
+      });
+    }
+  };
+  appendSamples('s8_baseline', 0);
+  appendSamples('s8_saturation', 100);
+  recoveryWindows.forEach((window, index) => appendSamples('s8_recovery', 200 + index * 30, window.id));
+  writeFileSync(join(runDir, 'summary.json'), JSON.stringify(summary));
+  writeFileSync(join(runDir, 'run.json'), JSON.stringify(run));
+  writeFileSync(join(runDir, 'resource-monitor.json'), JSON.stringify(resources));
+  try {
+    const script = join(root, 'tests/k6/report.mjs');
+    const result = spawnSync(process.execPath, [script, '--output-dir', output, runDir], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const markdown = readFileSync(join(output, 'report.md'), 'utf8');
+    assert.match(markdown, /S8 uses phase-tagged percentiles/);
+    assert.match(markdown, /\| rest \| s8-rest-1 \| completed; review approval\/metadata \| 1800 \/ 1800 \| 0% \| — \/ — \/ —/);
+    assert.match(markdown, /\| rest \| s8-rest-1 \| baseline \| 90 \/ 100 \/ 120 \|/);
+    assert.match(markdown, /\| rest \| s8-rest-1 \| w1 \| 90 \/ 100 \/ 120 \|/);
+    assert.match(markdown, /2 \/ 0 \| 0 \(6\/6 samples\)/);
+    assert.match(markdown, /Window result/);
+    assert.match(markdown, /S8 faz bazlı tekrar değişkenliği/);
+    assert.ok(existsSync(join(output, 'latency-1-s8-baseline.svg')));
+    assert.ok(existsSync(join(output, 'latency-1-s8-w6.svg')));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
