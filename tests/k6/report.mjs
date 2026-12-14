@@ -55,7 +55,9 @@ function readRun(inputPath) {
   const metrics = summary.data?.metrics ?? {};
   const config = summary.config ?? {};
   const isS8 = config.profile === 's8';
-  const runIsValid = summary.status === 'completed' && summary.incompleteOperations === 0
+  const runIsValid = summary.evidence === 'backend' && config.official === true
+    && config.profile !== 'shakedown' && typeof summary.runId === 'string' && summary.runId.trim() && summary.runId === run.runId
+    && typeof summary.k6Version === 'string' && summary.k6Version.trim() && summary.status === 'completed' && summary.incompleteOperations === 0
     && summary.thresholdsPassed === true && run.exitCode === 0 && !run.safetyStop && !run.recoveryAlert
     && (!isS8 || s8Evaluation?.evaluation?.status === 'passed')
     && /^[a-f\d]{40}$/i.test(summary.gitSha ?? '')
@@ -142,7 +144,7 @@ function readRun(inputPath) {
     arrivalRateAttainmentPercent: summary.arrivalRateAttainmentPercent ?? null,
     droppedIterations: summary.droppedIterations ?? null,
     resourceSamples,
-    validity: runIsValid ? (config.profile === 'shakedown' ? 'completed pilot; not official benchmark' : 'completed; review approval/metadata') : 'invalid/incomplete; excluded from comparison',
+    validity: runIsValid ? 'completed; review approval/metadata' : config.profile === 'shakedown' ? 'pilot; excluded from comparison' : 'invalid/incomplete; excluded from comparison',
   };
 }
 
@@ -257,12 +259,34 @@ if (outIndex < 0 || !args[outIndex + 1] || inputs.length === 0) {
 }
 const outputDir = resolve(args[outIndex + 1]);
 const runs = inputs.map(readRun);
+const seen = new Set();
+for (const item of runs) {
+  if (seen.has(item.runId)) throw new Error('Duplicate runId: ' + item.runId);
+  seen.add(item.runId);
+}
 const groups = new Map();
 for (const run of runs.filter(item => item.runIsValid)) {
   if (!groups.has(run.groupKey)) groups.set(run.groupKey, []);
   groups.get(run.groupKey).push(run);
 }
 mkdirSync(outputDir, { recursive: true });
+// Per-run evidence only. Never fill missing counters with zero.
+const audit = runs.map(r => {
+  const iterations = r.metrics.iterations?.values?.count;
+  const dropped = r.droppedIterations;
+  const singlePhase = !r.config.s8 && r.config.profile !== 's8';
+  return { runId: r.runId, validity: r.validity, protocol: r.config.protocol, scenario: r.config.scenario,
+    gitSha: r.summary.gitSha, dataset: r.summary.datasetChecksum, environment: r.summary.environmentRecordSha256,
+    attempts: r.summary.totalOperations ?? null, successes: r.summary.successfulOperations ?? null,
+    meanMs: r.averageLatency, medianMs: r.medianLatency, p90Ms: r.p90, p95Ms: r.p95, p99Ms: r.p99,
+    totalRps: singlePhase ? r.summary.totalRps ?? null : null, successfulRps: singlePhase ? r.successfulRps : null,
+    errorRate: r.errorRate, timeoutRate: r.metrics.qa_timeout_rate?.values?.rate ?? null,
+    dropped, wholeRunDroppedRate: r.config.scenario === 'S9' && finite(dropped) && finite(iterations)
+      && iterations + dropped > 0 ? dropped / (iterations + dropped) : null,
+    cpuSecondsPerSuccess: r.cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess: r.memoryMiBSecondsPerSuccess,
+    networkBytesPerSuccess: r.netRxTxBytesPerSuccess, hikariPendingMax: r.hikariPendingMax };
+});
+writeFileSync(join(outputDir, 'run-audit.json'), JSON.stringify(audit, null, 2));
 
 const lines = ['# k6 test report', '', 'Failed, incomplete, safety-stopped and metadata-invalid runs remain listed but are excluded from comparison aggregates.',
   'Percentiles are per-run values; S8 uses phase-tagged percentiles because whole-run values combine distinct phases. Resource-normalized values require valid same-phase container counter pairs.', ''];

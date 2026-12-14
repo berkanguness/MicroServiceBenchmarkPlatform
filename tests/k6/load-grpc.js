@@ -12,6 +12,7 @@ const c = config({ ...__ENV, PROTOCOL: 'grpc' });
 const started = new Counter('qa_started');
 const operations = new Counter('qa_operations');
 const successes = new Counter('qa_successes');
+const timeouts = new Rate('qa_timeout_rate');
 const failures = new Rate('qa_failure_rate');
 const dataIntegrityErrors = new Counter('qa_data_integrity_errors');
 const reasons = new Counter('qa_failure_reasons');
@@ -52,7 +53,7 @@ export default function () {
     if (__ITER === 0) {
       connectionStartedAt = Date.now();
       connectGrpc(c.grpcUrl, c.timeout);
-      if (c.scenario === 'S10') {
+      if (measured && c.scenario === 'S10') {
         connectionSetup.add(Date.now() - connectionStartedAt, { connection_mode: c.connectionMode, phase: measured ? 'measurement' : 'warmup' });
       }
     }
@@ -66,6 +67,7 @@ export default function () {
   if (c.scenario === 'S10' && c.connectionMode === 'fresh') disconnectGrpc();
   if (measured) {
     const result = decodeGrpc(response, workload);
+    timeouts.add(result.reason === 'grpc_status_4', tags);
     const ok = result.ok && validate(result.value, workload);
     const workloadTags = { ...queryTypeTags(workload), ...tags };
     operations.add(1, workloadTags);

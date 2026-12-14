@@ -64,7 +64,7 @@ for ($repetition = 1; $repetition -le [int]$manifest.repetitions; $repetition++)
         workload = [string]$manifest.s8Recovery.scenario
         profile = [string]$manifest.s8Recovery.profile
         vus = [int]$manifest.s8Recovery.baselineVus
-        seconds = [int]$manifest.s8Recovery.baselineSeconds
+        seconds = [int]$manifest.s8Recovery.baselineSeconds + [int]$manifest.s8Recovery.rampUpSeconds + [int]$manifest.s8Recovery.saturationSeconds + [int]$manifest.s8Recovery.rampDownSeconds + [int]$manifest.s8Recovery.recoverySeconds
         mix = ''
         spikeStages = $null
         arrivalRate = $null
@@ -154,6 +154,11 @@ foreach ($gate in $manifest.gatedRunCounts.PSObject.Properties) {
 $projectedRunCount = $plan.Count + $deferredRunCount
 if ($projectedRunCount -ne [int]$manifest.projectedKnownRunCount) {
   throw "Final-suite manifest count mismatch: generated $projectedRunCount; declared $($manifest.projectedKnownRunCount)."
+}
+$timed = $projectedRunCount - $manifest.gatedRunCounts.'S8-fault-subtests'.runs
+$duration = ($plan | Measure-Object seconds -Sum).Sum + ($timed - $plan.Count) * $manifest.measurementSeconds + $timed * ($manifest.warmupSeconds + 30)
+if ($timed -ne $manifest.projectedBenchmarkRunCountExcludingS8FaultSubtests -or $duration -ne $manifest.estimatedLowerBoundSecondsExcludingS8FaultSubtests) {
+  throw "Plan duration mismatch: $timed timed rows, $duration seconds."
 }
 if (!$Execute) {
   Write-Output ("Plan only: {0} configured direct-load rows + {1} gated rows = {2} projected runs; no test was started." -f $plan.Count,$deferredRunCount,$projectedRunCount)

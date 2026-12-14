@@ -101,7 +101,7 @@
   },
   "gatedRunCounts": {
     "S6": { "runs": 18, "reason": "Two verifiable cache states × three protocols × three repeats; cache-state control and telemetry absent." },
-    "S7": { "runs": 9, "reason": "Three equivalent payload sizes × three protocols × three repeats; adapter limits and Protobuf/network bytes absent." },
+    "S7": { "runs": 27, "reason": "Three equivalent payload sizes × three protocols × three repeats; adapter limits and Protobuf/network bytes absent." },
     "S8-fault-subtests": { "runs": 18, "reason": "Database outage/reconnect and client cancellation/data-integrity drills, three protocols × three repeats × two fault families; authorized injection procedure absent." },
     "S11": { "runs": 18, "reason": "Direct/BFF path × three protocols × three repeats; deployed equivalent BFF routes absent." },
     "S13": { "runs": 9, "reason": "Three protocols × three repeats; isolated serializer timing/instrumentation absent." },
@@ -110,10 +110,10 @@
     "S16": { "runs": 9, "reason": "One equivalent nested-query workload × three protocols × three repeats; round-trip/SQL query telemetry absent." },
     "monitoring-overhead": { "runs": 30, "reason": "Five randomized ON/OFF pairs × three protocols; monitoring deployment switch and accepted 3% metric absent." }
   },
-  "projectedKnownRunCount": 312,
-  "projectedBenchmarkRunCountExcludingS8FaultSubtests": 294,
-  "estimatedLowerBoundSecondsExcludingS8FaultSubtests": 58959,
-  "estimatedLowerBound": "16h 22m 39s; includes 294 scheduled benchmark runs only, excludes test setup, resource recovery, telemetry checks, host pauses, and 18 S8 fault subtests of undetermined duration.",
+  "projectedKnownRunCount": 330,
+  "projectedBenchmarkRunCountExcludingS8FaultSubtests": 312,
+  "estimatedLowerBoundSecondsExcludingS8FaultSubtests": 62199,
+  "estimatedLowerBound": "17h 16m 39s; 312 timed runs including 30s post-load observation each, excludes test setup, resource recovery, telemetry checks, host pauses, and 18 S8 fault subtests of undetermined duration.",
   "notIncluded": [
     "S6/S7/S11/S13/S14/S15/S16, monitoring-overhead and S8 fault subtests are gated until documented owner deliveries and approval are recorded.",
     "S9 common target RPS and VU allocation are intentionally null; no arbitrary target is assumed.",

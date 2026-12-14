@@ -12,6 +12,7 @@ if (c.protocol === 'grpc') throw new Error('gRPC için load-grpc.js kullanın.')
 const started = new Counter('qa_started');
 const operations = new Counter('qa_operations');
 const successes = new Counter('qa_successes');
+const timeouts = new Rate('qa_timeout_rate');
 const failures = new Rate('qa_failure_rate');
 const dataIntegrityErrors = new Counter('qa_data_integrity_errors');
 const reasons = new Counter('qa_failure_reasons');
@@ -46,12 +47,13 @@ export default function () {
   if (measured) started.add(1, { ...queryTypeTags(workload), ...tags });
   const response = request(c.protocol, workload, patientId(workload), c.baseUrl, c.timeout);
   const elapsed = Date.now() - start; // validation and parsing deliberately outside timing
-  if (c.scenario === 'S10' && Number.isFinite(response.timings?.connecting)) {
+  if (measured && c.scenario === 'S10' && Number.isFinite(response.timings?.connecting)) {
     connectionSetup.add(response.timings.connecting, { connection_mode: c.connectionMode, phase: measured ? 'measurement' : 'warmup' });
   }
   if (measured) {
     const result = decode(c.protocol, response.status, response.body, workload);
     const contentTypeOK = validateContentType(response.headers, c.protocol);
+    timeouts.add(response.error_code === 1050, tags);
     const ok = result.ok && contentTypeOK && validate(result.value, workload);
     const workloadTags = { ...queryTypeTags(workload), ...tags };
     operations.add(1, workloadTags); successes.add(ok ? 1 : 0, workloadTags); failures.add(!ok, workloadTags); latency.add(elapsed, workloadTags);

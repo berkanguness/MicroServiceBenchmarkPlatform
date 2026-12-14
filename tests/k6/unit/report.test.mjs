@@ -17,11 +17,11 @@ test('report keeps run-level percentiles, variability, resource normalization an
     const runId = name;
     const p95 = name === 'rest-2' ? 12 : 10;
     const summary = {
-      runId, status: 'completed', thresholdsPassed: true, incompleteOperations: 0,
+      runId, evidence: 'backend', status: 'completed', thresholdsPassed: true, incompleteOperations: 0,
       totalOperations: 100, successfulOperations: 100, successfulRps: 10,
       gitSha: 'a'.repeat(40), datasetChecksum: 'b'.repeat(64), environmentRecordSha256: 'c'.repeat(64),
       k6Version: 'k6 v2.3.0',
-      config: { scenario: 'S1', profile: 'capacity', vus: 50, seconds: 10, warmup: 5,
+      config: { official: true, scenario: 'S1', profile: 'capacity', vus: 50, seconds: 10, warmup: 5,
         pause: 0, timeout: '30s', stages: null, mix: null, protocol },
       data: { metrics: {
         qa_operation_ms: { values: { avg: 7, med: 6, 'p(90)': 9, 'p(95)': p95, 'p(99)': p95 + 2 } },
@@ -54,9 +54,17 @@ test('report keeps run-level percentiles, variability, resource normalization an
   writeFileSync(join(failedDir, 'run.json'), JSON.stringify({ runId: 'failed-run', exitCode: 1 }));
   try {
     const script = join(root, 'tests/k6/report.mjs');
-    const result = spawnSync(process.execPath, [script, '--output-dir', output, ...dirs, failedDir], { encoding: 'utf8' });
+    const repeat = spawnSync(process.execPath, [script, '--output-dir', output, ...dirs, dirs[0]], { encoding: 'utf8' });
+    assert.match(repeat.stderr, /Duplicate runId/);
+    const mockDir = join(tmp, 'mock');
+    mkdirSync(mockDir);
+    const mock = JSON.parse(readFileSync(join(dirs[0], 'summary.json'), 'utf8'));
+    writeFileSync(join(mockDir, 'summary.json'), JSON.stringify({ ...mock, runId: 'mock', evidence: 'mock-only' }));
+    writeFileSync(join(mockDir, 'run.json'), JSON.stringify({ runId: 'mock', exitCode: 0 }));
+    const result = spawnSync(process.execPath, [script, '--output-dir', output, ...dirs, failedDir, mockDir], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const markdown = readFileSync(join(output, 'report.md'), 'utf8');
+    assert.match(markdown, /mock: invalid\/incomplete/);
     assert.match(markdown, /p90 \/ p95 \/ p99/);
     assert.match(markdown, /p95 SD \/ CV/);
     assert.match(markdown, /Hikari active \/ pending max/);

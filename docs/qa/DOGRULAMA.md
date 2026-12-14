@@ -262,3 +262,12 @@ GraphQL ön kontrolü yalnız id seçerken tam S1 doğrulaması yaptığı için
 Öneri ve toplantı dosyaları, ekip onayı veya gerçek benchmark sonucu sayılmaz.
 
 21 Kasım doğrulaması: 14/14 Node testi geçti (12 birim kontrolü + 2 Windows wrapper regresyonu). PowerShell sözdizimi ve git diff --check temiz. Gerçek backend veya k6 benchmark çalıştırılmadı.
+
+## 14 Aralık 2026 • QA revizyonu ve yerel kanıt
+
+- Başlangıç QA 2b54e07549efb768b00453430ba0deecc9efbb51, main 5edef0c92ae4dbfe9fb0fdbf833a5f9545f56195. Readiness UP. Servisin bildirdiği SHA 520fd2d9ba83c45ba9e3cacbd9f9c99b12b6f090. Bu sürümün hedef sürümle eşleştiği doğrulanmadı.
+- Seed 4912026, 1000 hasta / 10080 rapor / 100800 kalem, checksum a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d. Prometheus, cAdvisor, lab-result-service hedefleri UP.
+- Yerel tests/k6/results/20261214-135147-485-smoke-all üç protokolde 44/44 kontrol. Bu sonuç sorgu sözleşmesinin tüm alanlarını veya kapasiteyi tek başına doğrulamaz.
+- Eski 15 S1 pilotunun 20261214-00*-load-*/summary.json kayıtlarında 52525 deneme, 52506 başarı. 200 VU REST 4/4492 HTTP 503, GraphQL 15/1952 HTTP 200 içinde UNAVAILABLE, gRPC 6590/6590 başarılı. Hikari baskısı gözlendi. Kısa pilotlardan üstünlük çıkarılamaz. Yeni rapor denetimi 15 kaydın tamamını dışladı, 0 karşılaştırma grubu.
+- Son regresyon npm 41/41, REST ve GraphQL mock 11/11 (beklenen hata ve kesinti dahil), PowerShell ayrıştırma ve JS sözdizimi geçti. k6 v2.3.0 inspect S9 ve S10 fresh/reuse üç protokolde 9/9. Plan-only 156 + 174 = 330. [Süre hesabı ve kabul koşulları](DENEY-PLANI.md).
+- Ortam onayı, veri eşdeğerliği ve düşük basamaklarda güvenlik teyidi olmadan resmî koşu yok. Sürekli CPU, RAM veya paging baskısı, OOM, yeniden başlama ya da k6 darboğazında durdur, kayıtları sakla ve koşuyu geçersiz işaretle. 500 VU, spike, soak, hata enjeksiyonu ve ON/OFF başlatılmadı. Kaynak limitleri ve havuz ayarları değiştirilmedi.

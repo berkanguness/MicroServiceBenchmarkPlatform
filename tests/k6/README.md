@@ -183,3 +183,20 @@ Resmî k6 başvuruları: [lifecycle](https://grafana.com/docs/k6/latest/using-k6
 - [Final raporu test bölümü](../../docs/qa/RAPOR-TEST-BOLUMU.md): yöntem taslağı ve boş sonuç tabloları.
 
 Tüm Node kontrolleri: `npm test --prefix tests/k6`. Windows'ta iki ek kontrol gerçek PowerShell wrapper'ını yalnız loopback stand-in ile çalıştırır. Windows dışındaki ortamlarda bu iki kontrol atlanır ve ayrıca Windows'ta doğrulama gerekir.
+
+## 14 Aralık revizyonu • yük başlatmadan denetim
+
+Depo kökünde PowerShell ile çalıştırın.
+
+```powershell
+npm.cmd --prefix tests/k6 test
+pwsh -NoProfile -File tests/k6/run-final-suite.ps1
+$dirs = (Get-ChildItem tests/k6/results/20261214-00*-load-*/summary.json).DirectoryName
+if ($dirs) { node tests/k6/report.mjs --output-dir tests/k6/results/audit-14 @dirs }
+```
+
+Son komut yalnız mevcut yerel pilotları denetler. Resmî rapor için ayrı bir çıktı klasörü ve açıkça seçilmiş koşu dizinleri kullanın. report.md tabloları ve geçerli grupların SVG dosyaları yanında run-audit.json tüm koşuların durumunu gösterir. Tekrarlanan runId reddedilir. Mock, shakedown ve eksik kanıtlar karşılaştırmaya girmez. Ortam onayı ayrıca kontrol edilir.
+
+qa_timeout_rate ölçüm içindeki HTTP 1050 veya gRPC durum 4 yanıtlarını sayar. Bağlantı kurulmadan kesilen iterasyonları ayrıca inceleyin. S10 bağlantı ölçüsünden ısınma çıkarılır. S9 wholeRunDroppedRate = dropped / (iterations + dropped), ısınma dahil tüm koşuyu kapsar. S8 için faz tablolarını kullanın. Eksik ölçü null kalır. Ham kayıtlar ve ortam bilgileri yerelde tutulur.
+
+[330 koşuluk plan](../../docs/qa/DENEY-PLANI.md) · [Gereksinim matrisi](../../docs/qa/GEREKSINIM-IZLENEBILIRLIK-MATRISI.md) · [Kaynaklar](../../docs/qa/BENCHMARK-ARASTIRMA-VE-KAYNAKLAR.md)

@@ -132,3 +132,48 @@ Tahminler tek QA geliştiricisinin aktif çalışma saatidir; ekip yanıtı, ser
 | S1/S2/S2b ve varsa S3, spike, monitoring-overhead; sonuç grafikleri/final kabul/rapor girdileri | 6–10 saat | Resmî tekrarlar, telemetri export'u ve final teslim kapsamı netleşince. |
 
 S6/S7 için gerekli backend/ortam desteği hariç mevcut planın tamamı yaklaşık **15–27 aktif QA saati**; ekip beklemesi ve yeni teknik engeller buna dahil değildir.
+
+## 14 Aralık 2026 revizyonu • geçerli kampanya hesabı
+
+Önceki 312 koşu (156 + 156, 294 süreli, 16:22:39) S7 için yalnız 9 satır sayıyordu. Her boyutta 3 protokol × 3 tekrar gerektiğinden S7 toplam 27 satırdır. Ek 18 × 180 s = 54 dakika. S8 plan satırı artık 60 + 10 + 60 + 1 + 180 = 311 s gösterir. Rampalar takvim süresine dahildir, ölçülen fazlar 300 s tutar. Önceki toplam süre zaten rampaları içeriyordu.
+
+|Aşama (birikimli)|Doğrudan|Koşullu|Toplam|Süreli|Süreli alt hesap|Planlama aralığı|
+|---|---:|---:|---:|---:|---:|---:|
+|Öncelikli çekirdek|48|48|96|78|3:54:00|6:42–9:30|
+|Önerilen|156|48|204|186|10:58:39|15:35–20:11|
+|Kapsamlı|156|174|330|312|17:16:39|23:59–30:41|
+
+- Çekirdek S1 9, S2 9, S2b 3, S4 50 VU 9, 500 VU 9, spike 9. Her aşamada ON/OFF 30 ve İlerleme Raporu kaynaklı iki fault ailesi 18 dahildir. Tekrar sayıları QA tasarımıdır. Bu aşama tek başına teslim kabulü sağlamaz. Serileştirme ve boyut ölçümleri zorunlu, bağımsız S13 serisi hazırsa öne alınır (+9, 27 dk taban). UI ve kurulum kabulü koşu hesabı dışındadır.
+- Önerilen ek 108 satır S3 9, S5 9, S4 kalan 45, S8 9, soak 9, S9 9, S10 18. Doğrudan satır üretilebilmesi çalıştırma izni sağlamaz.
+- Tam planda ek 126 satır S6 18, S7 27, S11 18, S13 9, S14 18, S15 27, S16 9. 18 senaryo korunur. Aşamalar öncelik sırası gösterir. Kapsam daraltma kararı alınmadı.
+- Süreli satır başına 30 s ısınma + 120 s ölçüm + 30 s gözlem varsayımı. Son iki aşamada ayrıca 9 × (480 s soak farkı + 191 s S8 farkı). Hazırlık ve toparlanma için süreli satır başına 1–2 dk, süresi tanımsız 18 fault için ayrı ayrı 5–10 dk bütçe ayrıldı. Bunlar tahmindir. Koşullu deneylerin gerçek süreleri, başarısız tekrarlar, bekleme ve soğuma toplamı değiştirebilir.
+- S1 aynı 200 VU S4 noktasını sağlar. S12 ve S17 aynı S4/S8 ölçüm pencerelerini kullanır. S11 direct ve S14 read ancak eşleştirme, sıra, SHA, veri durumu, kaynaklar, süre ve telemetri tasarımları önceden aynıysa yeniden kullanılabilir. Şimdilik sayılardan düşülmedi. Aynı run ID ikinci bağımsız tekrar sayılamaz.
+
+### 18 senaryo ve kabul koşulları
+
+|ID|Eldeki kanıt|Sonraki kabul koşulu|
+|---|---|---|
+|S1|Özet sorgusu pilotu|Vital farkını kapat, 200 VU 120 s ölç|
+|S2|Tam sorgu smoke ve önceki kısa deneme|1000 kalemde tüm alanları karşılaştır|
+|S2b|Seçili alan pilotu|S2 ile ayrı GraphQL serisi|
+|S3|50/50 karma kısa deneme|İşlem türü dağılımını doğrula|
+|S4|1/5/10/50/200 pilot|25/100 dahil güvenli basamaklar, ardından 500|
+|S5|80/20 karma 1 VU kaydı|Eşzamanlı yükte oran ve tür bazlı hata|
+|S6|Bloklu|Berkay ve Doruk doğrulanabilir cold/warm durumu sağlasın|
+|S7|Bloklu|Üç boyut, eşdeğer limit, proto ve ağ sayaçları|
+|S8|Faz değerlendirme kodu var|Profil onayı, izole DB kesme ve iptal tatbikatı|
+|S9|Inspect geçti|Ortak RPS ve VU bütçesi onayı, drop kontrolü|
+|S10|Fresh/reuse inspect geçti|Bağlantı sınırlarını doğrula ve eşlenmiş koş|
+|S11|Bloklu|Berkan aynı yanıtı veren direct/BFF yollarını ve izini sunsun|
+|S12|Pilot havuz baskısı|S4/S8 ile zaman eşlenmiş DB, JVM ve Hikari serileri|
+|S13|Bloklu|Berkay ve Berkan aynı nesneyi ağ dışında encode edip süreyi sunsun|
+|S14|Salt okunur servis|İzole geçici veride eşdeğer yazma, geri alma ve doğrulama|
+|S15|Bloklu|Doruk izole ağda üç gecikme düzeyini doğrulasın|
+|S16|Bloklu|Berkay ve Berkan eşdeğer iç içe veri, SQL ve çağrı sayıları sağlasın|
+|S17|Türetilmiş ölçü|S4/S8 CPU sayaç farkı ve başarılı işlem sayısı eşleşsin|
+
+### 21 Aralık hedefi için sıra
+
+14 Aralık QA regresyonu ve plan. 15 Aralık sürüm, vital kararı, veri ve ortam kabulü. 16 Aralık güvenli alt basamaklar ve S2. 17 Aralık geçerliyse 200, ardından 500 ve spike. 18 Aralık izleme çiftleri ve yetkili fault tatbikatı. 19 Aralık hazır ek deneyler ve tekrarlar. 20 Aralık analiz, UI provası ve rapor. 21 Aralık arşiv ve teslim. Kapılar açılmazsa eksik sonuçları açıkça işaretle ve kapsam kararını ekibe taşı.
+
+Azra için kalan aktif emek tahmini 3–5 saat ortam ve sözleşme kabulü, 4–7 saat kampanya denetimi, 5–8 saat analiz, 3–5 saat rapor ve demo. Toplam 15–25 saat. Otomasyonla kısmen çakışır. Yeni adaptör geliştirme, ekip bekleme ve arıza çözümü hariçtir.
