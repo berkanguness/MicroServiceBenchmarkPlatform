@@ -17,11 +17,11 @@ Bu doküman, projenin Docker ortamını (PostgreSQL + Prometheus + cAdvisor + Gr
 | `LAB_DB_PASSWORD` | PostgreSQL (`labdb`) kullanıcısı `lab`'ın şifresi |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana `admin` kullanıcısının şifresi |
 
-`.env` dosyası `.gitignore`'dadır, **asla commit'lenmez**. `GRAFANA_ADMIN_PASSWORD` eksikse `docker compose up` açıklayıcı bir hata verir. `LAB_DB_PASSWORD` eksikse Compose yalnızca uyarı verir ve PostgreSQL ilk açılışta hata verir, bu yüzden ikisini de doldur.
+`.env` dosyası `.gitignore`'dadır, **asla commit'lenmez**. `GRAFANA_ADMIN_PASSWORD` veya `LAB_DB_PASSWORD` eksikse `docker compose up` açıklayıcı bir hata verir ve hiçbir servis başlamaz, bu yüzden ikisini de doldur.
 
 ## Çalıştırma
 ```
-docker compose up -d      # hepsini arka planda başlat
+docker compose up -d --build   # hepsini arka planda başlat (kod değiştiyse yeniden derler)
 docker compose ps         # durumlarına bak
 docker compose logs grafana --tail 30
 docker compose down       # durdur (veri korunur)
@@ -34,6 +34,7 @@ docker compose down       # durdur (veri korunur)
 | Prometheus | http://localhost:9090 | Metrikleri toplar (15 sn'de bir, 7 gün saklanır). Targets: Status → Targets. Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 | cAdvisor | http://localhost:8082 | Konteyner CPU / RAM / ağ metriklerini üretir. Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 | Grafana | http://localhost:3000 | Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
+| LabResultService | http://localhost:8080 (REST), localhost:9091 (gRPC), http://localhost:8081/actuator/prometheus (metrikler) | PostgreSQL hazır olunca başlar, ilk açılışta örnek veriyi (1000 hasta) kendisi yükler. Deneme: http://localhost:8080/api/v1/patients/1/summary |
 
 ## Grafana'ya giriş
 - Kullanıcı: `admin`

@@ -8,3 +8,7 @@ scrape_configs:
   - job_name: cadvisor
     static_configs:
       - targets: ["cadvisor:8080"]
+  - job_name: lab-result-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["lab-result-service:8081"]
