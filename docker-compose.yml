@@ -30,6 +30,9 @@ services:
       DB_HOST: postgres
       DB_PASSWORD: ${LAB_DB_PASSWORD:?LAB_DB_PASSWORD .env içinde tanımlı olmalı}
       SPRING_PROFILES_ACTIVE: bench,seed
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+    cpus: 2
+    mem_limit: 1g
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:9091:9091"
@@ -49,8 +52,11 @@ services:
       lab-result-service:
         condition: service_healthy
     environment:
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
       LAB_BASE_URL: http://lab-result-service:8080
       LAB_GRPC_ADDRESS: lab-result-service:9091
+    cpus: 1
+    mem_limit: 512m
     ports:
       - "127.0.0.1:8085:8085"
     healthcheck:
@@ -75,6 +81,21 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+  k6:
+    image: grafana/k6:latest
+    profiles: ["k6"]
+    depends_on:
+      lab-result-service:
+        condition: service_healthy
+    volumes:
+      - ./tests/k6:/tests/k6:ro
+    command:
+      - run
+      - -e
+      - BASE_URL=http://lab-result-service:8080
+      - -e
+      - PROTOCOL=rest
+      - /tests/k6/smoke.js
   prometheus:
     image: prom/prometheus:v3.0.0
     container_name: lab-prometheus

@@ -55,3 +55,20 @@ docker compose down       # durdur (veri korunur)
 
 ## Ortamı tamamen sıfırlama
 `docker compose down -v` tüm volume'ları siler (PostgreSQL, Prometheus ve Grafana verisi dahil). Sadece gerçekten sıfırdan başlamak istediğinde kullan, sonra `docker compose up -d` ile yeniden kur.
+
+## k6 (yük testi)
+
+k6 normal `docker compose up` ile başlamaz, ayrı bir profildir. Smoke testi için:
+
+    docker compose run --rm k6
+
+Test dosyaları `tests/k6` klasöründen okunur, servise Docker ağı içinde `http://lab-result-service:8080` adresiyle ulaşır.
+
+## Kaynak limitleri
+
+| Servis | CPU | RAM |
+|---|---|---|
+| lab-result-service | 2 | 1 GiB |
+| patient-service | 1 | 512 MiB |
+
+İki Java servisinde `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75` ayarlıdır: JVM, konteyner RAM limitinin %75'ine kadar heap kullanır.
