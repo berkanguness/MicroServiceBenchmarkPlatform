@@ -35,6 +35,8 @@ docker compose down       # durdur (veri korunur)
 | cAdvisor | http://localhost:8082 | Konteyner CPU / RAM / ağ metriklerini üretir. Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 | Grafana | http://localhost:3000 | Sadece bu bilgisayardan erişilir (`127.0.0.1`) |
 | LabResultService | http://localhost:8080 (REST), localhost:9091 (gRPC), http://localhost:8081/actuator/prometheus (metrikler) | PostgreSQL hazır olunca başlar, ilk açılışta örnek veriyi (1000 hasta) kendisi yükler. Deneme: http://localhost:8080/api/v1/patients/1/summary |
+| PatientService | http://localhost:8085/api/bff/patients/1/lab?protocol=rest | LabResultService'e REST, gRPC veya GraphQL ile bağlanan BFF (`protocol=rest`, `grpc` ya da `graphql`). LabResultService `healthy` olunca başlar |
+| Frontend | http://localhost:5173 | Hastane arayüzü (nginx). `/api/bff/` isteklerini PatientService'e, diğer `/api/` isteklerini LabResultService'e yönlendirir |
 
 ## Grafana'ya giriş
 - Kullanıcı: `admin`
