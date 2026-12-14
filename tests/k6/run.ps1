@@ -3,12 +3,14 @@ param(
   [ValidateSet('rest','graphql','grpc','both','all')][string]$Protocol = 'rest',
   [string]$BaseUrl = 'http://127.0.0.1:8080',
   [string]$ManagementUrl = 'http://127.0.0.1:8081',
+  [string]$PrometheusUrl = 'http://127.0.0.1:9090',
   [string]$GrpcUrl = '127.0.0.1:9091',
   [string]$K6 = 'k6',
   [ValidateSet('backend','mock-only')][string]$Evidence = 'backend',
   [string]$EnvironmentRecord
 )
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot 'resource-guard.psm1') -Force
 if ($Mode -eq 'load' -and $Protocol -in @('both','all')) { throw 'Yük testi tek protokolle çalışır: rest, graphql veya grpc.' }
 $profile = if ($env:PROFILE) { $env:PROFILE } else { 'shakedown' }
 $runId = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
@@ -17,6 +19,130 @@ $out = Join-Path $PSScriptRoot "results/$runId-$Mode-$Protocol"
 New-Item -ItemType Directory -Path $out | Out-Null
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Save-Json($path, $value) { [IO.File]::WriteAllText($path, ($value | ConvertTo-Json -Depth 50), $utf8) }
+function Get-DockerNames {
+  try {
+    $names = @(& docker ps --format '{{.Names}}' 2>$null)
+    if ($LASTEXITCODE -ne 0) { return @() }
+    return @($names | Where-Object { $_ -match '^lab-' })
+  } catch { return @() }
+}
+function Get-DockerSnapshot([string[]]$names) {
+  if (!$names.Count) { return @() }
+  $json = & docker inspect @names 2>$null | Out-String
+  if ($LASTEXITCODE -ne 0) { throw 'Docker inspect failed during resource monitoring.' }
+  $parsed = ConvertFrom-Json -InputObject $json
+  return $parsed
+}
+function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $process, [string]$managementUrl, [string]$prometheusUrl) {
+  $sample = [ordered]@{
+    timestamp = (Get-Date).ToString('o')
+    phase = $phase
+    availableMiB = $null
+    hostCpuPercent = $null
+    logicalProcessors = $null
+    pagesPerSec = $null
+    pageReadsPerSec = $null
+    k6CpuPercentHost = $null
+    k6WorkingSetMiB = $null
+    readiness = $null
+    hikariMetrics = @()
+    prometheusError = $null
+    containers = @()
+    dockerStats = @()
+    monitorError = $null
+    containerFailure = $null
+    readinessFailure = $null
+  }
+  try {
+    $memory = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory -ErrorAction Stop
+    $processors = Get-CimInstance Win32_Processor -ErrorAction Stop
+    if (!$memory -or !$processors) { throw 'Host performance counters returned no data.' }
+    $sample.availableMiB = [math]::Round($memory.AvailableBytes / 1MB, 0)
+    $sample.pagesPerSec = [double]$memory.PagesPersec
+    $sample.pageReadsPerSec = [double]$memory.PageReadsPersec
+    $sample.hostCpuPercent = [math]::Round(($processors | Measure-Object -Property LoadPercentage -Average).Average, 1)
+    $sample.logicalProcessors = [int](Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).NumberOfLogicalProcessors
+  } catch { $sample.monitorError = "Host resource sample failed: $($_.Exception.Message)" }
+
+  if ($process) {
+    try {
+      $process.Refresh()
+      $now = Get-Date
+      $cpuSeconds = $process.TotalProcessorTime.TotalSeconds
+      if ($script:PreviousK6Sample) {
+        $elapsed = ($now - $script:PreviousK6Sample.timestamp).TotalSeconds
+        $logical = [math]::Max(1, [int](Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors)
+        if ($elapsed -gt 0) {
+          $sample.k6CpuPercentHost = [math]::Round((($cpuSeconds - $script:PreviousK6Sample.cpuSeconds) / $elapsed / $logical) * 100, 1)
+        }
+      }
+      $sample.k6WorkingSetMiB = [math]::Round($process.WorkingSet64 / 1MB, 1)
+      $script:PreviousK6Sample = @{ timestamp = $now; cpuSeconds = $cpuSeconds }
+    } catch { $sample.monitorError = "k6 process sample failed: $($_.Exception.Message)" }
+  }
+
+  if ($names.Count) {
+    try {
+      $containers = @(Get-DockerSnapshot $names)
+      foreach ($container in $containers) {
+        $name = $container.Name.TrimStart('/')
+        $health = if ($container.State.Health) { [string]$container.State.Health.Status } else { $null }
+        $snapshot = [pscustomobject]@{
+          name = $name
+          status = [string]$container.State.Status
+          health = $health
+          restartCount = [int]$container.RestartCount
+          oomKilled = [bool]$container.State.OOMKilled
+        }
+        $sample.containers += $snapshot
+        $previous = $baseline[$name]
+        if ($snapshot.status -ne 'running' -or $snapshot.oomKilled -or ($health -eq 'unhealthy')) {
+          $sample.containerFailure = "$name status=$($snapshot.status) health=$health oomKilled=$($snapshot.oomKilled)"
+          break
+        }
+        if ($previous -and $snapshot.restartCount -gt $previous.restartCount) {
+          $sample.containerFailure = "$name restart count changed $($previous.restartCount)->$($snapshot.restartCount)"
+          break
+        }
+      }
+      $statsOutput = & docker stats --no-stream --format '{{json .}}' @names 2>$null
+      if ($LASTEXITCODE -eq 0) {
+        foreach ($line in $statsOutput) {
+          if ($line) { $sample.dockerStats += (ConvertFrom-Json $line) }
+        }
+      }
+    } catch { $sample.containerFailure = "Docker resource/health sampling failed: $($_.Exception.Message)" }
+  }
+
+  if ($phase -eq 'load') {
+    $sample.readiness = 'not-polled-during-load'
+  } else {
+    try {
+      $health = Invoke-RestMethod "$($managementUrl.TrimEnd('/'))/actuator/health/readiness" -TimeoutSec 3
+      $sample.readiness = [string]$health.status
+      if ($sample.readiness -ne 'UP') { $sample.readinessFailure = "Backend readiness=$($sample.readiness)." }
+    } catch {
+      $sample.readiness = 'unavailable'
+      $sample.readinessFailure = "Backend readiness probe failed: $($_.Exception.Message)"
+    }
+  }
+  try {
+    $query = '{__name__=~"hikaricp_connections_(active|idle|max|min|pending)|hikaricp_connections_timeout_total"}'
+    $encoded = [Uri]::EscapeDataString($query)
+    $prometheus = Invoke-RestMethod "$($prometheusUrl.TrimEnd('/'))/api/v1/query?query=$encoded" -TimeoutSec 3
+    if ($prometheus.status -ne 'success') { throw "Prometheus query status=$($prometheus.status)" }
+    foreach ($metric in $prometheus.data.result) {
+      $sample.hikariMetrics += [pscustomobject]@{
+        metric = [string]$metric.metric.__name__
+        labels = $metric.metric
+        value = [double]$metric.value[1]
+      }
+    }
+  } catch {
+    $sample.prometheusError = $_.Exception.Message
+  }
+  return [pscustomobject]$sample
+}
 function Assert-AbsoluteEndpoint($name, $value) {
   try { $uri = [Uri]$value } catch { throw "$name geçerli mutlak bir URL olmalı: $value" }
   if (!$uri.IsAbsoluteUri -or $uri.Scheme -notin @('http','https')) { throw "$name yalnız http/https mutlak URL olmalı: $value" }
@@ -107,6 +233,10 @@ if ($official -and $Protocol -eq 'grpc') {
 }
 $arguments = @('run','--out',"json=$(Join-Path $out 'raw.json')",'-e',"PROFILE=$profile",'-e',"EVIDENCE=$Evidence",'-e',"RUN_ID=$runId",'-e',"PROTOCOL=$Protocol",'-e',"BASE_URL=$BaseUrl",'-e',"SUMMARY_PATH=$(Join-Path $out 'summary.json')")
 $arguments += @('-e',"K6_VERSION=$version")
+foreach ($key in @('WORKLOAD','VUS','DURATION_SECONDS','WARMUP_SECONDS','THINK_TIME_SECONDS','REQUEST_TIMEOUT','S5_MIX','SPIKE_STAGES','READY_FOR_MEASUREMENT')) {
+  $value = [Environment]::GetEnvironmentVariable($key)
+  if ($value) { $arguments += @('-e',"$key=$value") }
+}
 if ($info.build.git.sha) { $arguments += @('-e',"GIT_SHA=$($info.build.git.sha)") }
 if ($info.lab.dataset.checksumSha256) { $arguments += @('-e',"DATASET_CHECKSUM=$($info.lab.dataset.checksumSha256)") }
 if ($environmentHash) { $arguments += @('-e',"ENVIRONMENT_SHA256=$environmentHash") }
@@ -114,9 +244,112 @@ $arguments += @('-e',"GRPC_URL=$GrpcUrl",'-e',"PROTO_DIR=$protoDir")
 $script = if ($Mode -eq 'load' -and $Protocol -eq 'grpc') { 'load-grpc.js' } else { "$Mode.js" }
 $arguments += (Join-Path $PSScriptRoot $script)
 $exit = 1
+$safetyStop = $null
+$resourceSamples = @()
+$recoveryAlert = $null
 try {
-  & $K6 @arguments 2>&1 | Tee-Object -FilePath (Join-Path $out 'console.log')
-  $exit = $LASTEXITCODE
+  if ($Mode -eq 'load') {
+    $containerNames = @(Get-DockerNames)
+    $baseline = @{}
+    if ($containerNames.Count) {
+      foreach ($container in @(Get-DockerSnapshot $containerNames)) {
+        $baseline[$container.Name.TrimStart('/')] = [pscustomobject]@{
+          restartCount = [int]$container.RestartCount
+        }
+      }
+    }
+
+    $resourcePath = Join-Path $out 'resource-monitor.json'
+    $guardLimits = Get-ResourceGuardLimits
+    $preflightStable = $false
+    for ($sampleNumber = 1; $sampleNumber -le 12; $sampleNumber++) {
+      $resourceSamples += Get-ResourceSample 'preflight' $containerNames $baseline $null $ManagementUrl $PrometheusUrl
+      Save-Json $resourcePath $resourceSamples
+      $decision = Get-ResourceSafetyDecision -Samples $resourceSamples
+      if ($decision) {
+        $safetyStop = $decision
+        Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='preflight'; decision=$decision; samples=$resourceSamples; limits=$guardLimits }
+        Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; exitCode=1; startedAt=$startedAt; completedAt=(Get-Date).ToString('o'); profile=$profile; safetyStop=$safetyStop; resultStatus='not-started-safety-gate' }
+        throw "Kaynak güvenlik kapısı testi başlatmadı: $($decision.reason)"
+      }
+      if (Test-ResourceStabilityWindow -Samples $resourceSamples) { $preflightStable = $true; break }
+      if ($sampleNumber -lt 12) { Start-Sleep -Seconds 5 }
+    }
+    if (!$preflightStable) {
+      $safetyStop = [pscustomobject]@{ stop=$true; code='no-stable-window'; reason='No three consecutive host samples met the preflight stability limits within 12 attempts.' }
+      Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='preflight'; decision=$safetyStop; samples=$resourceSamples; limits=$guardLimits }
+      Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; exitCode=1; startedAt=$startedAt; completedAt=(Get-Date).ToString('o'); profile=$profile; safetyStop=$safetyStop; resultStatus='not-started-no-stable-window' }
+      throw "Kaynak güvenlik kapısı testi başlatmadı: $($safetyStop.reason)"
+    }
+
+    $stdoutPath = Join-Path $out 'console.stdout.log'
+    $stderrPath = Join-Path $out 'console.stderr.log'
+    $nativeArguments = ($arguments | ForEach-Object { '"' + ([string]$_).Replace('"','\"') + '"' }) -join ' '
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = (Get-Command $K6 -ErrorAction Stop).Source
+    $startInfo.Arguments = $nativeArguments
+    $startInfo.WorkingDirectory = (Get-Location).Path
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    $startInfo.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+    $k6Process = New-Object System.Diagnostics.Process
+    $k6Process.StartInfo = $startInfo
+    if (!$k6Process.Start()) { throw 'k6 process could not be started.' }
+    $stdoutTask = $k6Process.StandardOutput.ReadToEndAsync()
+    $stderrTask = $k6Process.StandardError.ReadToEndAsync()
+    $script:PreviousK6Sample = $null
+    try {
+      while (!$k6Process.HasExited) {
+        Start-Sleep -Seconds 5
+        $k6Process.Refresh()
+        if ($k6Process.HasExited) { break }
+        $resourceSamples += Get-ResourceSample 'load' $containerNames $baseline $k6Process $ManagementUrl $PrometheusUrl
+        Save-Json $resourcePath $resourceSamples
+        $decision = Get-ResourceSafetyDecision -Samples $resourceSamples
+        $lastSample = $resourceSamples[-1]
+        Write-Host ("Resource guard: RAM={0}MiB CPU={1}% Pages/sec={2} k6={3}% readiness={4}" -f `
+          $lastSample.availableMiB,$lastSample.hostCpuPercent,$lastSample.pagesPerSec,$lastSample.k6CpuPercentHost,$lastSample.readiness)
+        if ($decision) {
+          $safetyStop = $decision
+          Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='load'; decision=$decision; samples=$resourceSamples; limits=$guardLimits }
+          if (!$k6Process.HasExited) { Stop-Process -Id $k6Process.Id -Force }
+          $k6Process.WaitForExit()
+          break
+        }
+      }
+    } catch {
+      $safetyStop = [pscustomobject]@{ stop=$true; code='resource-monitor-error'; reason=$_.Exception.Message }
+      Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='load'; decision=$safetyStop; samples=$resourceSamples; limits=$guardLimits }
+      $k6Process.Refresh()
+      if (!$k6Process.HasExited) { Stop-Process -Id $k6Process.Id -Force }
+      $k6Process.WaitForExit()
+    }
+    $k6Process.WaitForExit()
+    $k6Process.Refresh()
+    if ($safetyStop) { $exit = 1 } else { $exit = $k6Process.ExitCode }
+
+    for ($sampleNumber = 1; $sampleNumber -le 6; $sampleNumber++) {
+      Start-Sleep -Seconds 5
+      $resourceSamples += Get-ResourceSample 'recovery' $containerNames $baseline $null $ManagementUrl $PrometheusUrl
+      Save-Json $resourcePath $resourceSamples
+      $recoveryDecision = Get-ResourceSafetyDecision -Samples @($resourceSamples | Select-Object -Last 4)
+      if ($recoveryDecision) { $recoveryAlert = $recoveryDecision }
+    }
+
+    $stdoutText = $stdoutTask.GetAwaiter().GetResult()
+    $stderrText = $stderrTask.GetAwaiter().GetResult()
+    [IO.File]::WriteAllText($stdoutPath, $stdoutText, $utf8)
+    [IO.File]::WriteAllText($stderrPath, $stderrText, $utf8)
+    $consoleText = $stdoutText
+    if ($stderrText) { $consoleText += "`r`n--- stderr ---`r`n$stderrText" }
+    [IO.File]::WriteAllText((Join-Path $out 'console.log'), $consoleText, $utf8)
+    if ($consoleText) { Get-Content -LiteralPath (Join-Path $out 'console.log') -Tail 35 | Write-Host }
+  } else {
+    & $K6 @arguments 2>&1 | Tee-Object -FilePath (Join-Path $out 'console.log')
+    $exit = $LASTEXITCODE
+  }
   if ($Mode -eq 'load' -and $exit -eq 0) {
     $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw | ConvertFrom-Json
     if ($summary.status -ne 'completed') { $exit = 1 }
@@ -126,7 +359,7 @@ try {
     }
   }
 } finally {
-  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
+  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
 }
 Write-Host "Sonuç klasörü: $out"
 if ($exit -ne 0) { throw "k6 exit code: $exit. Sonuçları inceleyin." }

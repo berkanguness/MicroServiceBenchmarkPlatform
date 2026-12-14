@@ -1,0 +1,247 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+
+const median = values => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+const stdDev = values => {
+  if (values.length < 2) return null;
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
+};
+const cv = values => {
+  const sd = stdDev(values);
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  return sd === null || mean === 0 ? null : sd / Math.abs(mean) * 100;
+};
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+const fmt = value => finite(value) ? Number(value.toFixed(3)).toString() : '—';
+const parseMiB = value => {
+  const match = String(value ?? '').match(/([\d.]+)\s*(B|KiB|MiB|GiB|TiB)/i);
+  if (!match) return null;
+  const amount = Number(match[1]);
+  const factor = { b: 1 / 1048576, kib: 1 / 1024, mib: 1, gib: 1024, tib: 1048576 }[match[2].toLowerCase()];
+  return amount * factor;
+};
+const parseNet = value => {
+  const match = String(value ?? '').match(/^\s*([\d.]+\s*[KMGT]?B)\s*\/\s*([\d.]+\s*[KMGT]?B)\s*$/i);
+  if (!match) return null;
+  const bytes = part => {
+    const item = part.match(/([\d.]+)\s*([KMGT]?B)/i);
+    const power = { b: 0, kb: 1, mb: 2, gb: 3, tb: 4 }[item[2].toLowerCase()];
+    return Number(item[1]) * 1000 ** power;
+  };
+  return [bytes(match[1]), bytes(match[2])];
+};
+const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
+const readOptionalJson = path => {
+  try { return readJson(path); } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw new Error(`Could not read ${path}: ${error.message}`, { cause: error });
+  }
+};
+
+function readRun(inputPath) {
+  const folder = resolve(inputPath);
+  const summaryPath = folder.toLowerCase().endsWith('.json') ? folder : join(folder, 'summary.json');
+  const runDir = folder.toLowerCase().endsWith('.json') ? resolve(folder, '..') : folder;
+  const summary = readOptionalJson(summaryPath) ?? {};
+  const run = readOptionalJson(join(runDir, 'run.json')) ?? {};
+  let resourceSamples = readOptionalJson(join(runDir, 'resource-monitor.json')) ?? [];
+  if (!Array.isArray(resourceSamples)) resourceSamples = [resourceSamples];
+  const metrics = summary.data?.metrics ?? {};
+  const runIsValid = summary.status === 'completed' && summary.incompleteOperations === 0
+    && summary.thresholdsPassed === true && run.exitCode === 0 && !run.safetyStop && !run.recoveryAlert
+    && /^[a-f\d]{40}$/i.test(summary.gitSha ?? '')
+    && /^[a-f\d]{64}$/i.test(summary.datasetChecksum ?? '')
+    && /^[a-f\d]{64}$/i.test(summary.environmentRecordSha256 ?? '')
+  const config = summary.config ?? {};
+  const groupKey = JSON.stringify([
+    config.scenario, config.profile, config.vus, config.seconds, config.warmup, config.pause, config.timeout,
+    config.stages ?? null, config.mix ?? null, summary.gitSha, summary.datasetChecksum,
+    summary.environmentRecordSha256, summary.k6Version,
+  ]);
+  const loadSamples = resourceSamples.filter(sample => sample.phase === 'load');
+  const recoverySamples = resourceSamples.filter(sample => sample.phase === 'recovery');
+  const hikaricp = loadSamples.flatMap(sample => sample.hikariMetrics ?? []);
+  const recoveryHikari = recoverySamples.flatMap(sample => sample.hikariMetrics ?? []);
+  const backendStats = loadSamples.map(sample => (sample.dockerStats ?? [])
+    .find(stat => stat.Name === 'lab-result-service') ?? null);
+  let cpuSecondsPerSuccess = null;
+  let memoryMiBSecondsPerSuccess = null;
+  let netRxTxBytesPerSuccess = null;
+  if (loadSamples.length >= 3 && summary.successfulOperations > 0) {
+    let cpuSeconds = 0, memoryMiBSeconds = 0, netBytes = 0, normalizedPairs = 0, netPairs = 0;
+    for (let index = 1; index < loadSamples.length; index++) {
+      const previous = loadSamples[index - 1], current = loadSamples[index];
+      const elapsed = (Date.parse(current.timestamp) - Date.parse(previous.timestamp)) / 1000;
+      const before = backendStats[index - 1], after = backendStats[index];
+      if (!(elapsed > 0) || !before || !after) continue;
+      const cpuBefore = Number.parseFloat(before.CPUPerc);
+      const cpuAfter = Number.parseFloat(after.CPUPerc);
+      const memoryBefore = parseMiB(before.MemUsage);
+      const memoryAfter = parseMiB(after.MemUsage);
+      if (![cpuBefore, cpuAfter, memoryBefore, memoryAfter].every(Number.isFinite)) continue;
+      cpuSeconds += ((cpuBefore + cpuAfter) / 2 / 100) * elapsed;
+      memoryMiBSeconds += ((memoryBefore + memoryAfter) / 2) * elapsed;
+      normalizedPairs++;
+      const netBefore = parseNet(before.NetIO), netAfter = parseNet(after.NetIO);
+      if (netBefore && netAfter && netAfter[0] >= netBefore[0] && netAfter[1] >= netBefore[1]) {
+        netBytes += (netAfter[0] - netBefore[0]) + (netAfter[1] - netBefore[1]);
+        netPairs++;
+      }
+    }
+    if (normalizedPairs === loadSamples.length - 1) {
+      cpuSecondsPerSuccess = cpuSeconds / summary.successfulOperations;
+      memoryMiBSecondsPerSuccess = memoryMiBSeconds / summary.successfulOperations;
+    }
+    if (netPairs === loadSamples.length - 1) netRxTxBytesPerSuccess = netBytes / summary.successfulOperations;
+  }
+  const values = metrics.qa_operation_ms?.values ?? {};
+  const lastLoadAt = Date.parse(loadSamples.at(-1)?.timestamp ?? '');
+  const firstReadyRecovery = recoverySamples.find(sample => sample.readiness === 'UP');
+  const readinessAt = Date.parse(firstReadyRecovery?.timestamp ?? '');
+  return {
+    folder: basename(runDir), run, summary, config, metrics, groupKey, runIsValid,
+    runId: summary.runId ?? run.runId ?? basename(runDir),
+    p90: values['p(90)'] ?? null, p95: values['p(95)'] ?? null, p99: values['p(99)'] ?? null,
+    averageLatency: values.avg ?? null, medianLatency: values.med ?? null,
+    successfulRps: summary.successfulRps ?? null,
+    errorRate: metrics.qa_failure_rate?.values?.rate ?? null,
+    hostMinAvailableMiB: safeMin(loadSamples.map(sample => sample.availableMiB)),
+    hostMaxCpuPercent: safeMax(loadSamples.map(sample => sample.hostCpuPercent)),
+    hostMaxPagesPerSec: safeMax(loadSamples.map(sample => sample.pagesPerSec)),
+    k6MaxCpuPercentHost: safeMax(loadSamples.map(sample => sample.k6CpuPercentHost)),
+    hikariActiveMax: maxHikari(hikaricp, 'hikaricp_connections_active'),
+    hikariPendingMax: maxHikari(hikaricp, 'hikaricp_connections_pending'),
+    recoveryHikariActiveMax: maxHikari(recoveryHikari, 'hikaricp_connections_active'),
+    recoveryHikariPendingMax: maxHikari(recoveryHikari, 'hikaricp_connections_pending'),
+    recoveryReadinessUpSeconds: Number.isFinite(lastLoadAt) && Number.isFinite(readinessAt)
+      ? (readinessAt - lastLoadAt) / 1000 : null,
+    recoveryReadinessSampleCount: recoverySamples.length,
+    cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess, netRxTxBytesPerSuccess,
+    validity: runIsValid ? (config.profile === 'shakedown' ? 'completed pilot; not official benchmark' : 'completed; review approval/metadata') : 'invalid/incomplete; excluded from comparison',
+  };
+}
+
+function safeMax(values) {
+  const valid = values.filter(finite);
+  return valid.length ? Math.max(...valid) : null;
+}
+
+function safeMin(values) {
+  const valid = values.filter(finite);
+  return valid.length ? Math.min(...valid) : null;
+}
+
+function maxHikari(metrics, name) {
+  const values = metrics.filter(metric => metric.metric === name).map(metric => Number(metric.value)).filter(Number.isFinite);
+  return values.length ? Math.max(...values) : null;
+}
+
+function renderSvg(runs, title, outputPath) {
+  const protocols = ['rest', 'graphql', 'grpc'].filter(protocol => runs.some(run => run.config.protocol === protocol && run.runIsValid));
+  const series = ['p90', 'p95', 'p99'];
+  const colors = { p90: '#2f81f7', p95: '#d29922', p99: '#f85149' };
+  const medians = protocols.map(protocol => Object.fromEntries(series.map(metric => {
+    const values = runs.filter(run => run.runIsValid && run.config.protocol === protocol)
+      .map(run => run[metric]).filter(finite);
+    return [metric, values.length ? median(values) : null];
+  })));
+  const maxValue = Math.max(1, ...medians.flatMap(row => series.map(metric => row[metric] ?? 0)));
+  const width = 900, height = 420, left = 70, top = 70, plotHeight = 270, groupWidth = 220;
+  const barWidth = 34, gap = 9;
+  const elements = [`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+    '<rect width="100%" height="100%" fill="#0d1117"/>',
+    `<text x="${width / 2}" y="30" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="18">${escapeXml(title)}</text>`,
+    '<text x="450" y="52" fill="#8b949e" text-anchor="middle" font-family="sans-serif" font-size="12">Tek koşul grubu; tekrar bazında p90/p95/p99 medyanı (ms)</text>'];
+  for (let tick = 0; tick <= 4; tick++) {
+    const y = top + plotHeight - plotHeight * tick / 4;
+    elements.push(`<line x1="${left}" y1="${y}" x2="850" y2="${y}" stroke="#30363d"/>`,
+      `<text x="${left - 10}" y="${y + 4}" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">${fmt(maxValue * tick / 4)}</text>`);
+  }
+  protocols.forEach((protocol, index) => {
+    const center = left + 110 + groupWidth * index;
+    series.forEach((metric, seriesIndex) => {
+      const value = medians[index][metric];
+      if (value === null) return;
+      const barHeight = value / maxValue * plotHeight;
+      const x = center - 61 + seriesIndex * (barWidth + gap);
+      const y = top + plotHeight - barHeight;
+      elements.push(`<rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" fill="${colors[metric]}"/>`,
+        `<text x="${x + barWidth / 2}" y="${y - 6}" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">${fmt(value)}</text>`);
+    });
+    elements.push(`<text x="${center}" y="${top + plotHeight + 24}" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="13">${protocol}</text>`);
+  });
+  series.forEach((metric, index) => {
+    const x = 340 + index * 90;
+    elements.push(`<rect x="${x}" y="380" width="12" height="12" fill="${colors[metric]}"/>`,
+      `<text x="${x + 18}" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">${metric}</text>`);
+  });
+  elements.push('</svg>');
+  writeFileSync(outputPath, elements.join('\n'));
+}
+
+function escapeXml(value) {
+  return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+}
+
+const args = process.argv.slice(2);
+const outIndex = args.indexOf('--output-dir');
+const inputs = args.filter((_, index) => index !== outIndex && index !== outIndex + 1);
+if (outIndex < 0 || !args[outIndex + 1] || inputs.length === 0) {
+  throw new Error('Usage: node tests/k6/report.mjs --output-dir <folder> <run-folder> [<run-folder> ...]');
+}
+const outputDir = resolve(args[outIndex + 1]);
+const runs = inputs.map(readRun);
+const groups = new Map();
+for (const run of runs.filter(item => item.runIsValid)) {
+  if (!groups.has(run.groupKey)) groups.set(run.groupKey, []);
+  groups.get(run.groupKey).push(run);
+}
+mkdirSync(outputDir, { recursive: true });
+
+const lines = ['# k6 test report', '', 'Failed, incomplete, safety-stopped and metadata-invalid runs remain listed but are excluded from comparison aggregates.',
+  'Percentiles are per-run values; only their run-level distributions are summarized. Resource-normalized values require at least three active samples and valid container counter deltas.', ''];
+for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries()) {
+  const first = groupRuns[0];
+  const title = `${first.config.scenario} / ${first.config.profile} / ${first.config.vus} VU / ${first.config.seconds}s`;
+  lines.push(`## ${title}`, '', `Valid completed runs: ${groupRuns.length}; group key includes duration, warmup, think-time, timeout, protocol mix, backend SHA, dataset checksum, environment SHA and k6 version.`, '');
+  lines.push('| Protocol | Run ID | Status | Operations / success | Error rate | p90 / p95 / p99 ms | Successful RPS | Host min RAM MiB | Host max CPU / paging | Hikari load active / pending max | Recovery Hikari active / pending max | Readiness UP observed after load (s) | CPU sec / success | Working-set MiB·sec / success | App-container RX+TX byte / success |',
+    '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  for (const run of groupRuns) {
+    const operations = run.summary.totalOperations ?? '—';
+    const successes = run.summary.successfulOperations ?? '—';
+    lines.push(`| ${run.config.protocol ?? run.run.protocol ?? 'unknown'} | ${run.runId} | ${run.validity} | ${operations} / ${successes} | ${finite(run.errorRate) ? `${fmt(run.errorRate * 100)}%` : '—'} | ${fmt(run.p90)} / ${fmt(run.p95)} / ${fmt(run.p99)} | ${fmt(run.successfulRps)} | ${fmt(run.hostMinAvailableMiB)} | ${fmt(run.hostMaxCpuPercent)}% / ${fmt(run.hostMaxPagesPerSec)} | ${fmt(run.hikariActiveMax)} / ${fmt(run.hikariPendingMax)} | ${fmt(run.recoveryHikariActiveMax)} / ${fmt(run.recoveryHikariPendingMax)} | ${fmt(run.recoveryReadinessUpSeconds)} (${run.recoveryReadinessSampleCount} samples; readiness only) | ${fmt(run.cpuSecondsPerSuccess)} | ${fmt(run.memoryMiBSecondsPerSuccess)} | ${fmt(run.netRxTxBytesPerSuccess)} |`);
+  }
+  lines.push('', '### Tekrarlar arası değişkenlik', '',
+    '| Protocol | n | p90 median / min–max ms | p95 median / min–max ms | p95 SD / CV | p99 median / min–max ms | p99 SD / CV | Successful RPS median / min–max | RPS SD / CV |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+  for (const protocol of ['rest', 'graphql', 'grpc']) {
+    const protocolRuns = groupRuns.filter(run => run.config.protocol === protocol);
+    if (!protocolRuns.length) continue;
+    const stats = key => {
+      const values = protocolRuns.map(run => run[key]).filter(finite);
+      if (!values.length) return { median: null, range: null, sd: null, cv: null };
+      return { median: median(values), range: [Math.min(...values), Math.max(...values)], sd: stdDev(values), cv: cv(values) };
+    };
+    const p90 = stats('p90'), p95 = stats('p95'), p99 = stats('p99'), rps = stats('successfulRps');
+    lines.push(`| ${protocol} | ${protocolRuns.length} | ${fmt(p90.median)} / ${p90.range ? `${fmt(p90.range[0])}–${fmt(p90.range[1])}` : '—'} | ${fmt(p95.median)} / ${p95.range ? `${fmt(p95.range[0])}–${fmt(p95.range[1])}` : '—'} | ${fmt(p95.sd)} / ${fmt(p95.cv)}% | ${fmt(p99.median)} / ${p99.range ? `${fmt(p99.range[0])}–${fmt(p99.range[1])}` : '—'} | ${fmt(p99.sd)} / ${fmt(p99.cv)}% | ${fmt(rps.median)} / ${rps.range ? `${fmt(rps.range[0])}–${fmt(rps.range[1])}` : '—'} | ${fmt(rps.sd)} / ${fmt(rps.cv)}% |`);
+  }
+  lines.push('', `> ${first.config.profile === 'shakedown' ? 'Pilot data: descriptive only, not official benchmark evidence or a protocol ranking.' : 'Benchmark grouping does not itself establish approval, causal attribution or statistical significance.'}`, '');
+  const svgPath = join(outputDir, `latency-${groupIndex + 1}.svg`);
+  renderSvg(groupRuns, `${title} — p90/p95/p99`, svgPath);
+  lines.push(`![${title} latency chart](./${basename(svgPath)})`, '');
+}
+const invalidRuns = runs.filter(run => !run.runIsValid);
+if (invalidRuns.length) {
+  lines.push('## Excluded runs', '', ...invalidRuns.map(run => `- ${run.runId}: ${run.validity}; summary=${run.summary.status ?? 'unavailable'}, exitCode=${run.run.exitCode ?? 'missing'}, safetyStop=${run.run.safetyStop?.code ?? 'none'}`), '');
+}
+if (!groups.size) lines.push('No valid runs were available for comparison. All supplied runs are retained in the excluded-run list.', '');
+const reportPath = join(outputDir, 'report.md');
+writeFileSync(reportPath, `${lines.join('\n')}\n`);
+console.log(`Report: ${reportPath}`);
+console.log(`Valid comparison groups: ${groups.size}; excluded runs: ${invalidRuns.length}`);

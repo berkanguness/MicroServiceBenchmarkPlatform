@@ -11,8 +11,16 @@ export function validateSummary(r, path = 'summary') {
   if (r.evidence !== 'backend') throw new Error(`${path}: mock results cannot enter benchmark CSV`);
   if (!isObject(r.config) || r.config.official !== true) throw new Error(`${path}: only official measurement summaries allowed`);
   if (['smoke', 'shakedown'].includes(r.config.profile)) throw new Error(`${path}: smoke/shakedown runs cannot enter benchmark CSV`);
-  if (!['rest', 'graphql', 'grpc'].includes(r.config.protocol) || !['S1', 'S2', 'S2b', 'S3'].includes(r.config.scenario)
+  if (!['rest', 'graphql', 'grpc'].includes(r.config.protocol) || !['S1', 'S2', 'S2b', 'S3', 'S5'].includes(r.config.scenario)
       || (r.config.protocol !== 'graphql' && r.config.scenario === 'S2b')) throw new Error(`${path}: malformed protocol/scenario`);
+  if (r.config.scenario === 'S5') {
+    const mix = r.config.mix;
+    if (!Array.isArray(mix) || mix.length !== 2
+        || mix[0]?.scenario !== 'S1' || mix[1]?.scenario !== 'S2'
+        || !Number.isInteger(mix[0]?.percent) || mix[0].percent <= 0
+        || !Number.isInteger(mix[1]?.percent) || mix[1].percent <= 0
+        || mix[0].percent + mix[1].percent !== 100) throw new Error(`${path}: malformed S5 mix`);
+  }
   if (!r.runId || typeof r.runId !== 'string' || !r.gitSha || !r.datasetChecksum) throw new Error(`${path}: runId/gitSha/datasetChecksum required`);
   if (!/^[0-9a-f]{7,40}$/i.test(r.gitSha)) throw new Error(`${path}: malformed gitSha`);
   if (!/^[0-9a-f]{64}$/i.test(r.datasetChecksum)) throw new Error(`${path}: malformed datasetChecksum`);
@@ -20,7 +28,7 @@ export function validateSummary(r, path = 'summary') {
     if (!/^[0-9a-f]{64}$/i.test(r.environmentRecordSha256)) throw new Error(`${path}: malformed environment record SHA-256`);
     if (typeof r.k6Version !== 'string' || !r.k6Version.trim()) throw new Error(`${path}: k6Version required`);
     const { profile, vus, warmup, pause, timeout, seconds, stages, scenario } = r.config;
-    if (!['s1-200', 'low', 'high', 'spike'].includes(profile)) throw new Error(`${path}: malformed official profile`);
+    if (!['s1-200', 'low', 'high', 'spike', 'capacity'].includes(profile)) throw new Error(`${path}: malformed official profile`);
     if (!Number.isInteger(vus) || vus <= 0 || !Number.isInteger(warmup) || warmup <= 0
         || typeof pause !== 'number' || !Number.isFinite(pause) || pause < 0
         || typeof timeout !== 'string' || !timeout.trim()) throw new Error(`${path}: malformed load parameters`);
@@ -28,6 +36,7 @@ export function validateSummary(r, path = 'summary') {
         || (profile === 'low' && vus !== 50) || (profile === 'high' && vus !== 500)) {
       throw new Error(`${path}: profile VUs/duration do not match the defined profile`);
     }
+    if (profile === 'capacity' && vus > 200) throw new Error(`${path}: capacity profile is limited to 200 VUs`);
     if (profile === 'spike' && (!Array.isArray(stages) || !stages.length
         || stages.some(s => !Number.isInteger(s.seconds) || s.seconds <= 0
           || !Number.isInteger(s.target) || s.target < 0)
@@ -90,6 +99,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
     };
     const range = values => [Math.min(...values), Math.max(...values)];
+    const sampleStdDev = values => {
+      if (values.length < 2) return null;
+      const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+      return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
+    };
+    const cvPercent = values => {
+      const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+      const stdDev = sampleStdDev(values);
+      return stdDev === null || mean === 0 ? null : stdDev / Math.abs(mean) * 100;
+    };
     const summaries = summaryPaths.map(path => {
       let value;
       try { value = JSON.parse(readFileSync(path, 'utf8')); }
@@ -107,19 +126,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const summary of summaries) {
       const config = summary.config;
       const key = JSON.stringify([config.scenario, config.profile, config.vus, config.seconds, config.warmup,
-        config.pause, config.timeout, config.stages ?? null, summary.gitSha, summary.datasetChecksum,
+        config.pause, config.timeout, config.stages ?? null, config.mix ?? null, summary.gitSha, summary.datasetChecksum,
         summary.environmentRecordSha256, summary.k6Version]);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(summary);
     }
     const columns = ['workload', 'profile', 'vus', 'seconds', 'warmupSeconds', 'thinkTimeSeconds', 'requestTimeout',
-      'spikeStages', 'gitSha', 'datasetChecksum', 'environmentRecordSha256', 'k6Version', 'protocol', 'runCount',
+      'spikeStages', 'workloadMix', 'gitSha', 'datasetChecksum', 'environmentRecordSha256', 'k6Version', 'protocol', 'runCount',
       'p95MedianMs', 'p95MinMs', 'p95MaxMs',
       'p99MedianMs', 'p99MinMs', 'p99MaxMs', 'successfulRpsMedian', 'successfulRpsMin', 'successfulRpsMax',
       'errorPercentMedian', 'errorPercentMin', 'errorPercentMax', 'averageHttpResponseBodyBytesMedian'];
+    columns.push('p90MedianMs', 'p90MinMs', 'p90MaxMs', 'p95StdDevMs', 'p95CvPercent',
+      'p99StdDevMs', 'p99CvPercent', 'successfulRpsStdDev', 'successfulRpsCvPercent');
     const rows = [];
     for (const [key, runs] of groups) {
-      const [workload, profile, vus, seconds, warmup, pause, timeout, stages, gitSha, datasetChecksum,
+      const [workload, profile, vus, seconds, warmup, pause, timeout, stages, mix, gitSha, datasetChecksum,
         environmentRecordSha256, k6Version] = JSON.parse(key);
       const protocols = new Map();
       for (const run of runs) {
@@ -129,19 +150,28 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       for (const [protocol, protocolRuns] of protocols) {
         const p95 = protocolRuns.map(r => r.data.metrics.qa_operation_ms.values['p(95)']);
         const p99 = protocolRuns.map(r => r.data.metrics.qa_operation_ms.values['p(99)']);
+        const p90 = protocolRuns.map(r => r.data.metrics.qa_operation_ms.values['p(90)']);
+        const hasP90ForAllRuns = p90.every(Number.isFinite);
         const rps = protocolRuns.map(r => r.successfulRps);
         const error = protocolRuns.map(r => r.data.metrics.qa_failure_rate.values.rate * 100);
         const bodyBytes = protocolRuns.map(r => r.data.metrics.qa_http_response_body_bytes?.values?.avg)
           .filter(Number.isFinite);
         const p95Range = range(p95), p99Range = range(p99), rpsRange = range(rps), errorRange = range(error);
         rows.push({ workload, profile, vus, seconds, warmupSeconds: warmup, thinkTimeSeconds: pause,
-          requestTimeout: timeout, spikeStages: stages ? JSON.stringify(stages) : null, gitSha, datasetChecksum,
+          requestTimeout: timeout, spikeStages: stages ? JSON.stringify(stages) : null,
+          workloadMix: mix ? JSON.stringify(mix) : null, gitSha, datasetChecksum,
           environmentRecordSha256, k6Version, protocol, runCount: protocolRuns.length,
           p95MedianMs: median(p95), p95MinMs: p95Range[0], p95MaxMs: p95Range[1],
           p99MedianMs: median(p99), p99MinMs: p99Range[0], p99MaxMs: p99Range[1],
           successfulRpsMedian: median(rps), successfulRpsMin: rpsRange[0], successfulRpsMax: rpsRange[1],
           errorPercentMedian: median(error), errorPercentMin: errorRange[0], errorPercentMax: errorRange[1],
-          averageHttpResponseBodyBytesMedian: bodyBytes.length ? median(bodyBytes) : null });
+          averageHttpResponseBodyBytesMedian: bodyBytes.length ? median(bodyBytes) : null,
+          p90MedianMs: hasP90ForAllRuns ? median(p90) : null,
+          p90MinMs: hasP90ForAllRuns ? range(p90)[0] : null,
+          p90MaxMs: hasP90ForAllRuns ? range(p90)[1] : null,
+          p95StdDevMs: sampleStdDev(p95), p95CvPercent: cvPercent(p95),
+          p99StdDevMs: sampleStdDev(p99), p99CvPercent: cvPercent(p99),
+          successfulRpsStdDev: sampleStdDev(rps), successfulRpsCvPercent: cvPercent(rps) });
       }
     }
     console.log([columns.join(','), ...rows.map(row => columns.map(k =>

@@ -19,7 +19,7 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
     status: 'completed', thresholdsPassed: true, incompleteOperations: 0, totalOperations: 10, successfulOperations: 10, totalRps: 1, successfulRps: 1,
     cpu: null, ramMiB: null, networkBytes: null, data: { metrics: {
       qa_operations: { values: { count: 10 } }, qa_successes: { values: { count: 10 } },
-      qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(95)': 12, 'p(99)': 14 } },
+      qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(90)': 10, 'p(95)': 12, 'p(99)': 14 } },
       qa_http_response_body_bytes: { values: { avg: 100 } } } } };
   writeFileSync(file, JSON.stringify(valid));
   const validateResult = spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' });
@@ -27,13 +27,15 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
   const second = { ...valid, runId: '20261120-121000', totalOperations: 20, successfulOperations: 20,
     startedOperations: 20, totalRps: 2, successfulRps: 2,
     data: { metrics: { qa_operations: { values: { count: 20 } }, qa_successes: { values: { count: 20 } },
-      qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(95)': 20, 'p(99)': 24 } },
+      qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(90)': 20, 'p(95)': 20, 'p(99)': 24 } },
       qa_http_response_body_bytes: { values: { avg: 200 } } } } };
   writeFileSync(secondFile, JSON.stringify(second));
   const compare = spawnSync(process.execPath, [script, '--compare', file, secondFile], { encoding: 'utf8' });
   assert.equal(compare.status, 0, compare.stderr);
   assert.match(compare.stdout, /"rest","2","16","12","20","19","14","24"/);
   assert.match(compare.stdout, /"2","16","12","20","19","14","24","1\.5","1","2","0","0","0","150"/);
+  assert.match(compare.stdout, /p90MedianMs,p90MinMs,p90MaxMs,p95StdDevMs,p95CvPercent/);
+  assert.match(compare.stdout, /"15","10","20","5\.656854249492381","35\.3553390593273\d"/);
   writeFileSync(differentTimeoutFile, JSON.stringify({ ...second, runId: valid.runId }));
   const duplicateRuns = spawnSync(process.execPath, [script, '--compare', file, differentTimeoutFile], { encoding: 'utf8' });
   assert.equal(duplicateRuns.status, 1);
@@ -43,6 +45,12 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
   assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
   const invalidS1Profile = { ...valid, config: { ...valid.config, profile: 's1-200', vus: 200 } };
   writeFileSync(differentTimeoutFile, JSON.stringify(invalidS1Profile));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
+  const capacityProfile = { ...valid, totalRps: 10 / 120, successfulRps: 10 / 120,
+    config: { ...valid.config, profile: 'capacity', vus: 200, seconds: 120 } };
+  writeFileSync(differentTimeoutFile, JSON.stringify(capacityProfile));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 0);
+  writeFileSync(differentTimeoutFile, JSON.stringify({ ...capacityProfile, config: { ...capacityProfile.config, vus: 201 } }));
   assert.equal(spawnSync(process.execPath, [script, '--validate', differentTimeoutFile], { encoding: 'utf8' }).status, 1);
   for (const config of [
     { ...valid.config, profile: 'low', vus: 51 },
@@ -76,6 +84,18 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
   assert.equal(separateConditions.stdout.trim().split(/\r?\n/).length, 3);
   assert.match(separateConditions.stdout, /"10s"/);
   assert.match(separateConditions.stdout, /"20s"/);
+  const mixedS1 = { ...valid, config: { ...valid.config, scenario: 'S5', profile: 'capacity', vus: 20,
+    seconds: 10, mix: [{ scenario: 'S1', percent: 80 }, { scenario: 'S2', percent: 20 }] } };
+  const mixedS2 = { ...second, config: { ...second.config, scenario: 'S5', profile: 'capacity', vus: 20,
+    mix: [{ scenario: 'S1', percent: 50 }, { scenario: 'S2', percent: 50 }] } };
+  writeFileSync(file, JSON.stringify(mixedS1));
+  writeFileSync(secondFile, JSON.stringify(mixedS2));
+  const separateMixes = spawnSync(process.execPath, [script, '--compare', file, secondFile], { encoding: 'utf8' });
+  assert.equal(separateMixes.status, 0, separateMixes.stderr);
+  assert.equal(separateMixes.stdout.trim().split(/\r?\n/).length, 3);
+  assert.match(separateMixes.stdout, /workloadMix/);
+  writeFileSync(file, JSON.stringify({ ...mixedS1, config: { ...mixedS1.config, mix: undefined } }));
+  assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 1);
   try {
     writeFileSync(file, JSON.stringify({ ...valid, config: { ...valid.config, scenario: 'S3', profile: 'low', vus: 50 } }));
     assert.equal(spawnSync(process.execPath, [script, '--validate', file], { encoding: 'utf8' }).status, 0);

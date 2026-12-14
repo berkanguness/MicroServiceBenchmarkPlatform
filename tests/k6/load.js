@@ -15,6 +15,7 @@ const failures = new Rate('qa_failure_rate');
 const reasons = new Counter('qa_failure_reasons');
 const latency = new Trend('qa_operation_ms', true);
 const bytes = new Trend('qa_http_response_body_bytes');
+const queryTypeTags = c.scenario === 'S5' ? workload => ({ query_type: workload }) : () => ({});
 const stages = [{ duration: `${c.warmup}s`, target: c.vus }, ...(c.stages
   ? c.stages.map(s => ({ duration: `${s.seconds}s`, target: s.target }))
   : [{ duration: `${c.seconds}s`, target: c.vus }])];
@@ -23,26 +24,27 @@ export const options = {
   thresholds: c.profile === 'high' || c.profile === 'spike'
     ? { qa_operations: ['count>0'] }
     : { qa_operations: ['count>0'], qa_failure_rate: ['rate==0'] },
-  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(95)', 'p(99)'],
+  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
   noConnectionReuse: false, noVUConnectionReuse: false, discardResponseBodies: false,
   tags: { protocol: c.protocol, workload: c.scenario, profile: c.profile, run_id: __ENV.RUN_ID || 'local-shakedown' },
 };
 
 export default function () {
-  const workload = operationScenario(c.scenario, exec.scenario.iterationInTest);
+  const workload = operationScenario(c.scenario, exec.scenario.iterationInTest, c.mix);
   const sinceStart = (Date.now() - exec.scenario.startTime) / 1000;
   const measured = sinceStart >= c.warmup && sinceStart < c.warmup + c.seconds;
   const start = Date.now();
-  if (measured) started.add(1);
+  if (measured) started.add(1, queryTypeTags(workload));
   const response = request(c.protocol, workload, patientId(workload), c.baseUrl, c.timeout);
   const elapsed = Date.now() - start; // validation and parsing deliberately outside timing
   if (measured) {
     const result = decode(c.protocol, response.status, response.body, workload);
     const contentTypeOK = validateContentType(response.headers, c.protocol);
     const ok = result.ok && contentTypeOK && validate(result.value, workload);
-    operations.add(1); successes.add(ok ? 1 : 0); failures.add(!ok); latency.add(elapsed);
-    if (!ok) reasons.add(1, { reason: !contentTypeOK ? 'incorrect_content_type' : result.ok ? 'invalid_content' : result.reason });
-    if (ok && typeof response.body === 'string') bytes.add(utf8Bytes(response.body));
+    const tags = queryTypeTags(workload);
+    operations.add(1, tags); successes.add(ok ? 1 : 0, tags); failures.add(!ok, tags); latency.add(elapsed, tags);
+    if (!ok) reasons.add(1, { ...tags, reason: !contentTypeOK ? 'incorrect_content_type' : result.ok ? 'invalid_content' : result.reason });
+    if (ok && typeof response.body === 'string') bytes.add(utf8Bytes(response.body), tags);
   }
   if (c.pause) sleep(c.pause);
 }

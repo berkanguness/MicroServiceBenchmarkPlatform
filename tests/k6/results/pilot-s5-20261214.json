@@ -1,0 +1,266 @@
+{
+  "classification": "S5 1-VU short shakedown pilots; not official benchmark results and not a cross-protocol performance comparison",
+  "scenario": "S5 Mixed Workload",
+  "createdAt": "generated from run metadata; see each runId and timestamps in run.json",
+  "profile": "shakedown",
+  "warmupSeconds": 5,
+  "measurementSeconds": 10,
+  "thinkTimeSeconds": 0,
+  "timeout": "30s",
+  "repetitions": 1,
+  "configuredMix": "S1:80,S2:20",
+  "mixSelection": "Deterministic every-100 global iteration schedule. Observed short-run share varies by measurement-window boundary.",
+  "datasetChecksum": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "backendBuildSha": "520fd2d9ba83c45ba9e3cacbd9f9c99b12b6f090",
+  "qaSource": {
+    "branch": "azratuncsezen-qa-performance-roadmap",
+    "gitHead": "1351e8f024a24283c555533984433d54762dda2e",
+    "workingTreeWasDirty": true,
+    "note": "S5 test code was uncommitted at run time; this hash covers the QA runtime/test source diff against gitHead, recorded at report close. No runtime/test source edits were made after the pilots; the backend build SHA is a separate codebase.",
+    "qaCodeDiffSha256AtReportClose": "dfeee65523576ecce4498a61d53254c3e55bf2b939049c62449d882a11d8f6c5",
+    "codeFiles": [
+      "tests/k6/lib/config.mjs",
+      "tests/k6/lib/workload.mjs",
+      "tests/k6/load.js",
+      "tests/k6/load-grpc.js",
+      "tests/k6/summarize.mjs",
+      "tests/k6/unit/contract.test.mjs",
+      "tests/k6/unit/export.test.mjs"
+    ]
+  },
+  "totals": {
+    "operations": 1045,
+    "successes": 1045,
+    "failures": 0,
+    "incomplete": 0
+  },
+  "percentileMethod": "Per-query p90/p95/p99 and overall p90 use nearest-rank calculated from raw qa_operation_ms samples. Overall p95/p99 are k6 summary values. These short-pilot percentiles are descriptive only.",
+  "limitations": [
+    "One short run per protocol; no statistically comparable protocol ranking.",
+    "Different query counts and protocol throughput are not normalized research outcomes.",
+    "No time-aligned Prometheus export/network totals or verified cache state.",
+    "Raw source includes per-query QA tags. Raw output and monitor samples remain ignored local files; this small rollup is local-only.",
+    "Official benchmark metadata gates were not met; these are not official benchmark results."
+  ],
+  "runs": [
+    {
+      "protocol": "rest",
+      "runId": "20261214-113233-739",
+      "folder": "tests/k6/results/20261214-113233-739-load-rest",
+      "runExit": 0,
+      "status": "completed",
+      "validity": "completed S5 1-VU pilot; not a benchmark comparison",
+      "vus": 1,
+      "workloadMix": "S1:80,S2:20",
+      "observedMixCounts": {
+        "S1": 160,
+        "S2": 41
+      },
+      "observedMixPercent": {
+        "S1": 79.6,
+        "S2": 20.4
+      },
+      "perQueryLatencyMs": {
+        "S1": {
+          "operations": 160,
+          "successes": 160,
+          "failures": 0,
+          "sharePercent": 79.6,
+          "averageMs": 3.25,
+          "medianMs": 3.0,
+          "p90NearestRankMs": 4.0,
+          "p95NearestRankMs": 4.0,
+          "p99NearestRankMs": 5.0
+        },
+        "S2": {
+          "operations": 41,
+          "successes": 41,
+          "failures": 0,
+          "sharePercent": 20.4,
+          "averageMs": 10.512,
+          "medianMs": 10.0,
+          "p90NearestRankMs": 14.0,
+          "p95NearestRankMs": 15.0,
+          "p99NearestRankMs": 16.0
+        }
+      },
+      "totalOperations": 201,
+      "successfulOperations": 201,
+      "failedOperations": 0,
+      "incompleteOperations": 0,
+      "errorRate": 0,
+      "averageLatencyMs": 4.731343283582089,
+      "medianLatencyMs": 3,
+      "p90NearestRankMs": 10.0,
+      "p95LatencyMs": 12,
+      "p99LatencyMs": 15,
+      "totalRps": 20.1,
+      "successfulRps": 20.1,
+      "averageHttpResponseBodyBytes": 25334.97512437811,
+      "hostMinAvailableMiB": 1250,
+      "hostMaxCpuPercent": 38,
+      "hostMaxPagesPerSec": 4591,
+      "k6MaxCpuPercentHost": 19.9,
+      "k6MaxWorkingSetMiB": 36.8,
+      "appMaxCpuPercent": 89.53,
+      "appMaxMemoryMiB": 549.3,
+      "monitorSamples": 4,
+      "recoverySamples": 4,
+      "recoveryMinAvailableMiB": 1371,
+      "recoveryMaxHostCpuPercent": 39,
+      "recoveryMaxPagesPerSec": 1943,
+      "recoveryReadiness": [
+        "UP"
+      ],
+      "sourceRawFile": "raw.json",
+      "sourceSummary": "summary.json",
+      "sourceRunMetadata": "run.json"
+    },
+    {
+      "protocol": "graphql",
+      "runId": "20261214-113335-639",
+      "folder": "tests/k6/results/20261214-113335-639-load-graphql",
+      "runExit": 0,
+      "status": "completed",
+      "validity": "completed S5 1-VU pilot; not a benchmark comparison",
+      "vus": 1,
+      "workloadMix": "S1:80,S2:20",
+      "observedMixCounts": {
+        "S1": 118,
+        "S2": 32
+      },
+      "observedMixPercent": {
+        "S1": 78.67,
+        "S2": 21.33
+      },
+      "perQueryLatencyMs": {
+        "S1": {
+          "operations": 118,
+          "successes": 118,
+          "failures": 0,
+          "sharePercent": 78.67,
+          "averageMs": 4.458,
+          "medianMs": 4.0,
+          "p90NearestRankMs": 5.0,
+          "p95NearestRankMs": 6.0,
+          "p99NearestRankMs": 8.0
+        },
+        "S2": {
+          "operations": 32,
+          "successes": 32,
+          "failures": 0,
+          "sharePercent": 21.33,
+          "averageMs": 19.156,
+          "medianMs": 16.5,
+          "p90NearestRankMs": 24.0,
+          "p95NearestRankMs": 28.0,
+          "p99NearestRankMs": 59.0
+        }
+      },
+      "totalOperations": 150,
+      "successfulOperations": 150,
+      "failedOperations": 0,
+      "incompleteOperations": 0,
+      "errorRate": 0,
+      "averageLatencyMs": 7.593333333333334,
+      "medianLatencyMs": 5,
+      "p90NearestRankMs": 17.0,
+      "p95LatencyMs": 20.549999999999983,
+      "p99LatencyMs": 28,
+      "totalRps": 15,
+      "successfulRps": 15,
+      "averageHttpResponseBodyBytes": 26952.466666666667,
+      "hostMinAvailableMiB": 996,
+      "hostMaxCpuPercent": 45,
+      "hostMaxPagesPerSec": 3,
+      "k6MaxCpuPercentHost": 17.5,
+      "k6MaxWorkingSetMiB": 36.5,
+      "appMaxCpuPercent": 193.31,
+      "appMaxMemoryMiB": 549.3,
+      "monitorSamples": 3,
+      "recoverySamples": 4,
+      "recoveryMinAvailableMiB": 899,
+      "recoveryMaxHostCpuPercent": 52,
+      "recoveryMaxPagesPerSec": 0,
+      "recoveryReadiness": [
+        "UP"
+      ],
+      "sourceRawFile": "raw.json",
+      "sourceSummary": "summary.json",
+      "sourceRunMetadata": "run.json"
+    },
+    {
+      "protocol": "grpc",
+      "runId": "20261214-113432-606",
+      "folder": "tests/k6/results/20261214-113432-606-load-grpc",
+      "runExit": 0,
+      "status": "completed",
+      "validity": "completed S5 1-VU pilot; not a benchmark comparison",
+      "vus": 1,
+      "workloadMix": "S1:80,S2:20",
+      "observedMixCounts": {
+        "S1": 560,
+        "S2": 134
+      },
+      "observedMixPercent": {
+        "S1": 80.69,
+        "S2": 19.31
+      },
+      "perQueryLatencyMs": {
+        "S1": {
+          "operations": 560,
+          "successes": 560,
+          "failures": 0,
+          "sharePercent": 80.69,
+          "averageMs": 4.707,
+          "medianMs": 4.0,
+          "p90NearestRankMs": 6.0,
+          "p95NearestRankMs": 8.0,
+          "p99NearestRankMs": 14.0
+        },
+        "S2": {
+          "operations": 134,
+          "successes": 134,
+          "failures": 0,
+          "sharePercent": 19.31,
+          "averageMs": 27.276,
+          "medianMs": 22.0,
+          "p90NearestRankMs": 34.0,
+          "p95NearestRankMs": 53.0,
+          "p99NearestRankMs": 102.0
+        }
+      },
+      "totalOperations": 694,
+      "successfulOperations": 694,
+      "failedOperations": 0,
+      "incompleteOperations": 0,
+      "errorRate": 0,
+      "averageLatencyMs": 9.064841498559078,
+      "medianLatencyMs": 5,
+      "p90NearestRankMs": 22.0,
+      "p95LatencyMs": 26,
+      "p99LatencyMs": 53,
+      "totalRps": 69.4,
+      "successfulRps": 69.4,
+      "averageHttpResponseBodyBytes": null,
+      "hostMinAvailableMiB": 700,
+      "hostMaxCpuPercent": 83,
+      "hostMaxPagesPerSec": 1259,
+      "k6MaxCpuPercentHost": 9.9,
+      "k6MaxWorkingSetMiB": 37.9,
+      "appMaxCpuPercent": 38.88,
+      "appMaxMemoryMiB": 543.7,
+      "monitorSamples": 4,
+      "recoverySamples": 4,
+      "recoveryMinAvailableMiB": 887,
+      "recoveryMaxHostCpuPercent": 34,
+      "recoveryMaxPagesPerSec": 0,
+      "recoveryReadiness": [
+        "UP"
+      ],
+      "sourceRawFile": "raw.json",
+      "sourceSummary": "summary.json",
+      "sourceRunMetadata": "run.json"
+    }
+  ]
+}

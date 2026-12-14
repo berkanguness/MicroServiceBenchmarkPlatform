@@ -1,0 +1,32 @@
+{
+  "warmupSeconds": 30,
+  "measurementSeconds": 120,
+  "thinkTimeSeconds": 0,
+  "requestTimeout": "30s",
+  "repetitions": 3,
+  "protocolOrderByRepetition": [
+    ["rest", "graphql", "grpc"],
+    ["graphql", "grpc", "rest"],
+    ["grpc", "rest", "graphql"]
+  ],
+  "workloads": [
+    { "scenario": "S1", "profile": "s1-200", "vus": 200, "protocols": ["rest", "graphql", "grpc"] },
+    { "scenario": "S2", "profile": "capacity", "vus": 50, "protocols": ["rest", "graphql", "grpc"] },
+    { "scenario": "S2b", "profile": "capacity", "vus": 50, "protocols": ["graphql"] },
+    { "scenario": "S3", "profile": "capacity", "vus": 50, "protocols": ["rest", "graphql", "grpc"] },
+    { "scenario": "S5", "profile": "capacity", "vus": 50, "mix": "S1:80,S2:20", "protocols": ["rest", "graphql", "grpc"] }
+  ],
+  "s4S8CapacityWorkload": {
+    "scenario": "S1",
+    "profile": "capacity",
+    "vus": [1, 5, 10, 25, 50, 100, 200],
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["S4", "S8"]
+  },
+  "notIncluded": [
+    "500 VU is not required and is excluded from the default capacity ladder.",
+    "S6 awaits safe, verifiable cache-state controls and telemetry from Berkay/Doruk.",
+    "S7 awaits equivalent payload limits/projections and Protobuf size/network telemetry from Berkay/Berkan/Doruk.",
+    "DB interruption, client cancellation, UI acceptance and monitoring-mode deployment changes require separate authorized setup."
+  ]
+}

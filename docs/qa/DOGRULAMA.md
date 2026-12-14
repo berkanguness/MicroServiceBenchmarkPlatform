@@ -1,5 +1,68 @@
 # QA doğrulama kayıtları
 
+## Kaynak guard'ı, final suite ve raporlama — 14 Aralık 2026
+
+### Uygulama ve doğrulama
+
+- `resource-guard.psm1`, tekil paging/CPU tepelerini tolere eder; eşik ancak ardışık örneklerle aşılırsa k6 sürecini durdurur. 12 denemede üç ardışık preflight-kararlı örnek bulunmazsa yük başlatılmaz. Container OOM/restart/unhealthy, readiness ve kaynak örnekleme hataları fail-closed koşullarıdır. K6 dışındaki container'lar, Hikari, Docker/WSL ve Windows ayarları değiştirilmez.
+- `run.ps1` load öncesi, yükte ve yük sonrası host RAM/CPU/paging, k6 CPU/belleği, Docker stats/health, readiness ve erişilebilen Prometheus Hikari örneklerini zaman damgasıyla kaydeder. Yükte readiness sorgusu yapılmaz; guard'ın ölçülen isteklere ek trafik üretmesi önlenir. Guard yalnız k6 PID'sini durdurur ve 30 saniyeye kadar recovery penceresi alır.
+- `report.mjs`, aynı workload/profil/VU/süre/ısınma/think-time/timeout/mix, QA SHA, dataset checksum'ı, environment SHA ve k6 sürümündeki run'ları gruplar; geçersiz/incomplete/safety-stopped/recovery-alert veya kanıtsız SHA içeren run'lar dışarıda tutulup listelenir. Run-level p90/p95/p99 ve başarılı RPS için tekrar medyanı, min–max, örnek SD/CV hesaplanır; n=1 değişkenlik uydurulmaz. Uygulama container'ı CPU-saniye, MiB-saniye ve ağ RX+TX değerleri yalnız en az üç geçerli zaman damgalı sayaç çifti varsa başarılı işlem başına normalize edilir.
+- Recovery raporu Hikari active/pending ve ilk gözlenen readiness-UP örneğini ayrıca verir. Readiness-UP, Hikari'nin normale dönmesi veya kabul edilmiş bir toparlanma süresine ulaşılması anlamına gelmez; bu kriter ayrıca ekipçe tanımlanmalıdır.
+- `final-suite.json`/`run-final-suite.ps1` onaylı 30 sn ısınma, 120 sn ölçüm, 3 tekrar, sıfır think-time, 30 sn timeout ve tekrar başına döndürülen protokol sırasıyla 102 ardışık koşu planlar. S1 200 VU zorunlu profildir; S2/S2b/S3/S5 50 VU; S4/S8 için 1/5/10/25/50/100/200 VU kontrollü merdivenidir. 500 VU varsayılan suite'e alınmamıştır. Guard, geçersiz run veya recovery uyarısında durur; tamamlanan/yarım kalan ve kalan plan kayıt edilir. Taban süre (180 saniye/run dahil yaklaşık 30 saniye recovery) yaklaşık 5 saat 6 dakikadır; başlangıç/servis kontrolleri buna eklenir.
+- `npm test --prefix tests/k6`: **23/23 geçti**. `report.mjs`/`summarize.mjs` Node syntax kontrolleri, `run.ps1`/guard/final-suite PowerShell parser kontrolleri ve `git diff --check` geçti. Report testi sentetik geçerli ve summary'siz başarısız koşulda yüzdelik/değişkenlik, kaynak başına işlem, recovery alanları, SVG ve dışlanan run kaydını doğrular. Final suite plan-only çağrısı **102 koşu** gösterdi; bu test herhangi bir k6/backend yükü başlatmadı.
+
+### Şu anki ortam ve koşu kararı
+
+- Bu ortamda `k6` çalıştırılabilir dosyası bulunmadı (`Get-Command k6` sonuç vermedi); yalnız `environment.example.json` mevcut, doğrulanmış gerçek environment kaydı yok. Gereksinim gereği k6 kurulmadı ve resmi preflight/benchmark çalıştırılmadı. 14 Aralık 11:55'teki eski 1 VU koşusu yeni üç ardışık-kararlı örnek kapısından önceydi; yeni guard için doğrulama sayılmaz. Eski run'lar yeniden etiketlenmedi veya resmi sonuç gibi sunulmadı.
+- 12:07:37–12:08:02 arası dört örnekte kullanılabilir RAM 1.072–1.185 MiB, `Pages/sec` 0/95/0/0, `PageReads/sec` 0/15/0/0, host CPU 5–19% (PerfOS toplam işlemci sayacı) ve readiness `UP` görüldü. Ayrı, tek bir önceki WMI okumasında `Pages/sec` 3.020, CPU `LoadPercentage` 83 görülmüştü. Bu kısa örnekler kalıcı paging/CPU doygunluğu kanıtlamaz; k6 mevcut olmadığı ve environment kaydı bulunmadığı için ölçüm başlatılmadı.
+- Beş container çalışır, restart=0 ve OOM=false: LabResultService 2 CPU/1 GiB'de yaklaşık 544 MiB; PostgreSQL 1 CPU/768 MiB'de yaklaşık 87 MiB; Grafana ~59 MiB, Prometheus ~35 MiB, cAdvisor ~78 MiB. Uygulama readiness `UP`; Prometheus health ve `hikaricp_connections_pending` sorgu endpoint'i yanıt verdi. Sonuncusu yalnız sorgu başarısını doğrular, Hikari değerini veya run ile zaman eşlemesini değil. Container limitleri değiştirilmedi.
+- **Bu turda gerçek benchmark veya pilot sonucu üretilmedi.** Yeni pilot için gereken k6 binary'si ve gerçek ortam kaydı mevcut değildir. Host RAM/paging serisi için veri, eski pilotların ham ölçümlerine eklenmedi; gelecekte çalıştırılacak run'lar yeni runId ve kendi raw/summary/monitor kayıtlarına sahip olmalıdır.
+
+### Ekip bağımlılıkları ve devam kapıları
+
+- **S6 Cold vs Warm Cache — Berkay + Doruk:** izole test DB/cache hazırlama ve cache-state'i kanıtlayan sayaç/prosedür; kullanıcı verisini silen veya sistem genelinde cache/pagefile değişikliği yapan adım yok.
+- **S7 Payload Size — Berkay + Berkan + Doruk:** REST/GraphQL/gRPC için aynı kayıtlar/alanlar/limit/sayfalama, QA doğrulanabilir row-ID/checksum; gRPC Protobuf serialized length ve container RX/TX time-series. Bunlar olmadan S7 beklemede kalır; S2/S2b yerine geçmez.
+- **S8:** Berkay'ın Hikari/DB incelemesi ve Doruk'un run penceresine eşlenmiş Hikari serisi ile birlikte recovery kabul eşiği gerekir. Mevcut guard ve report telemetry capture sağlar ama 200 VU havuz bulgusunu yeniden üretmez veya Hikari'yi ayarlamaz.
+- **Resmi suite öncesi:** uygun k6 v2.3.0 binary'si, gerçek/doğrulanmış environment kaydı, backend QA SHA ve dataset checksum uyumu, seed/full verification, erişilebilir protokoller, ekibin resmi koşul onayı. İlk S1 200 VU protokol koşusu hata/guard/recovery kriterinde kesilirse kalan plan durur; kullanıcıya/suite kaydına başarısız koşu ve bekleyen işler görünür kalır.
+
+## S4–S8 hazırlığı ve S5 düşük yük pilotu — 14 Aralık 2026
+
+S4–S8 araştırma soruları, hipotezler, mevcut senaryolarla örtüşme, değişkenler, telemetri, başarı kapıları, ekip bağımlılıkları ve ekip sürümü geldiğinde tekrarlanacaklar `docs/qa/DENEY-PLANI.md` içine eklendi. Zorunlu S1 (200 VU/120 sn), S2, GraphQL-only S2b ve mevcut S3 davranışı değiştirilmedi.
+
+### Uygulama ve test
+
+- S4 için mevcut S1/S2 sorgularından ayrık, tek VU-basamağı koşan `PROFILE=capacity` eklendi. Resmî modda mevcut Actuator/SHA/dataset/ortam/readiness kapıları aynen çalışır; üst sınır 200 VU'dur, 500 VU gerekmez. Her VU seviyesi ayrı run/Run ID olarak karşılaştırılır.
+- S5 için deterministik S1/S2 karışımı eklendi; varsayılan `S1:80,S2:20`, `S5_MIX` iki oranı pozitif tam sayı ve toplamı 100 olarak doğrular. S3'ün 50/50 davranışı değişmez. S5 oranı özet ve `--compare` anahtarına eklenir; farklı oranlar aynı grupta birleştirilemez. S2b, yalnız GraphQL olduğu için bu üç protokollü karışıma sokulmaz. S5 k6 metriklerinde sorgu türü etiketi de bulunur.
+- Özet dışa aktarma testleri 200 VU sınırını, S5 karışım doğrulamasını ve iki farklı karışımın ayrı raporlanmasını sınar. `npm test --prefix tests/k6`: **19/19 geçti**. k6 v2.3.0 `inspect`, açık ortam değerleriyle HTTP ve gRPC S5 betiklerinde **2/2 geçti**; `node --check` ve `git diff --check` temiz.
+
+### S5 1 VU pilotu
+
+İlk S5 serisi yalnız toplam ölçümleriyle tamamlanmıştı; sorgu türü etiketleri sonradan eklendiğinden aşağıdaki ikinci, etiketli seri kanonik pilot kaydıdır. REST, GraphQL ve gRPC ayrı ayrı 5 saniye ısınma + 10 saniye ölçüm, 1 VU ve 30 saniye timeout ile çalıştı. Her seride 1 tekrar yapıldı. Ham k6 request metriklerindeki `query_type` etiketleriyle S1/S2 sayımları ve latency örnekleri ayrıştırıldı.
+
+| Protokol | İşlem / başarı | Gözlenen S1 / S2 | Ort. / medyan | p90 (nearest-rank) | p95 / p99 | Başarılı RPS |
+|---|---:|---:|---:|---:|---:|---:|
+| REST | 201 / 201 | 160 / 41 (%79,60 / %20,40) | 4,73 / 3 ms | 10 ms | 12 / 15 ms | 20,1 |
+| GraphQL | 150 / 150 | 118 / 32 (%78,67 / %21,33) | 7,59 / 5 ms | 17 ms | 20,55 / 28 ms | 15 |
+| gRPC | 694 / 694 | 560 / 134 (%80,69 / %19,31) | 9,06 / 5 ms | 22 ms | 26 / 53 ms | 69,4 |
+
+Tüm koşularda QA hatası ve yarım işlem sayısı 0; toplam 1.045/1.045 işlem başarılıdır. S1/S2 başına latency örnekleri de etiketli ham `qa_operation_ms` noktalarından hesaplandı: REST S1/S2 ortalaması 3,25/10,51 ms ve p95/p99 nearest-rank 4/5 ile 15/16 ms; GraphQL 4,46/19,16 ms ve 6/8 ile 28/59 ms; gRPC 4,71/27,28 ms ve 8/14 ile 53/102 ms. Sorgu türü p95/p99 nearest-rank; genel p95/p99 k6 summary yöntemidir.
+
+Koşu başına izlenen minimum host RAM REST/GraphQL/gRPC için 1.250/996/700 MiB, örneklenmiş en yüksek host CPU %38/%45/%83, `Pages/sec` tepe değerleri 4.591/3/1.259 ve k6 host CPU tepe değerleri %19,9/%17,5/%9,9 idi. İzleme her koşuda yalnız 3–4 örnek ve recovery penceresinde 4 örnek içerdi; REST ve gRPC'deki paging tepeleri sürekli paging kanıtı değildir, fakat kaynak marjının sınırlı olduğunu gösterir. Son recovery örneklerinde readiness `UP`, en düşük RAM 1.371/899/887 MiB ve en yüksek `Pages/sec` 1.943/0/0 idi. Son ayrıca alınan host örneği yaklaşık 785 MiB kullanılabilir RAM, %31 CPU ve 0 `Pages/sec` gösterdi. OOM/restart görülmedi, beş konteyner çalışır/healthy kaldı.
+
+Ölçümler 15 saniyelik tek pilotlardır; başarılı RPS ve gecikme değerleri protokoller arasında kıyas sonucu değildir. Doğrulanmış ortak cache/donanım koşulu ve Prometheus zaman penceresi dışa aktarımı yoktur. REST/GraphQL HTTP body ölçümleri vardır (ortalama 25.335/26.952 byte); bunlar gerçek ağ trafiği değildir. gRPC HTTP body metriği uygulanamaz ve serialized Protobuf boyutu ölçülmedi. JSON/CSV rollup'ları `tests/k6/results/pilot-s5-20261214.json/.csv` içindedir; ham run/monitor kayıtları `.gitignore` gereği yereldir. **Bunlar yalnız pilot ve ratio/işlev doğrulamasıdır; resmi benchmark veya performans sıralaması değildir.**
+
+Kanonik etiketli run ID'leri REST `20261214-113233-739`, GraphQL `20261214-113335-639` ve gRPC `20261214-113432-606`'dır. QA runtime/test kaynak diff özeti `dfeee65523576ecce4498a61d53254c3e55bf2b939049c62449d882a11d8f6c5` SHA-256 ile rapor kapanışında kaydedildi; HEAD `1351e8f024a24283c555533984433d54762dda2e` üzerindeki ilgili QA kod diff'idir, commit değildir.
+
+### S4/S6/S7/S8 durumu
+
+- **S4:** Kod profili ve karşılaştırma kapısı hazır. Önceden kaydedilmiş S1 kapasite koşuları keşif girdisi olarak kullanılabilir; REST/GraphQL 200 VU koşuları başarısız olduğundan S4 kapasite stabilitesi veya resmi eğri sonucu çıkarılmaz. Yeni S4 basamak kampanyası yapılmadı.
+- **S6:** Cold-cache hazırlama/kanıtı uygulama izinli QA araçlarında yok. Uygulama restart'ı cold DB/OS cache demek değildir; senaryo ekip doğrulaması gelene kadar bloklu.
+- **S7:** Mevcut API sabit S1/S2 şekilleri farklı sorgu ve veri miktarı içerir; S2b GraphQL-only. Eşdeğer protokol payload boyutları ve gRPC serialized bytes üretilemiyor; backend/adapter geliştirmesi gerektirdiği için bloklu.
+- **S8:** Önceki 200 VU REST/GraphQL Hikari 20/20 ve >100 bekleyen istek bulgusu korunuyor. Bu oturumda Hikari'nin zaman serisi veya kesin recovery süresi ölçülmedi; konteyner limitleri ve Hikari ayarları değiştirilmedi. S8 için Berkay ile havuz/DB, Doruk ile Prometheus zaman eşlemesi ve recovery eşiği gerekir.
+- Kaynak ön kontrolünde önceki pencerede beş ardışık örnekte `Pages/sec` 5.105–9.689 görüldüğü için ilk S5 denemesi güvenlik kapısında **yük başlamadan atlandı**. Sonraki kararlı pencereler sonrasında yalnız etiketli 1 VU pilotları çalıştırıldı. Koşul içi düşük RAM ve seyrek paging tepeleri nedeniyle 5 VU'ya veya 50/100/200 VU S4/S5 koşularına geçilmedi; daha fazla yük öncesi host kaynak marjı ve örnekleme penceresi yeniden değerlendirilmelidir.
+
+Yeni kod ve dokümantasyon henüz bu çalışma ağacında; commit/push yapılmadı. Kaydedilen kısa pilotlar `tests/k6/results/pilot-s5-20261214.json/.csv` içindedir; ham kayıtlar `.gitignore` gereği yerel kalır. Yeni senaryo ekleri resmi benchmark sonucu değildir.
+
 ## Kapasite pilotları ve 200 VU backend bulgusu — 14 Aralık 2026
 
 Bu kayıt, yerel Docker ortamında yapılan kısa kapasite pilotlarını özetler. Bütün koşular `shakedown` profiliyle 5 saniye ısınma + 10 saniye ölçüm ve tek tekrardır; **resmî benchmark değildir** ve onaylı 30 saniye ısınma / 120 saniye ölçüm / üç tekrar yönteminin yerine geçmez.

@@ -14,6 +14,7 @@ const successes = new Counter('qa_successes');
 const failures = new Rate('qa_failure_rate');
 const reasons = new Counter('qa_failure_reasons');
 const latency = new Trend('qa_operation_ms', true);
+const queryTypeTags = c.scenario === 'S5' ? workload => ({ query_type: workload }) : () => ({});
 const stages = [{ duration: `${c.warmup}s`, target: c.vus }, ...(c.stages
   ? c.stages.map(s => ({ duration: `${s.seconds}s`, target: s.target }))
   : [{ duration: `${c.seconds}s`, target: c.vus }])];
@@ -23,28 +24,29 @@ export const options = {
   thresholds: c.profile === 'high' || c.profile === 'spike'
     ? { qa_operations: ['count>0'] }
     : { qa_operations: ['count>0'], qa_failure_rate: ['rate==0'] },
-  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(95)', 'p(99)'],
+  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
   discardResponseBodies: false,
   tags: { protocol: 'grpc', workload: c.scenario, profile: c.profile, run_id: __ENV.RUN_ID || 'local-shakedown' },
 };
 
 export default function () {
   if (__ITER === 0) connectGrpc(c.grpcUrl, c.timeout);
-  const workload = operationScenario(c.scenario, exec.scenario.iterationInTest);
+  const workload = operationScenario(c.scenario, exec.scenario.iterationInTest, c.mix);
   const sinceStart = (Date.now() - exec.scenario.startTime) / 1000;
   const measured = sinceStart >= c.warmup && sinceStart < c.warmup + c.seconds;
-  if (measured) started.add(1);
+  if (measured) started.add(1, queryTypeTags(workload));
   const start = Date.now();
   const response = requestGrpc(workload, patientId(workload), c.timeout);
   const elapsed = Date.now() - start;
   if (measured) {
     const result = decodeGrpc(response, workload);
     const ok = result.ok && validate(result.value, workload);
-    operations.add(1);
-    successes.add(ok ? 1 : 0);
-    failures.add(!ok);
-    latency.add(elapsed);
-    if (!ok) reasons.add(1, { reason: result.ok ? 'invalid_content' : result.reason });
+    const tags = queryTypeTags(workload);
+    operations.add(1, tags);
+    successes.add(ok ? 1 : 0, tags);
+    failures.add(!ok, tags);
+    latency.add(elapsed, tags);
+    if (!ok) reasons.add(1, { ...tags, reason: result.ok ? 'invalid_content' : result.reason });
   }
   if (c.pause) sleep(c.pause);
 }

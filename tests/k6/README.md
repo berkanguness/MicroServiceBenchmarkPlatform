@@ -5,8 +5,11 @@ Talimat Rev.2 adım 5–11 ve implementation-contract §7 esas alınmıştır. R
 ## Dosyalar
 
 - `smoke.js`: S1/S2, boş hasta, protokol hata eşlemeleri, S2b ve REST/GraphQL/gRPC cevap eşdeğerliği. `PROTOCOL=all` üç protokolü smoke eder.
-- `load.js` / `load-grpc.js`: S1/S2/S2b (S2b yalnız GraphQL) ve isteğe bağlı S3 karışık iş yükü; ayrı ısınma penceresi, ölçülen operasyon metrikleri, sabit 50/200/500 VU ve yapılandırılabilir spike.
-- `run.ps1`: tarihli sonuç klasörü, ham k6 çıktısı, özet, konsol, çıkış kodu ve varsa `/actuator/info` kaydı.
+- `load.js` / `load-grpc.js`: S1/S2/S2b (S2b yalnız GraphQL), S3 50/50 ve S5 varsayılan 80/20 S1/S2 karışık iş yükü; ayrı ısınma penceresi ve ölçülen operasyon metrikleri.
+- `run.ps1`: tarihli sonuç klasörü, ham k6 çıktısı, özet, konsol, çıkış kodu ve varsa `/actuator/info` kaydı. Yükten önce üç ardışık kararlı host örneği bekler; yük sırasında kalıcı kaynak baskısında yalnız ilgili k6 sürecini durdurur ve recovery örneklerini kaydeder.
+- `resource-guard.psm1`: tekil paging/CPU tepelerini durdurma sebebi saymayan, ardışık kritik örneklerde fail-closed karar veren kaynak güvenlik kuralları.
+- `run-final-suite.ps1` / `final-suite.json`: onaylı 30 sn ısınma, 120 sn ölçüm, 3 tekrar ve dengeli protokol sırasıyla S1/S2/S2b/S3/S5 ve 1–200 VU S4/S8 basamaklarını sıralı planlar. Varsayılanı yalnız plan gösterimidir; gerçek koşu için `-Execute` ve doğrulanmış ortam kaydı gerekir.
+- `report.mjs`: geçerli koşuları aynı commit/veri/ortam ve iş yükü altında gruplar; tekrar bazlı percentiller/değişkenlik, kaynak başına başarılı işlem ve SVG grafik üretir. Başarısız/eksik koşuları ayrıca listeler; recovery readiness ölçüsünü tam sistem toparlanması diye yorumlamaz.
 - `summarize.mjs`: gerçek ölçüm özetlerini CSV'ye çevirir; mock, smoke ve shakedown kayıtlarını reddeder. `--compare` aynı iş yükü, commit, veri ve ortam kaydındaki tekrarlar için protokol başına p95/p99 medyanı ve aralığı üretir. CPU/RAM/ağ ölçülmeden sıfır yazılmaz.
 - `unit/`: test kodunun doğrulanması için sentetik fixture ve loopback mock; proje verisi değildir.
 
@@ -52,6 +55,38 @@ Karşılaştırma yalnız workload/profile/VU/süre/ısınma/think-time/timeout/
 
 Şema v2 ayrıca resmî profilin VU/süre tanımını, warmup/think-time/timeout değerlerini ve spike aşamalarının toplam süresini doğrular. REST/GraphQL ölçümlerinde başarılı işlemler varsa HTTP cevap gövdesi bayt metriği sayısal ve sıfırdan büyük/eşit olmalı; gRPC özetinde bu HTTP metriği bulunmamalıdır. Karşılaştırma girdilerindeki `runId` değerleri benzersiz olmalıdır; yinelenen kimlikler tekrar sayısını yapay olarak büyütebileceğinden reddedilir.
 
+## Genişletilmiş senaryolar
+
+- **S4 Scalability:** aynı S1 iş yükünü her VU seviyesinde ayrı koş; `PROFILE=capacity`, `VUS=1..200`, `DURATION_SECONDS`, `WARMUP_SECONDS` ayarlanır. Bu profil resmî yükte de SHA/dataset/ortam/readiness kapılarına tabidir ve `summarize.mjs` tarafından doğrulanır. 200 üzeri VU kapalıdır; 500 VU zorunlu değildir. Basamaklar arası host/container/readiness toparlanmasını gözle.
+- **S5 Mixed Workload:** deterministik iterasyon seçimiyle hem S1 hem S2 kullanır. Varsayılan `S5_MIX='S1:80,S2:20'`; iki oran pozitif tam sayı olmalı ve toplam 100 olmalıdır. S1/S2 yanıtları ayrı ayrı mevcut contract validator'ıyla doğrulanır. Oran summary'ye yazılır ve `--compare` gruplamasına dahil edilir. S3 sabit 50/50 olarak değişmeden kalır; S2b yalnız GraphQL olduğu için S5'e dahil edilmez.
+- **S6 Cold vs Warm Cache:** QA runner uygulama/DB/OS cache'ini cold yapmaz. Uygulama restart'ı cold DB/OS cache kanıtı değildir. Berkay/Doruk doğrulanabilir ve güvenli cache hazırlama/kanıt sağlamadan cold-vs-warm koşusu başlatılmaz.
+- **S7 Payload Size:** var olan S1/S2 farklı sorgu ve veri miktarı içerdiğinden payload-only kıyası değildir; S2b yalnız GraphQL'dir. HTTP body bytes mevcut ölçüdür, Protobuf serialized size veya gerçek ağ trafiği değildir. Üç adapter için aynı alan/limit semantiği sağlanana kadar senaryo blokludur.
+- **S8 Saturation & Recovery:** 200 VU'daki Hikari tükenme kaydı mevcut QA bulgusudur; eşzamanlı Prometheus Hikari verisi olmadığı için recovery zamanı bilinmiyor. Hikari ayarı veya konteyner limitleri değiştirilmez; S4'ün artan basamaklarıyla kontrollü gözlem yapılır ve readiness/Hikari/host recovery örnekleri zaman damgalı alınır.
+
+Deney soruları, hipotezler, bağımsız/bağımlı/kontrol edilen değişkenler, örtüşmeler ve ekip sürümü geldiğinde tekrarlanacaklar `docs/qa/DENEY-PLANI.md` içindeki S4–S8 ekindedir. Hazırlanan kod ve plan tek başına canlı senaryo sonucu veya benchmark kanıtı değildir.
+
+## Kaynak güvenliği, toplu final koşusu ve rapor
+
+Guard her yükten önce en çok 12 örnek içinde üç ardışık kararlı örnek ister. Tek seferlik paging tepesi yükü durdurmaz; RAM ≤600 MiB veya `Pages/sec` ≥1000 için üç, host CPU ≥%95 için dört, k6 CPU host toplamının ≥%70'i için üç ardışık örnek durdurma eşiğidir. Container OOM/restart/unhealthy, readiness veya kaynak örnekleme hatası anlık durdurulur. Sonrasında altı adet beş saniyelik recovery örneği alınır. K6 PID'si dışında servisler, Windows/WSL ayarları, Docker limitleri ve Hikari değiştirilmez.
+
+Önce final suite'i yalnız inceleyin; bu komut k6 başlatmaz:
+
+```powershell
+./tests/k6/run-final-suite.ps1
+```
+
+Manifest 102 sıralı koşu içerir: S1 (200 VU), S2/S2b/S3/S5 (50 VU) ve S4/S8'in 1/5/10/25/50/100/200 VU basamakları; 500 VU varsayılan plana dahil değildir. Her koşu öncesi S1/S2 sözleşmesi, backend/QA SHA, dataset ve environment kapıları tamamlanmalı. Tüm koşuların 30 sn warmup + 120 sn ölçüm + yaklaşık 30 sn recovery alt sınırı 5 saat 6 dakikadır; süreç başlangıçları ve kontroller bu süreye eklenir. Guard, geçersiz sonuç veya recovery uyarısında suite durur ve kalan planı `final-suite-<id>.json` içine yazar.
+
+S6 için Berkay/Doruk'tan güvenli ve kanıtlanabilir cache-state hazırlama/telemetri; S7 için Berkay/Berkan'dan eşdeğer kayıt/alan/limit sözleşmesi ve Protobuf serialized length, Doruk'tan zaman eşlemeli ağ sayaçları gerekir. DB kesintisi, istemci iptali, UI kabulü ve monitoring ON/OFF kampanyası bu suite'e dahil değildir.
+
+Geçerli ve tamamlanmış run klasörlerini raporlayın; bunlar resmi ve pilot profillerini ayrı gruplar:
+
+```powershell
+node tests/k6/report.mjs --output-dir tests/k6/results/report tests/k6/results/<run-1> tests/k6/results/<run-2>
+```
+
+Çıktı `report.md` ve `latency-*.svg` dosyalarıdır. Rapor farklı SHA/checksum/environment koşullarını birleştirmez; başarısız, yarım, guard ile durdurulmuş, recovery uyarılı veya eksik SHA'lı run'ları karşılaştırmadan çıkarıp listeler. Hikari recovery serisi ve ilk readiness-UP gözlemi görünür; tek başına readiness-UP, Hikari'nin normale döndüğünü veya tam toparlanma süresini kanıtlamaz. Kaynak normalizasyonu en az üç zaman damgalı load örneği ve geçerli container sayaçları gerektirir; yoksa değer `—` kalır.
+
 Doğrulama kayıtları test matrisinde QA-20..24 olarak izlenir:
 
 - QA-20: timeout/connection status 0
@@ -87,7 +122,7 @@ $env:READY_FOR_MEASUREMENT='yes' # ön koşulları gerçekten kontrol ettikten s
 ./tests/k6/run.ps1 -Mode load -Protocol rest -BaseUrl http://HOST:8080 -ManagementUrl http://HOST:8081 -EnvironmentRecord ./environment.actual.json
 ```
 
-Diğer profiller: `low` = 50 VU, `high` = 500 VU; her ikisinde `DURATION_SECONDS` açıkça girilir. S2 de REST/GraphQL/gRPC ile, S2b yalnız GraphQL ile çalışır. `spike` için başlangıç `VUS`, toplam `DURATION_SECONDS` ve `SPIKE_STAGES='[{"seconds":...,"target":...},...]'` gerekir; toplam süre tutarsızsa kod durur. Spike profili kararlaştırılmadan sayı uydurulmaz. `s1-200`, `low`, `shakedown` sıfır işlem hatası ister; high/spike yalnız işlem oluşmasını ister, doyma hataları raporda değerlendirilir. Mutlak p95 hedefi belgede yoktur, eklenmedi.
+Diğer profiller: `low` = 50 VU, `high` = 500 VU; her ikisinde `DURATION_SECONDS` açıkça girilir. S4 için `capacity` profili `VUS` 1–200 aralığında tek sabit VU basamağı çalıştırır; her basamak ayrı `runId`/run klasörüdür. S1 de REST/GraphQL/gRPC ile, S2b yalnız GraphQL ile çalışır. `spike` için başlangıç `VUS`, toplam `DURATION_SECONDS` ve `SPIKE_STAGES='[{"seconds":...,"target":...},...]'` gerekir; toplam süre tutarsızsa kod durur. Spike profili kararlaştırılmadan sayı uydurulmaz. `s1-200`, `low`, `capacity` ve `shakedown` sıfır işlem hatası ister; high/spike yalnız işlem oluşmasını ister, doyma hataları raporda değerlendirilir. Mutlak p95 hedefi belgede yoktur, eklenmedi.
 
 Tek protokol bir seferde çalıştırılır. Ana hedef doğrudan LabResultService'tir; BFF/UI ayrı deneydir. S2b yalnız GraphQL'dir; S2 tam alanlarla aynı sonuç tablosunda eşdeğer deney diye karıştırılmaz.
 

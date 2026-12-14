@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { decode, validate, expectedError, canonical, utf8Bytes, validateContentType, patientId } from '../lib/contract.mjs';
 import { decodeGrpc, expectedGrpcError } from '../lib/grpc-contract.mjs';
 import { config } from '../lib/config.mjs';
-import { operationScenario } from '../lib/workload.mjs';
+import { operationScenario, parseMix } from '../lib/workload.mjs';
 import { fixture } from './fixture.mjs';
 import { validateProbe } from '../preflight.mjs';
 
@@ -127,4 +127,29 @@ test('S3 alternates the same S1/S2 mix deterministically across protocols', () =
   assert.throws(() => operationScenario('S3', -1));
   assert.doesNotThrow(() => config({ WORKLOAD: 'S3', PROTOCOL: 'grpc', PROFILE: 'shakedown',
     WARMUP_SECONDS: '5', DURATION_SECONDS: '10' }));
+});
+test('S5 applies an exact configurable S1/S2 ratio without changing S3', () => {
+  const mix = parseMix('S2:20,S1:80');
+  const selected = Array.from({ length: 100 }, (_, iteration) => operationScenario('S5', iteration, mix));
+  assert.equal(selected.filter(scenario => scenario === 'S1').length, 80);
+  assert.equal(selected.filter(scenario => scenario === 'S2').length, 20);
+  assert.deepEqual(parseMix(), [{ scenario: 'S1', percent: 80 }, { scenario: 'S2', percent: 20 }]);
+  for (const invalid of ['S1:50,S2:40', 'S1:100,S1:0', 'S1:99,S2:1,S1:1', 'S1:80,S2b:20']) {
+    assert.throws(() => parseMix(invalid));
+  }
+  assert.throws(() => config({ WORKLOAD: 'S5', PROFILE: 'shakedown', WARMUP_SECONDS: '5',
+    DURATION_SECONDS: '10', S5_MIX: 'S1:80,S2:10' }));
+  const s5 = config({ WORKLOAD: 'S5', PROTOCOL: 'graphql', PROFILE: 'shakedown',
+    WARMUP_SECONDS: '5', DURATION_SECONDS: '10', S5_MIX: 'S2:20,S1:80' });
+  assert.equal(operationScenario('S5', 0, s5.mix), 'S1');
+  assert.equal(operationScenario('S5', 80, s5.mix), 'S2');
+});
+test('S4 capacity profile is a metadata-gated bounded VU run', () => {
+  const env = { PROFILE: 'capacity', WORKLOAD: 'S1', PROTOCOL: 'rest', WARMUP_SECONDS: '30',
+    DURATION_SECONDS: '120', VUS: '100', RUN_ID: 'capacity-test', GIT_SHA: 'a'.repeat(40),
+    DATASET_CHECKSUM: 'b'.repeat(64), READY_FOR_MEASUREMENT: 'yes', EVIDENCE: 'backend' };
+  assert.equal(config(env).vus, 100);
+  assert.equal(config(env).seconds, 120);
+  assert.throws(() => config({ ...env, VUS: '500' }));
+  assert.throws(() => config({ ...env, VUS: '0' }));
 });
