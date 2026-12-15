@@ -5,9 +5,10 @@ import { config, k6Scenario } from './lib/config.mjs';
 import { getS8Phase, summarizeS8PhaseMetrics } from './lib/s8-recovery.mjs';
 import { patientId, validate } from './lib/contract.mjs';
 import { decodeGrpc } from './lib/grpc-contract.mjs';
-import { connectGrpc, requestGrpc } from './lib/grpc-client.js';
+import { connectGrpc, disconnectGrpc, loadGrpcSchema, requestGrpc } from './lib/grpc-client.js';
 import { operationScenario } from './lib/workload.mjs';
 
+loadGrpcSchema();
 const c = config({ ...__ENV, PROTOCOL: 'grpc' });
 const started = new Counter('qa_started');
 const operations = new Counter('qa_operations');

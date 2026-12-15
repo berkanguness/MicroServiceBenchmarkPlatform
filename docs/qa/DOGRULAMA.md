@@ -271,3 +271,39 @@ GraphQL ön kontrolü yalnız id seçerken tam S1 doğrulaması yaptığı için
 - Eski 15 S1 pilotunun 20261214-00*-load-*/summary.json kayıtlarında 52525 deneme, 52506 başarı. 200 VU REST 4/4492 HTTP 503, GraphQL 15/1952 HTTP 200 içinde UNAVAILABLE, gRPC 6590/6590 başarılı. Hikari baskısı gözlendi. Kısa pilotlardan üstünlük çıkarılamaz. Yeni rapor denetimi 15 kaydın tamamını dışladı, 0 karşılaştırma grubu.
 - Son regresyon npm 41/41, REST ve GraphQL mock 11/11 (beklenen hata ve kesinti dahil), PowerShell ayrıştırma ve JS sözdizimi geçti. k6 v2.3.0 inspect S9 ve S10 fresh/reuse üç protokolde 9/9. Plan-only 156 + 174 = 330. [Süre hesabı ve kabul koşulları](DENEY-PLANI.md).
 - Ortam onayı, veri eşdeğerliği ve düşük basamaklarda güvenlik teyidi olmadan resmî koşu yok. Sürekli CPU, RAM veya paging baskısı, OOM, yeniden başlama ya da k6 darboğazında durdur, kayıtları sakla ve koşuyu geçersiz işaretle. 500 VU, spike, soak, hata enjeksiyonu ve ON/OFF başlatılmadı. Kaynak limitleri ve havuz ayarları değiştirilmedi.
+
+## 15 Aralık 2026 • 14–15 Aralık yerel pilot denetimi
+
+Kaynaklar yerel run.json, summary.json, raw.json ve resource-monitor.json kayıtlarıdır. Backend 520fd2d9ba83c45ba9e3cacbd9f9c99b12b6f090, seed 4912026 ve önceki checksum değişmedi. 2 s ısınma ve 10 s ölçüm uygulandı. S3 bir, S5 iki, S10 bir VU. S9 yalnız pilot için saniyede 3 başlangıç, 1 ayrılmış ve en çok 2 VU. S10 reuse ve fresh aynı cihazda ayrı koşuldu. QA araçları geliştirilirken yapılan bu denemeler farklı günleri ve kod revizyonlarını içerir.
+
+|Koşu|İş|Protokol|Başarı/toplam|p95 ms|Başarı/s|CPU %|Boş MiB|Pages/s|Pilot kararı|
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+|20261214-140327-465|S9|rest|30/30|14.55|3.00|25|813|438|Geçti|
+|20261214-140517-823|S9|graphql|30/30|26.20|3.00|11|745|0|unstable-recovery|
+|20261214-140730-179|S3|rest|33/33|50.00|3.30|29|816|0|Geçti|
+|20261214-140858-367|S5|rest|89/89|66.60|8.90|22|977|87|Geçti|
+|20261214-141034-645|reuse|rest|1195/1195|8.00|119.50|66|740|82|Geçti|
+|20261214-141202-097|fresh|rest|1202/1202|7.00|120.20|39|686|289|Geçti|
+|20261214-141329-226|S9|grpc|30/30|17.55|3.00|8|644|49|Geçti|
+|20261214-141456-561|S9|graphql|30/30|41.80|3.00|10|937|0|Geçti|
+|20261214-141632-233|S3|graphql|32/32|85.00|3.20|34|893|0|Geçti|
+|20261214-141759-361|S3|grpc|53/53|41.40|5.30|20|884|0|Geçti|
+|20261214-141926-640|S5|graphql|94/94|30.00|9.40|16|783|61|Geçti|
+|20261214-142055-288|S5|grpc|117/117|37.60|11.70|11|864|7|Geçti|
+|20261214-142222-269|reuse|graphql|1323/1323|6.00|132.30|20|647|281|host-memory-low|
+|20261215-150934-237|reuse|graphql|1161/1161|8.00|116.10|41|742|249|Geçti|
+|20261215-151103-983|reuse|grpc|2213/2213|5.00|221.30|60|792|473|Geçti|
+|20261215-151231-429|fresh|graphql|1139/1139|7.00|113.90|53|883|75|Geçti|
+|20261215-151358-759|fresh|grpc|1123/1123|9.90|112.30|74|945|11548|Geçti|
+
+15 geçerli pilotta 8541/8541. S3 118, S5 300, S9 90 ve S10 8033 başarılı işlem. S5 dağılımı S1/S2 için REST 72/17, GraphQL 76/18, gRPC 94/23. S9 GraphQL ilk koşusu kararsız toparlanma, S10 GraphQL reuse ilk koşusu üç düşük RAM örneği (584/588/597 MiB) nedeniyle dışlandı. Başarılı tekrarlar ayrı kimlikle saklandı. Rapor aracı 17 pilotu da dışladı, resmî karşılaştırma grubu sıfır.
+
+Kaynak sütunları ölçüm sırasındaki kısa host örnekleridir. Tek örnek sürekli davranışı göstermez. gRPC fresh sırasında 11548 Pages/s görüldü. Toparlanma örnekleri 268, 3382, 255, 192, 60, 19 şeklindeydi. Kalıcı alarm oluşmadı. Bu kayıt kapasite onayı sağlamaz. Üç protokolün eşdeğerlik kanıtı eski sürümün ayrı smoke kontrolüdür.
+
+İzole koruma testi ağ isteği göndermeyen k6 alt sürecini kullandı. Tek sentetik düşük bellek örneği tetiklemedi. Üç ardışık örnekte süreç sonlandı (PID 5636, çıkış -1). Gerçek uygulamaya kesinti uygulanmadı.
+
+15 Aralık dağıtım kontrolünde hedef 4f497f84a0073628c7045f3d0dc920b4df55518f, çalışan 520fd2d. Readiness, üç Prometheus hedefi ve mevcut full seed kaydı geçti. Sürüm ve PatientService health geçmedi. Yeni main için 44/44 iddiası yok.
+
+### 15 Aralık regresyonu
+
+Node seri paket 57/57, mock 11/11. İlk 7 kontrolün ardından kaynak baskısı nedeniyle sekizinci k6 alt süreci elle durduruldu. Kararlı pencere bulamayan ilk yeniden başlatma yük üretmedi. Üç kararlı örnekten sonra yalnız kalan 4 kontrol geçti. GraphQL hata örneklerinde beklenen çıkış 99 doğrulandı. PowerShell ve JS ayrıştırma geçti. k6 inspect 15 yük ve 5 smoke profili geçti. HTTP smoke modları erişilemeyen PROTO_DIR ile de açıldı. Plan-only doğrudan 48/156/156, dış şablon 174 satır. Testler, live yeni main ve resmî kampanya kabulü sağlamaz. Sonradan görülen paging dalgalanmaları nedeniyle bu cihaz için yüksek yük izni önerilmiyor.

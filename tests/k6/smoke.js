@@ -2,12 +2,13 @@ import { check } from 'k6';
 import { request } from './lib/client.mjs';
 import { decode, validate, expectedError, canonical, validateContentType, patientId } from './lib/contract.mjs';
 import { decodeGrpc, expectedGrpcError } from './lib/grpc-contract.mjs';
-import { connectGrpc, requestGrpc } from './lib/grpc-client.js';
+import { connectGrpc, loadGrpcSchema, requestGrpc } from './lib/grpc-client.js';
 
 const base = (__ENV.BASE_URL || 'http://127.0.0.1:8080').replace(/\/$/, '');
 const grpcAddress = __ENV.GRPC_URL || '127.0.0.1:9091';
 const mode = __ENV.PROTOCOL || 'rest';
 if (!['rest', 'graphql', 'grpc', 'both', 'all'].includes(mode)) throw new Error('PROTOCOL: rest, graphql, grpc, both veya all');
+if (mode === 'grpc' || mode === 'all') loadGrpcSchema();
 export const options = { vus: 1, iterations: 1, thresholds: { checks: ['rate==1'] }, discardResponseBodies: false };
 
 export default function () {

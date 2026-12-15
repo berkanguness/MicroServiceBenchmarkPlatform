@@ -1,7 +1,9 @@
 import { Client } from 'k6/net/grpc';
 
 const client = new Client();
-client.load([__ENV.PROTO_DIR || '../../services/CommonProto/src/main/proto'], 'lab.proto');
+export function loadGrpcSchema() {
+  client.load([__ENV.PROTO_DIR || '../../services/CommonProto/src/main/proto'], 'lab.proto');
+}
 
 let connectedAddress;
 

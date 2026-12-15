@@ -204,3 +204,9 @@ Bu bölüm aynı tarihli önceki pilot durumlarını günceller. Kapsam, tekrar 
 |S17|CPU saniyesi/başarı ve tersi, zaman kapsamı kontrolü|Yeterli zaman örneğiyle gerçek seri bekliyor.|
 
 Tüm satırlarda resmî ölçüm bekliyor. Harici kontrollerin girdisi sahibi tarafından üretilen kanıttır. [Kabul koşulları](QA-DENEY-KABULU.md) ve [çalıştırıcı](../../tests/k6/README.md) birlikte kullanılmalıdır. Saat hesabı önceki tablodaki varsayımlara dayanır. Bu cihazdaki 10 s ölçümlü pilotlarda bile toplam gözlem ve hazırlık bir dakikayı aşabildi. Kaynak duruşları ve tekrarlar için ek süre ayırın.
+
+## 15 Aralık • S10 ve S11
+
+S10 REST, GraphQL ve gRPC için reuse/fresh kısa pilotlarının altısı da eski backend'de tamamlandı. gRPC fresh kodunda bağlantı kapatma fonksiyonunun eksik içe aktarımı düzeltildi. gRPC fresh sırasında tek yük örneğinde belirgin paging görüldü. Sonuçlar [pilot tablosundadır](DOGRULAMA.md). Nihai koşuda ağ ve bağlantı maliyetini ayrı inceleyin.
+
+S11 için main'deki /api/bff/patients/{patientId}/lab yolunda protocol ve scenario açıkça gönderilir. Varsayılan senaryo S2 olduğundan S1 mutlaka belirtilir. Üç BFF adapteri için S1 ve S2 verisini doğrudan REST ile karşılaştıran ön kontrol hazır. Bu kontrol gerçekleşen çağrı sayısı ve servis içi sürenin bağımsız doğrulamasını ikame etmez. S11 ölçümüne geçmeden önce aynı iş, trace ve dış zaman sınırı belgelenir.

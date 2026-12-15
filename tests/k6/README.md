@@ -227,3 +227,11 @@ campaign.mjs için plan komutunun sonuna yalnız ortam kabulünden sonra ortam J
 Aynı dosya ve etiketle tekrar çalıştırıldığında results altındaki JSONL günlüğü taranır. verified satırları ham dosya ve özet parmak izi, ortam, kimlik, zaman aralığı ve toparlanma yeniden doğrulanarak atlanır. failed ve invalid satırları korunur. Önceki geçerli koşular yeniden yazılmaz. Bir süreç kesilirse campaign.lock ve .pending dosyaları devamı engelleyebilir. Çalışan süreç ve yarım denemenin kanıtları incelenmeden kilit kaldırılmamalıdır. Farklı ortam dosyaları arasında kayıt aktarılmaz. Kampanya tamamlandığında report.mjs seçili geçerli klasörler üzerinde otomatik çalışır.
 
 group-* altındaki metrics.md ve grafikler koşu bazındadır. scale-* grafikleri aynı ortamda üç geçerli tekrarın medyanını kullanır. Ayrı seçimleri birleştirmek için report.mjs aracına yalnız ilgili doğrulanmış klasörleri verin. Kaynak maliyetleri yaklaşık olup zaman kapsamı %90'ın altındaysa veya ardışık aralık 20 saniyeyi aşıyorsa hesaplanmaz. Rapor klasörünü her üretimde yenileyin.
+
+## 15 Aralık • dağıtım ve BFF ön kontrolü
+
+Depo kökünde `git fetch origin main` ile uzak referansı güncelleyin. `node tests/k6/verify-deployment.mjs --bff` yerelde 8081 üzerinden sürüm, readiness ve veri kimliğini, 8085 üzerinden PatientService sağlığını, 9090 üzerinden üç izleme hedefini kontrol eder. Mevcut seed 4912026, sayılar 1000/10080/100800 ve sabit SHA-256 ile full doğrulama kaydı gerekir. Bu kontrol veritabanını yeniden taramaz. Onaylı veri değişirse beklenen değer ve test gözden geçirilmelidir.
+
+Sürüm origin/main ile eşleşirse --bff ayrıca S1 ve S2 için 8080 doğrudan REST yanıtlarını 8085 üzerinden REST, GraphQL ve gRPC ile alınan yanıtlarla karşılaştırır. BFF critical alanını isCritical ile eşler. Mesaj boyut birimini, kimlikleri, değerleri ve sıralamayı denetler. Hasta içerikleri dosyaya yazılmaz. Çıkış 2 eksik ön koşul, 0 smoke aşamasına hazır anlamına gelir. Resmî yük izni vermez. QA ve backend SHA farklı olabilir. Sürüm onayı kampanya kaydında ayrıca gereklidir.
+
+QA smoke betiği HTTP modlarında lab.proto açmaz. grpc/all modlarında CommonProto dizini okunabilir olmalı ve konteyner ağında GRPC_URL doğru servisi göstermelidir. #64'te incelenen REST komutu üç protokolü kapsamıyor. Gerçek dağıtım değişince host üzerinden run.ps1 -Mode smoke -Protocol all ile yeniden doğrulayın.

@@ -36,3 +36,7 @@
 S9 pilotundaki geçici 3 iterasyon/s, k6 sabit geliş hızını sınamak için seçildi. Doygunluk veya ortak final RPS değeri çıkarılamaz. S10 bağlantı kurulumu ısınma dışında izlenir. Sürekli bağlantıda ölçüm sırasında yeni bağlantı kurulmadıysa kurulum süresi eksik kalabilir. S5 deterministik dağılımı kısa örneklemlerde iki türün de görülmesi için 100 konum üzerinde 21 adımla dolaşır. 21 ve 100 aralarında asaldır. Bir tam tur her konumu bir kez ziyaret eder. Kısmi turda gözlenen dağılım ham olay etiketlerinden raporlanır. Bu seçimler proje yöntemidir.
 
 [Ölçüm sözleşmesi ve ON/OFF kararı](QA-DENEY-KABULU.md) ile [rapor ve sunum taslağı](FINAL-RAPOR-VE-DEMO.md) kaynaklardaki genel önerileri YM491 kararlarından ayırır.
+
+## 15 Aralık • uygulama kanıtı
+
+[LabResultService Compose değişikliği](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/pull/58) GIT_SHA bilgisini build argümanı olarak geçirir. Değer verilmediğinde unknown kullanılabildiği için çalışma anındaki Actuator kimliği ayrıca denetlenir. [PatientService entegrasyonu](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/pull/62) S11 için ayrı BFF sağlık kontrolünü mümkün kılar. [DashboardResponse](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/blob/4f497f84a0073628c7045f3d0dc920b4df55518f/services/PatientService/src/main/java/com/benchmark/patient_service/dto/DashboardResponse.java) mesaj boyutunu ve ölçüm türünü ayrı verir. Bu alan gerçek ağ sayacını veya izole serileştirme süresini temsil etmez.

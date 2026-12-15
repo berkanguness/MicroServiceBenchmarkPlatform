@@ -33,3 +33,11 @@ Yerel YM-491-492 arşivindeki “1- 2026 Bahar Bilgilendirme” 15 Haziran tarih
 |G, T|3.3 / 10|İzleme maliyeti|Azra, Doruk|ON/OFF|Şablon ve hesap hazır|evidence.mjs, 30 satır|Doğrulanmış geçiş yok|Pilot ve mock veriyi dışla, beş çifti tamamla|P0|
 |İ|6|Arıza ve geri dönüş|Azra, servis sahipleri|S8a–d|Çevrimdışı hazırlık tamam|[Kabul sözleşmesi](QA-DENEY-KABULU.md) ve unit/evidence.test.mjs|Yetkili tatbikat|İki olay ailesinde bütünlük ve servis kanıtı|P0|
 |T|11–12|Rapor, devam ve izlenebilirlik|Azra|Tümü|Araçlar hazır|campaign.mjs, pilot-audit.mjs ve [rapor](FINAL-RAPOR-VE-DEMO.md)|Resmî kampanya doğrulaması|Temiz QA sürümü ve ortam onayıyla aşamalı çalıştır|P0|
+
+## 15 Aralık • güncel main ve QA ayrımı
+
+|Kaynak|Bölüm|Gereksinim|Sorumlu|Senaryo|Durum|Kanıt|Eksik|Çözüm ve kabul|Öncelik|
+|---|---|---|---|---|---|---|---|---|---|
+|G, T|3.1, 3.3 / 1–3|Compose ve sürüm|Doruk, Azra|Kurulum|Main kodu güncel|#58 ve #62 birleşti. 4f497f8 Compose altı servis tanımlıyor.|Yerel SHA 520fd2d ve PatientService yok|Onaylı kurulumda GIT_SHA ile derle, verify-deployment ve smoke çalıştır|P0|
+|G, T|3.2 İG1 / 5|Üç protokol, BFF|Berkan, Azra|S1, S2, S11|Route main'de var|DashboardController, üç istemci ve DTO karşılaştırma testleri|Canlı BFF eşleşmesi ve trace|Aynı S1/S2 yanıtlarını verify-deployment --bff ile karşılaştır, bağımsız zaman izini doğrula|P0|
+|G, T|3.2 İG3–5 / 4,9|Payload, UI, kaynaklar|Berkay, Aylin, Doruk|S7, S11|PR aşamasında|#60 eşdeğerlik ve Protobuf boyutu, #63 frontend, #64 k6 ve limitler|Hedef sürüme alınma ve çalıştırma|#64 REST smoke kapsamını üç protokolden ayrı tut. S7 için üç limit hâlâ gerekli.|P0|

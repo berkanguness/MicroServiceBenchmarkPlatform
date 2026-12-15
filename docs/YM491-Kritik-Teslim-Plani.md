@@ -98,3 +98,13 @@ Eğer koordinatörün belirttiği T bu takvimden daha erkense, önce P0/P1 karar
 6. Projeye özgü QA gereksinim/ilerleme durumu: bu depodaki [`docs/qa/DOGRULAMA.md`](qa/DOGRULAMA.md) ve [`docs/qa/DENEY-PLANI.md`](qa/DENEY-PLANI.md). Bu kayıtlar resmi ders takvimi değildir.
 
 Rev.2 Gereksinim Analiz Belgesi, Rev.2 Talimat Şablonu ve güncel ilerleme raporunun yerel kaynakları önceki QA doğrulama kaydında belirtilmiştir; bunların güncel kopyaları bu depoda sürümlenmediği için nihai teslim öncesinde ekip tarafından tekrar kontrol edilip sürüm/tarih bilgileri kayıt altına alınmalıdır.
+
+## 15 Aralık doğrulanmış güncelleme
+
+- [#58](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/pull/58) ve [#62](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/pull/62) main'e alındı. Doruk'un LabResultService sürüm aktarımı ve PatientService Compose tanımı mevcut. main 4f497f8 için altı servis listelendi. Yerel çalışan sistem önceki beş servisli kurulum. Doruk'tan aynı düzeltme tekrar istenmeyecek.
+- #60, #63, #64 ve #65 inceleme anında açık. Bu çalışmalara dayanarak nihai veri, frontend veya kaynak kabulü verilmedi. Berkay tam veri ve Hikari kanıtını, Berkan BFF eşdeğerliği ve trace kayıtlarını, Doruk onaylı imaj ve limitleri, Aylin ekran ve uçtan uca demo akışını sağlamalı.
+- Azra'nın S3, S5, S9 üç protokol pilotları ve izole k6 durdurma kontrolü doğrulandı. Güncel [pilot kanıtı](qa/DOGRULAMA.md) ve [kabul koşulları](qa/QA-DENEY-KABULU.md) esas alınır. Yeni sürümün canlı kontrolü henüz geçmedi.
+
+### Günlük sıra • 21 Aralık planlama hedefi
+
+15 Aralık QA doğrulama ve devir. 16 Aralık onaylı sürüm, seed, BFF ve smoke. 17 Aralık eşdeğer S1/S2/S2b ve güvenli alt basamaklar. 18 Aralık izin varsa 200 VU, ardından yeterli kapasite varsa 500 ve spike. 19 Aralık izleme çiftleri, izole tatbikat ve hazır ekler. 20 Aralık geçerli tekrarlar, grafikler, UI provası ve rapor. 21 Aralık kayıt denetimi ve teslim. Ön koşul gecikirse eksik ölçümler raporlanır, kullanıcı kararı olmadan kapsam azaltılmaz.

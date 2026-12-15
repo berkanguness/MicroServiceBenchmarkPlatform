@@ -113,3 +113,10 @@ Final suite komutu yalnız planı gösterir; `-Execute` kullanmayın. Güncel, d
 - Final ekip teslimleri, ortam kurulumu ve rapor/demo işleri için kabaca **3–5 iş günü veya daha fazla** ayırın. Ekip değişiklikleri ve aktif ders teslim tarihi yazılı teyit edilmeden bu takvim garanti değildir. 21 Aralık hedefini resmi takvim olarak sunmayın.
 
 PR #61 açık bırakılmalı; `main` merge veya push hedefi değildir. Yeni benchmarkı başlatmadan önce bu devir belgesini ve PR branch durumunu okuyup kullanıcının kota talimatını gözetin.
+
+## 15 Aralık 2026 • önceki durum satırlarını güncelleyen devir
+
+- QA tabanı 7706c9f, PR #61 açık. main 4f497f8, yerel LabResultService 520fd2d. #58 sürüm aktarımı ve #62 PatientService kurulum kodu main'de. Aynı talebi tekrar açmayın. QA dalında main'e ait yeni Compose tanımlarının bulunmaması beklenir. Önceki “route yok” tespiti güncel main için geçerli değildir.
+- [Gereksinim matrisi](GEREKSINIM-IZLENEBILIRLIK-MATRISI.md), [kaynak incelemesi](BENCHMARK-ARASTIRMA-VE-KAYNAKLAR.md), [deney sözleşmesi](QA-DENEY-KABULU.md), [rapor ve demo taslağı](FINAL-RAPOR-VE-DEMO.md) oluşturuldu. [Doğrulamada](DOGRULAMA.md) 15 kabul edilen pilot ve 2 dışlanan deneme kayıtlı. S3, S5, S9 ve S10'un eski sürümdeki kısa pilotları tamam. Resmî ölçüm 0/18.
+- Yeni ortama geçişte çalışan servisleri veya volume'leri izinsiz değiştirmeyin. Onaylı ve yeterli kapasitede ortamda build sırasında GIT_SHA tam olmalı. Önce verify-deployment.mjs --bff, sonra üç protokollü smoke, tam veri kontrolü ve aynı SHA'ya ait kanıt arşivi gerekir. #64 incelenen REST komutunda yalnız tests/k6 bağlanıyor. QA smoke HTTP modunda artık proto dosyası aramıyor. gRPC için ayrıca CommonProto dizini ve doğru adres gerekir.
+- Sonraki iş S1 vital kararını, Hikari baskısını, izleme geçişini ve gerçek ortam kabulünü tamamlamak. S9 final hızı belirlenmedi. 500 VU ve arıza enjeksiyonu izinleri yok. PR'ı birleştirmeyin.
