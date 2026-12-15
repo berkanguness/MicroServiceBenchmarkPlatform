@@ -1,5 +1,10 @@
 # QA doğrulama kayıtları
 
+> **15 Aralık 2026 • Yerel çalışma kararı.** Docker Desktop ve Compose aynı bilgisayarda localhost üzerinden çalışır. Eski adres bekleme kayıtları tarihçedir. Ortam kabulü yerel kaynak, sürüm, veri ve yöntem kontrolüdür. IP veya uzak sunucu teslimi gerekmez.
+>
+> QA görevi, main sürümünden yerel PatientService (8085) ve LabResultService (8080, 8081, 9091) kurmak, mevcut PostgreSQL verisini korumak, Prometheus, cAdvisor ve Grafana ile doğrulamaktır. PatientService main'de hazırdır. Ekipten yalnız eksik sözleşme, özellik ve ölçüm desteği beklenir. Aynı makinedeki yük üreticisi kaynak rekabeti yaratabilir. RAM, paging, CPU ve düşen iterasyonları kaydetmeden kapasite sonucu çıkarmayın. Resmî deney izinleri geçerlidir.
+
+
 ## Kaynak guard'ı, final suite ve raporlama — 14 Aralık 2026
 
 ### Uygulama ve doğrulama
@@ -252,7 +257,7 @@ node tests/k6/unit/runtime-check.mjs <k6-exe-yolu>
 
 ## İlk gerçek koşu
 
-Berkay hazır REST sürümünü, Doruk erişilebilir ortam adresini bildirdikten sonra `tests/k6/README.md` içindeki REST smoke komutu çalıştırılır. Çıkan bulgular kaydedilir; hatalar giderilmeden karşılaştırmalı performans sonucuna geçilmez. Güncel ortam teslim günü ekip görüşmesinde kesinleştirilecektir.
+Güncel işlem sırası yerel Compose kontrolü, sürüm ve veri doğrulaması, ardından izinli smoke ve eşdeğerlik testleridir.
 
 
 ## 21 Kasım ön kontrol düzeltmesi

@@ -1,5 +1,10 @@
 # QA deney planı — 1 Aralık 2026
 
+> **15 Aralık 2026 • Yerel çalışma kararı.** Docker Desktop ve Compose aynı bilgisayarda localhost üzerinden çalışır. Eski adres bekleme kayıtları tarihçedir. Ortam kabulü yerel kaynak, sürüm, veri ve yöntem kontrolüdür. IP veya uzak sunucu teslimi gerekmez.
+>
+> QA görevi, main sürümünden yerel PatientService (8085) ve LabResultService (8080, 8081, 9091) kurmak, mevcut PostgreSQL verisini korumak, Prometheus, cAdvisor ve Grafana ile doğrulamaktır. PatientService main'de hazırdır. Ekipten yalnız eksik sözleşme, özellik ve ölçüm desteği beklenir. Aynı makinedeki yük üreticisi kaynak rekabeti yaratabilir. RAM, paging, CPU ve düşen iterasyonları kaydetmeden kapasite sonucu çıkarmayın. Resmî deney izinleri geçerlidir.
+
+
 Durum: ekip görüşmesine sunulan öneri. Aşağıdaki öneri değerler onaylanmış deney koşulları değildir; backend benchmark sonucu üretilmedi. Takip: #29, #31, #32, #33.
 
 ## Sabit kapsam ve ölçüm sınırı
@@ -28,7 +33,7 @@ S1'in resmî 200/120 profili değiştirilmez. Diğer öneriler kabul edilmeden e
 
 ## Çalıştırma sırası ve giriş kapıları
 
-1. Servis adresi ve tam commit alınır. Wrapper yerel HEAD ile uygulama SHA'sını karşılaştırdığı için ölçüm checkout'u birleşik servis/test sürümü olmalıdır; farklı sürümle kapı atlanmaz.
+1. Yerel origin/main sürümünü ve QA HEAD değerini ayrı kaydet. LabResultService tarafından bildirilen SHA, seçilen backend ile eşleşmelidir.
 2. Seed ve full verification kanıtı, readiness UP ve ortam bilgisi kaydedilir. environment.example.json içindeki null alanlar tahminle doldurulmaz.
 3. Önce REST smoke; GraphQL geldikçe iki protokol eşdeğerliği. gRPC adaptörü ve istemcisi hazır olunca üçlü eşdeğerlik. Boş/olmayan/geçersiz hasta kontrolleri ölçüm koşularından ayrı.
 4. Kısa shakedown; benchmark tablosuna eklenmez.

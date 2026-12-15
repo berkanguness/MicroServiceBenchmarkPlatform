@@ -1,5 +1,10 @@
 # YM491 gereksinim izlenebilirliği • 14 Aralık 2026
 
+> **15 Aralık 2026 • Yerel çalışma kararı.** Docker Desktop ve Compose aynı bilgisayarda localhost üzerinden çalışır. Eski adres bekleme kayıtları tarihçedir. Ortam kabulü yerel kaynak, sürüm, veri ve yöntem kontrolüdür. IP veya uzak sunucu teslimi gerekmez.
+>
+> QA görevi, main sürümünden yerel PatientService (8085) ve LabResultService (8080, 8081, 9091) kurmak, mevcut PostgreSQL verisini korumak, Prometheus, cAdvisor ve Grafana ile doğrulamaktır. PatientService main'de hazırdır. Ekipten yalnız eksik sözleşme, özellik ve ölçüm desteği beklenir. Aynı makinedeki yük üreticisi kaynak rekabeti yaratabilir. RAM, paging, CPU ve düşen iterasyonları kaydetmeden kapasite sonucu çıkarmayın. Resmî deney izinleri geçerlidir.
+
+
 G = Gereksinim Analiz Belgesi Rev.2, T = Talimat Rev.2 (adım), İ = İlerleme Raporu (Kasım). Kaynaklar yerel DOCX asıllarıdır. P0 teslim gereği veya güvenlik kapısı, P1 ek araştırma. Durum QA dalına aittir. [Pilot kayıtları](DOGRULAMA.md) ve [deney yöntemi](DENEY-PLANI.md) birlikte okunmalıdır. Hiçbir satır resmî performans sonucu değildir.
 
 |Kaynak|Bölüm|Gereksinim|Sorumlu|Senaryo|Durum|Kanıt|Eksik|Çözüm ve kabul|Öncelik|
