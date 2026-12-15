@@ -307,3 +307,9 @@ Kaynak sütunları ölçüm sırasındaki kısa host örnekleridir. Tek örnek s
 ### 15 Aralık regresyonu
 
 Node seri paket 57/57, mock 11/11. İlk 7 kontrolün ardından kaynak baskısı nedeniyle sekizinci k6 alt süreci elle durduruldu. Kararlı pencere bulamayan ilk yeniden başlatma yük üretmedi. Üç kararlı örnekten sonra yalnız kalan 4 kontrol geçti. GraphQL hata örneklerinde beklenen çıkış 99 doğrulandı. PowerShell ve JS ayrıştırma geçti. k6 inspect 15 yük ve 5 smoke profili geçti. HTTP smoke modları erişilemeyen PROTO_DIR ile de açıldı. Plan-only doğrudan 48/156/156, dış şablon 174 satır. Testler, live yeni main ve resmî kampanya kabulü sağlamaz. Sonradan görülen paging dalgalanmaları nedeniyle bu cihaz için yüksek yük izni önerilmiyor.
+
+## 15 Aralık 2026 • ikinci denetim
+
+QA başlangıcı a0b550c. Seri Node regresyonu 61/61 geçti. S8 fazları bellek içi k6 çalıştırmasında 8/8, k6 inspect yük 18/18 ve smoke 5/5. PowerShell 5.1 ve 7.6.9 ayrıştırma ve plan kontrolü geçti. Önceki 57/57 ve mock 11/11 tarihsel kayıttır. Mock tekrarlanmadı. 17 eski pilot rapor filtresinde 17 dışlama ve 0 resmî grup. Önceki 15 kabul edilen pilotun 8.541/8.541 işlemi korunuyor.
+
+Main Compose altı servis tanımlıyor. Yerelde beş servis, 520fd2d ve seed 4912026 için 1.000/10.080/100.800 ve beklenen checksum bildirildi. Üç hedef, yedi seri ve Grafana erişilebilir. Sürüm, PatientService health ve konteyner kontrolleri başarısız. Eski 44/44 yeni sürümü doğrulamaz. 985 MB boş bellek ve önceki paging baskısı nedeniyle canlı yük yok. Yeni hazırlık ve kesinti kurtarma akışının onaylı ortamda uçtan uca kabulü bekliyor.

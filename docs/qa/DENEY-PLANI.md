@@ -210,3 +210,30 @@ Tüm satırlarda resmî ölçüm bekliyor. Harici kontrollerin girdisi sahibi ta
 S10 REST, GraphQL ve gRPC için reuse/fresh kısa pilotlarının altısı da eski backend'de tamamlandı. gRPC fresh kodunda bağlantı kapatma fonksiyonunun eksik içe aktarımı düzeltildi. gRPC fresh sırasında tek yük örneğinde belirgin paging görüldü. Sonuçlar [pilot tablosundadır](DOGRULAMA.md). Nihai koşuda ağ ve bağlantı maliyetini ayrı inceleyin.
 
 S11 için main'deki /api/bff/patients/{patientId}/lab yolunda protocol ve scenario açıkça gönderilir. Varsayılan senaryo S2 olduğundan S1 mutlaka belirtilir. Üç BFF adapteri için S1 ve S2 verisini doğrudan REST ile karşılaştıran ön kontrol hazır. Bu kontrol gerçekleşen çağrı sayısı ve servis içi sürenin bağımsız doğrulamasını ikame etmez. S11 ölçümüne geçmeden önce aynı iş, trace ve dış zaman sınırı belgelenir.
+
+## 15 Aralık 2026 • ikinci denetim
+
+Bu tablo önceki durum kayıtlarını günceller. 18 satırın her biri için hedef 4f497f8 üzerinde Azra'nın doğrulaması **yok**, resmî kabul **yok**. Yürütücü olan satırlarda dahi izin ve hazırlık kapısı kapalı. Harici satırlarda yalnız kanıt denetimi ve özet otomatik. Türetilen satırlar ek tekrar değildir.
+
+|Senaryo|Kod ve otomasyon|Mevcut kanıt|Teslim ve ardından QA işlemi|
+|---|---|---|---|
+|S1|k6, üç protokol|Önceki pilot|Berkan ve ekip vital kapsamını kararlaştırsın, özeti vital yerine saymadan sözleşmeyi sınayın|
+|S2|k6, tam yanıt|Eski pilot|Berkay tam seed, 100 × 10 alan ve sıra kontrolü|
+|S2b|k6, GraphQL|Eski pilot|Berkay aynı veri, S2 projeksiyon eşleştirmesi|
+|S3|k6, karma|Kısa pilot|Ortam, gerçekleşen iki işlem oranı|
+|S4|k6, artan basamak|Eski pilot|Doruk kapasite, düşük basamaklar geçince üst sınır izni|
+|S5|k6, oran|Kısa pilot|Ekip oranı, ham dağılım kontrolü|
+|S6|Harici cache|Mock|Backend kontrollü sıfırlama, hit/miss doğrulaması|
+|S7|Harici boyut|Mock|Berkay üç boyut, aynı içerik ve bayt ölçümü|
+|S8|k6 fazları ve harici olay|Sentetik 8 faz|Doruk izolasyon ve olay kaydı, altı toparlanma penceresi|
+|S9|k6, açık model|3/s pilot|Ekip hız ve VU sınırı, düşen başlangıçlar|
+|S10|k6, bağlantı|Kısa pilot|Doruk bağlantı izi, yeni ve yeniden kullanılan kanalı doğrulama|
+|S11|Harici BFF|Mock|Berkan BFF, farklı izler ve aynı yanıt, eşli p95 farkı|
+|S12|Türetilen kaynaklar|Havuz gözlemi|Doruk ve backend SQL bekleme, JVM ve havuz zaman eşleme|
+|S13|Harici encode|Mock|Berkan ve Berkay ağsız aynı nesne, süre ve bayt|
+|S14|Harici yazma|Mock|Backend izole geçici yazma, geri alma sonrası hash|
+|S15|Harici ağ|Mock|Doruk üç gecikme, tolerans denetimi|
+|S16|Harici nested|Mock|Backend ortak sorgu, SQL ve çağrı izi|
+|S17|Türetilen verim|Birim kontrolü|Doruk sayaç kapsamı, CPU saniyesi/başarı|
+
+S4 düşük basamaktaki tüm tekrarlar önce tamamlanır. S10 ikinci tekrarda mod sırasını ters çevirir. Üç tekrarda sıra tam dengelenmez. Kaynak toparlanması ve veri başlangıcı kaydedilse bile aynı makinenin zaman etkisi kalabilir. İstek sayısı bağımsız tekrar sayısı olarak kullanılamaz.

@@ -120,3 +120,9 @@ PR #61 açık bırakılmalı; `main` merge veya push hedefi değildir. Yeni benc
 - [Gereksinim matrisi](GEREKSINIM-IZLENEBILIRLIK-MATRISI.md), [kaynak incelemesi](BENCHMARK-ARASTIRMA-VE-KAYNAKLAR.md), [deney sözleşmesi](QA-DENEY-KABULU.md), [rapor ve demo taslağı](FINAL-RAPOR-VE-DEMO.md) oluşturuldu. [Doğrulamada](DOGRULAMA.md) 15 kabul edilen pilot ve 2 dışlanan deneme kayıtlı. S3, S5, S9 ve S10'un eski sürümdeki kısa pilotları tamam. Resmî ölçüm 0/18.
 - Yeni ortama geçişte çalışan servisleri veya volume'leri izinsiz değiştirmeyin. Onaylı ve yeterli kapasitede ortamda build sırasında GIT_SHA tam olmalı. Önce verify-deployment.mjs --bff, sonra üç protokollü smoke, tam veri kontrolü ve aynı SHA'ya ait kanıt arşivi gerekir. #64 incelenen REST komutunda yalnız tests/k6 bağlanıyor. QA smoke HTTP modunda artık proto dosyası aramıyor. gRPC için ayrıca CommonProto dizini ve doğru adres gerekir.
 - Sonraki iş S1 vital kararını, Hikari baskısını, izleme geçişini ve gerçek ortam kabulünü tamamlamak. S9 final hızı belirlenmedi. 500 VU ve arıza enjeksiyonu izinleri yok. PR'ı birleştirmeyin.
+
+## 15 Aralık 2026 • ikinci denetim
+
+Önceki 294 satır tahmininin yerine 96/204/330 planını kullanın. Denetim başlangıcı a0b550c, main 4f497f8. PR #61 açık, bağımsız inceleme gerekiyor. #58 ve #62 birleşti. #59 ve #65 ortam örnekleri, #60 eşdeğerlik ve boyut, #63 arayüz/proxy ve buna bağlı #64 REST smoke ve limitler açık. #64 tek başına üç protokol kabulü sağlamaz.
+
+[Çalıştırma rehberindeki](../../tests/k6/README.md) --template ile yalnız taslak oluşturun. Docker image ID yerel yapılandırma özetidir, registry manifest digest yerine kullanmayın. Ekip kaydı ve temiz SHA ile --prepare, yalnız izinli satır için --execute kullanın. Kesintide süreçleri kontrol edip --recover ile kayıtları uzlaştırın. Onay dosyası ekip kararının yerel kaydıdır, imzayı veya yetkiyi doğrulamaz. Yeni kurulum bu cihazda yapılmadı. Ham çıktı ve onay dosyası results altında yerel kalır.

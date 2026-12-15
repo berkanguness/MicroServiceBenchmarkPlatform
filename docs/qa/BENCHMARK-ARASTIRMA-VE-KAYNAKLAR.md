@@ -40,3 +40,9 @@ S9 pilotundaki geçici 3 iterasyon/s, k6 sabit geliş hızını sınamak için s
 ## 15 Aralık • uygulama kanıtı
 
 [LabResultService Compose değişikliği](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/pull/58) GIT_SHA bilgisini build argümanı olarak geçirir. Değer verilmediğinde unknown kullanılabildiği için çalışma anındaki Actuator kimliği ayrıca denetlenir. [PatientService entegrasyonu](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/pull/62) S11 için ayrı BFF sağlık kontrolünü mümkün kılar. [DashboardResponse](https://github.com/berkanguness/MicroServiceBenchmarkPlatform/blob/4f497f84a0073628c7045f3d0dc920b4df55518f/services/PatientService/src/main/java/com/benchmark/patient_service/dto/DashboardResponse.java) mesaj boyutunu ve ölçüm türünü ayrı verir. Bu alan gerçek ağ sayacını veya izole serileştirme süresini temsil etmez.
+
+## 15 Aralık 2026 • ikinci denetim
+
+[Śliwa ve Pańczyk (2021)](https://ph.pollub.pl/index.php/jcsi/article/view/2744) eş işlevli üç uygulamada k6 ile okuma ve ekleme sürelerini, işlem hacmini ve veri miktarını karşılaştırır. Bu, eş işlev ve ayrı bayt ölçümü için dayanak sağlar. [IEEE 10664091](https://ieeexplore.ieee.org/abstract/document/10664091) için yalnız özet incelendi. REST ve gRPC gecikmesinin görev ve ağ koşullarıyla birlikte ele alınması S15 için gerekçedir. Hiçbiri bu projenin protokol sıralamasını belirlemez.
+
+[k6 açık model](https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/) başlangıç hızını düzenler. S9'da ek uyku kullanmadan hedef, düşen başlangıç ve başarılı işlem hızını ayrı sunun. [gRPC performans rehberi](https://grpc.io/docs/guides/performance/) kanal yeniden kullanımını önerir. S10'da kanal ömrü kontrolü fiziksel bağlantı sayısını tek başına kanıtlamaz.

@@ -41,3 +41,7 @@ Yerel YM-491-492 arşivindeki “1- 2026 Bahar Bilgilendirme” 15 Haziran tarih
 |G, T|3.1, 3.3 / 1–3|Compose ve sürüm|Doruk, Azra|Kurulum|Main kodu güncel|#58 ve #62 birleşti. 4f497f8 Compose altı servis tanımlıyor.|Yerel SHA 520fd2d ve PatientService yok|Onaylı kurulumda GIT_SHA ile derle, verify-deployment ve smoke çalıştır|P0|
 |G, T|3.2 İG1 / 5|Üç protokol, BFF|Berkan, Azra|S1, S2, S11|Route main'de var|DashboardController, üç istemci ve DTO karşılaştırma testleri|Canlı BFF eşleşmesi ve trace|Aynı S1/S2 yanıtlarını verify-deployment --bff ile karşılaştır, bağımsız zaman izini doğrula|P0|
 |G, T|3.2 İG3–5 / 4,9|Payload, UI, kaynaklar|Berkay, Aylin, Doruk|S7, S11|PR aşamasında|#60 eşdeğerlik ve Protobuf boyutu, #63 frontend, #64 k6 ve limitler|Hedef sürüme alınma ve çalıştırma|#64 REST smoke kapsamını üç protokolden ayrı tut. S7 için üç limit hâlâ gerekli.|P0|
+
+## 15 Aralık 2026 • ikinci denetim
+
+[18 satırlık durum](DENEY-PLANI.md) ve [kanıtlar](DOGRULAMA.md) birlikte okunmalı. G 4.1 için vital kararını, 200 VU ve ısınma dışı 120 saniyeyi ayrıca doğrulayın. G 1.3 ve T 9 kapsamında izlemenin en çok %3 etkisi için birincil metriği önceden onaylatın. ON/OFF zamanları çakışırsa eşleştirmeyi reddedin. İlerleme Raporu kapsamındaki 18 hata deneyi için izolasyon ve izin hâlâ gerekli. #60 tek başına S13 encode süresini karşılamaz. S11 için iki farklı trace gerekir. Harici S6/S7/S11/S14/S15/S16 kayıtlarında p95, başarılı işlem/s ve hata oranı birlikte aranır.

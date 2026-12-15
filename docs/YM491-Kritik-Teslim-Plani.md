@@ -108,3 +108,15 @@ Rev.2 Gereksinim Analiz Belgesi, Rev.2 Talimat Şablonu ve güncel ilerleme rapo
 ### Günlük sıra • 21 Aralık planlama hedefi
 
 15 Aralık QA doğrulama ve devir. 16 Aralık onaylı sürüm, seed, BFF ve smoke. 17 Aralık eşdeğer S1/S2/S2b ve güvenli alt basamaklar. 18 Aralık izin varsa 200 VU, ardından yeterli kapasite varsa 500 ve spike. 19 Aralık izleme çiftleri, izole tatbikat ve hazır ekler. 20 Aralık geçerli tekrarlar, grafikler, UI provası ve rapor. 21 Aralık kayıt denetimi ve teslim. Ön koşul gecikirse eksik ölçümler raporlanır, kullanıcı kararı olmadan kapsam azaltılmaz.
+
+## 15 Aralık 2026 • ikinci denetim
+
+21 Aralık teyitsiz hedeftir. 16 Aralık ortam ve vital kararı, 17–18 çekirdek, 19 ek koşular, 20 analiz ve demo, 21 paket kontrolü hedeflenir. Güvenlik veya izin eksikse kapsam açığını bildirin. Başarısız denemeleri gizlemeyin.
+
+|Kümülatif plan|Yürütücü|Harici|Toplam|Otomatik ve harici tahmini süre|
+|---|---:|---:|---:|---|
+|Çekirdek|48|48|96|6 sa 42 dk – 9 sa 30 dk|
+|Önerilen|156|48|204|15 sa 35 dk – 20 sa 11 dk|
+|Tam|156|174|330|23 sa 59 dk – 30 sa 41 dk|
+
+Süreli satırlar 78/186/312. Satır başına 60–120 sn geçiş ve 18 olay için ayrı ayrı 5–10 dk varsayımı kullanıldı. Tekrar koşuları, ekip bekleme ve ek toparlanma hariç. Yürütücü sayısı izin verilen koşu sayısı değildir. Şu anda izinli resmî koşu yok. Aktif iş tahmini ortam 2–3, yürütme gözetimi 4–6, analiz 4–7 ve teslim 2–4 saat. Gözetim makine süresiyle örtüşebilir.

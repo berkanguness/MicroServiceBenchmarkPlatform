@@ -56,3 +56,46 @@ Kaynaklar [araştırma dosyası](BENCHMARK-ARASTIRMA-VE-KAYNAKLAR.md), Gereksini
 5. **3:05–4:00 · Güvenilirlik.** Kaynak korumasını, dışlanan koşu örneğini ve eşlenmiş izleme maliyetini açıkla. Sunumda neden p99, neden üç tekrar ve neden hata oranı sorularını yanıtla.
 
 **Yedek akış.** Ağ veya servis kesilirse yerel doğrulama kaydı ve planı aç. Kayıt tarihini ve ortam sınırlamasını sözlü belirt. Ekranda hasta bilgisi, erişim anahtarı veya kişisel dosya yolu gösterme.
+
+## Araştırma soruları ve önceden kaydedilecek hipotezler
+
+|Soru|Sıfır hipotezi|Karşılaştırma ve karar sınırı|
+|---|---|---|
+|Aynı işi yapan üç adaptörün kuyruk gecikmesi değişiyor mu?|Aynı yükte p95 değişmez.|S1 ve S2 için ayrı karşılaştırma. Tamamlanan ve başarısız işlem dağılımını birlikte göster.|
+|Seçili alanların etkisi var mı?|S2b ile S2 arasında gövde boyutu ve p95 farkı yoktur.|GraphQL içi eşlenmiş fark. Alan azaltmanın DB işini azalttığı varsayılmaz.|
+|Eşzamanlılık arttıkça kapasite nasıl değişiyor?|Aynı kullanıcı basamağında başarılı işlem/s protokole göre değişmez.|S4, aynı veri ve kaynaklar. Hata ve üretici sınırı gözlenirse kırılma noktasını belirsiz olarak işaretle.|
+|Bağlantı maliyeti ve BFF etkisi ayrılabiliyor mu?|Aynı protokolde fresh/reuse veya BFF/direct p95 farkı sıfırdır.|S10 ve S11 ayrı çiftler. TCP/TLS kurulumu, RPC ve dış uç sürelerinin sınırlarını kaydet.|
+|İzleme bütçeyi aşıyor mu?|İzleme etkisi için eşik kararı uygulanır.|Her protokolde beş çift. %3 karar yöntemi önceden onaylanır. Sınır yakınında tüm değerler ve belirsizlik gösterilir.|
+
+Bunlar tasarım hipotezleridir. Üç tekrarla anlamlılık testi veya evrensel üstünlük iddiası yapılmaz. Deney birimi bağımsız koşudur. Protokol sırasının üç tekrarda döndürülmesi sıra etkisini azaltır. Aynı JVM, cache ve disk durumunun taşınması bağımsızlığı zayıflatır. Recovery süresini, yeniden başlatma politikasını, önceki koşuyu ve başlangıç durumunu rapora ekle. Aynı run ID ile türetilen S12 ve S17 sonuçları ikinci tekrar sayılamaz.
+
+### Metrik seçimi ve yorum sınırları
+
+Medyan tipik kullanıcıyı, p90/p95/p99 dağılımın yavaş ucunu gösterir. p99 için örnek sayısını yaz. Az gözlemin üst yüzdeliğini kararlı bir özellik olarak sunma. Başarılı RPS iyi yanıtların hızını, toplam RPS ise hata yanıtlarını da kapsayan tamamlanma hızını verir. Timeout hata kümesinin alt kümesidir. Tamamlanmayan işlemler iki orana sıfır gecikme olarak eklenmez. Drop başlangıç fırsatını kaybetmektir. S9'un tüm koşu drop oranı ısınmayı içerir. S9 geliş hızı bir iterasyonun bir isteğe karşılık geldiği sınırda yorumlanır.
+
+Süre istemcide isteğin başlangıcından yanıtın alınmasına kadardır. Ağ, sunucu ve istemci kütüphanesinin içeride yaptığı işler bu sınırda kalabilir. HTTP gövde uzunluğu ile Protobuf mesaj uzunluğu ayrı, RX/TX toplamı ayrı raporlanır. Hikari bekleyen sayısı ve timeout artışıyla birlikte PostgreSQL CPU, kilit/bekleme ve sorgu sürelerini karşılaştır. GC sıçraması eşzamanlıysa JVM rakip açıklamadır. PostgreSQL iç sayaçları yoksa yalnız konteyner CPU/belleği ve havuz ilişkisi raporlanır. Gözlemsel ilişki nedenselliğe dönüştürülmez.
+
+### Sonuç tablosu kalıbı
+
+|Deney / protokol / tekrar|N ve başarısızlık|Ort. / medyan / p90 / p95 / p99 ms|Toplam ve başarılı RPS|Hata / timeout / drop|CPU s/başarı / tepe MiB|HTTP / Protobuf / RX+TX bayt|Kanıt|
+|---|---|---|---|---|---|---|---|
+|Onaylı seri bekleniyor|—|—|—|—|—|—|—|
+
+Grafiklerde X ekseni kullanıcı, geliş hızı veya faz olmalıdır. Birim ve örnek sayısı yazılır. Her tekrar noktası gösterilir. Üç tekrarın medyanı ve aralığı işaretlenir. Eşleşmeyen workload ve ortamlar ayrı grafiklere gider. Ölçülmeyen değerler boş bırakılır.
+
+### Azra'nın kişisel sunum metni
+
+“Ben Azra. Projede test otomasyonunu, deney tasarımını ve sonuç doğrulamasını üstlendim. İlk sorum üç arayüzün gerçekten aynı işi yapıp yapmadığıydı. Bu nedenle hasta, rapor ve laboratuvar kalemlerini alan alan karşılaştırıyoruz. Seçili GraphQL sorgusunu ayrıca ölçüyoruz. Aksi hâlde daha az veri taşımanın etkisini protokol farkı sanabiliriz.
+
+Şimdi bir koşunun hangi durumda kabul edildiğini göstereceğim. Önce uygulama sürümünü ve veri kümesini doğruluyoruz. Isınmayı ölçümden ayırıyoruz. Başarısız istekleri, eksik işlemleri ve makinenin kaynak durumunu birlikte inceliyoruz. Burada kaynak korumasının dışladığı bir kayıt var. İsteklerin tamamı başarılı olsa da sistem toparlanmadığı için bu kaydı karşılaştırmaya almıyoruz.
+
+Pilotlarımız test akışının çalıştığını gösteriyor. Nihai karşılaştırma için aynı ortamda bağımsız tekrarların tamamlanması gerekiyor. Sonuçları sunarken her sayıyı ilgili koşu kimliğiyle eşleştiriyoruz.”
+
+### Jüri için kısa cevaplar
+
+- **Neden tek ortalama yetmiyor?** Az sayıda çok uzun yanıtı gizleyebilir. Bu yüzden dağılımı, hata sayısını ve örnek hacmini birlikte gösteriyoruz.
+- **Neden 200 VU, 200 istek/s değil?** VU eşzamanlı kullanıcıdır. Her kullanıcının bir sonraki isteği yanıt süresine bağlıdır. Sabit geliş hızını S9 ile ayrı inceliyoruz.
+- **S1 gerçekten vital veri mi?** Mevcut pilot laboratuvar özeti kullanıyor. Vital kapsamı yazılı olarak çözülmeden ilgili gereksinimi kapatmıyoruz.
+- **İstemci darboğazını nasıl ayırt ettiniz?** Üretici CPU, paging, eksik iterasyon, hedefe erişim ve sunucu sayaçlarını aynı zaman aralığında inceliyoruz. Güvenli kapasite kanıtlanmamışsa sonuç geçersiz.
+- **gRPC daha küçükse daha hızlı mıdır?** Boyut, encode maliyeti, bağlantı ve servis yükü farklı etkiler yaratabilir. Boyuttan tek başına hız sonucu çıkmaz.
+- **Canlı sunumda backend yanıt vermezse?** Önceden saklanan sürüm, smoke ve dışlama kayıtlarını tarihleriyle gösterip plan-only çıktısını açacağım. Eksik resmî verileri açıkça belirteceğim.
