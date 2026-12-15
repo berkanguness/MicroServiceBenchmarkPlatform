@@ -1,7 +1,8 @@
 import { canonical, validate, patientId } from './lib/contract.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { inspectServices,inventoryIssues,telemetryIssues } from './lib/deployment.mjs';
+import { readFileSync,writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -11,6 +12,7 @@ export function equivalentBff(direct, bff, scenario, protocol) {
       !Number.isSafeInteger(bff.payloadBytes) || bff.payloadBytes <= 0 ||
       bff.payloadMeasure !== (protocol === 'grpc' ? 'protobuf-serialized-size' : 'utf8-http-body') ||
       !Array.isArray(bff.reports) || bff.reports.length !== (scenario==='S1'?1:100)) return false;
+  if (bff.reports.some(r=>!Array.isArray(r?.items) || r.items.some(i=>typeof i?.critical!=='boolean'))) return false;
   const reports=bff.reports.map(r=>({...r,items:r?.items?.map(({critical,...item})=>({...item,isCritical:critical}))}));
   const value={patient:bff.patient,...(scenario==='S1'?{latestReport:reports[0]}:{reports})};
   return validate(value,scenario) && isDeepStrictEqual(canonical(direct),canonical(value));
@@ -47,6 +49,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const inputs = await Promise.all(['8081/actuator/info','8081/actuator/health/readiness',
     '9090/api/v1/targets','8085/actuator/health'].map(get));
   const result = {...verifyDeployment(expected,...inputs),qaSha:git('rev-parse','HEAD'),checkedAt:new Date().toISOString()};
+  const approvalIndex=process.argv.indexOf('--approval');
+  const approval=approvalIndex<0?null:JSON.parse(readFileSync(process.argv[approvalIndex+1],'utf8').replace(/^\uFEFF/,''));
+  if(approvalIndex>=0 && (!approval || approval.qaSha!==result.qaSha || approval.backendSha!==expected ||
+      approval.dataset!==result.dataset || approval.approved!==true)) result.issues.push('approval-identity');
+  result.inventory=inspectServices();
+  result.issues.push(...inventoryIssues(result.inventory,approval));
+  const query='{__name__=~"hikaricp_connections_(active|pending)|jvm_memory_used_bytes|container_cpu_usage_seconds_total|container_memory_working_set_bytes|container_network_(receive|transmit)_bytes_total"}';
+  const metrics=await get('9090/api/v1/query?query='+encodeURIComponent(query));
+  result.missingTelemetry=telemetryIssues(metrics);
+  if(result.missingTelemetry.length) result.issues.push('telemetry');
+  const grafana=await get('3000/api/health');
+  if(grafana?.database!=='ok') result.issues.push('grafana');
+  result.readyForSmoke=result.issues.length===0;
   if (result.readyForSmoke && process.argv.includes('--bff')) {
     for (const scenario of ['S1','S2']) {
       const id=patientId(scenario);
@@ -62,6 +77,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const dir=join(root,'results');
   mkdirSync(dir,{recursive:true});
   writeFileSync(join(dir,'deployment-'+Date.now()+'.json'),JSON.stringify(result,null,2),{flag:'wx'});
-  console.log(result);
+  if (process.argv.includes('--template')) {
+    const template={
+      qaSha:result.qaSha,backendSha:expected,dataset:result.dataset,
+      approved:false,approvedBy:'',approvedAt:'',approvalRef:'',shakedownApproved:false,
+      allowed:[],profileApprovals:{},safetyApproved:false,highLoadApproved:false,
+      lowerLoadEvidence:'',generatorCapacityEvidence:'',equivalenceEvidence:'',fullVerificationEvidence:'',
+      s9:{rate:null,pre:null,max:null},cachePolicy:'',protocolOrder:'',repetition:3,monitoringMode:'',
+      imageDigests:{},resourceLimits:{}
+    };
+    for(const [name,item] of Object.entries(result.inventory)){
+      template.imageDigests[name]=item?.image??null;
+      template.resourceLimits[name]={memory:item?.memory??null,nanoCpus:item?.nanoCpus??null};
+    }
+    result.draft='approval-draft-'+Date.now()+'.json';
+    writeFileSync(join(dir,result.draft),JSON.stringify(template,null,2),{flag:'wx'});
+  }
+  console.log(JSON.stringify(result));
   if (!result.readyForSmoke) process.exitCode=2;
 }

@@ -10,7 +10,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $manifestPath = Join-Path $PSScriptRoot 'final-suite.json'
-$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $plan = @()
 for ($repetition = 1; $repetition -le [int]$manifest.repetitions; $repetition++) {
   $orderedProtocols = @($manifest.protocolOrderByRepetition[$repetition - 1])
@@ -186,7 +186,7 @@ if ($deferredRunCount -gt 0 -or @($plan | Where-Object { $_.status -ne 'configur
 if (!$EnvironmentRecord -or !(Test-Path -LiteralPath $EnvironmentRecord -PathType Leaf)) {
   throw '-Execute requires an existing verified -EnvironmentRecord.'
 }
-$environment = Get-Content -LiteralPath $EnvironmentRecord -Raw | ConvertFrom-Json
+$environment = Get-Content -LiteralPath $EnvironmentRecord -Raw -Encoding UTF8 | ConvertFrom-Json
 $approval = $environment.s8RecoveryApproval
 $approvalMatches = $approval -and
   $approval.approved -eq $true -and
@@ -257,7 +257,7 @@ foreach ($item in $plan) {
     Sort-Object CreationTime -Descending | Select-Object -First 1
   $run = $null
   if ($folder -and (Test-Path -LiteralPath (Join-Path $folder.FullName 'run.json'))) {
-    $run = Get-Content -LiteralPath (Join-Path $folder.FullName 'run.json') -Raw | ConvertFrom-Json
+    $run = Get-Content -LiteralPath (Join-Path $folder.FullName 'run.json') -Raw -Encoding UTF8 | ConvertFrom-Json
   }
   $record = [pscustomobject]@{
     suiteId = $suiteId

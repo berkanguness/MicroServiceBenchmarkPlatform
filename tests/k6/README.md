@@ -235,3 +235,29 @@ Depo kökünde `git fetch origin main` ile uzak referansı güncelleyin. `node t
 Sürüm origin/main ile eşleşirse --bff ayrıca S1 ve S2 için 8080 doğrudan REST yanıtlarını 8085 üzerinden REST, GraphQL ve gRPC ile alınan yanıtlarla karşılaştırır. BFF critical alanını isCritical ile eşler. Mesaj boyut birimini, kimlikleri, değerleri ve sıralamayı denetler. Hasta içerikleri dosyaya yazılmaz. Çıkış 2 eksik ön koşul, 0 smoke aşamasına hazır anlamına gelir. Resmî yük izni vermez. QA ve backend SHA farklı olabilir. Sürüm onayı kampanya kaydında ayrıca gereklidir.
 
 QA smoke betiği HTTP modlarında lab.proto açmaz. grpc/all modlarında CommonProto dizini okunabilir olmalı ve konteyner ağında GRPC_URL doğru servisi göstermelidir. #64'te incelenen REST komutu üç protokolü kapsamıyor. Gerçek dağıtım değişince host üzerinden run.ps1 -Mode smoke -Protocol all ile yeniden doğrulayın.
+
+## 15 Aralık teknik denetimi • geçerli çalışma sırası
+
+Aşağıdaki akış eski tekil resmî yük komutlarının yerini alır. Windows üzerinde Node, Git, Docker CLI, PowerShell 7 ve k6 v2.3.0 kullanılır. PowerShell 5.1 tekil ön kontrol için test edilir. Kampanya sürücüsü pwsh gerektirir. Proje kökünde ilk iki komut yerel servisleri salt okunur sorgular. Kurulum yapmaz.
+
+```powershell
+git fetch origin main
+node tests/k6/verify-deployment.mjs --template
+```
+
+Çıkış 2 ise issues alanına bakın. Bu durumda taslak yalnız teşhis içindir. Çalışan servislerde değişiklik yapmayın. Doğru sürüm hazır olduğunda komutu tekrarlayın. Yeni taslak tests/k6/results altında üretilir. Altı konteynerin Docker image ID değerleri yerel SHA-256 config digest değerleridir. Registry manifest digest ile karıştırmayın. resourceLimits içinde memory bayt, nanoCpus milyarda bir CPU birimidir. Sıfır sınırsız ayar anlamına gelebilir. Onay veren kişi gerçek cihaz, imaj, limit ve seed kanıtlarını kontrol etmelidir. Taslakta hiçbir onay otomatik verilmez. Ham ortam kayıtlarına parola veya token koymayın.
+
+Ekip onayı geldikten sonra temiz QA dalında onaylanan dosya yolunu aşağıdaki gibi kullanın. Yetkili kayıt QA ve backend SHA, cachePolicy, protocolOrder, repetition, monitoringMode, approvedBy, approvedAt, approvalRef, equivalenceEvidence ve fullVerificationEvidence içerir. approved ve shakedownApproved açıkça true, allowed seçilen etiketlerin dizisi olmalıdır. Örnekte S2 yalnız izinliyse çalıştırılır. İkinci komut gerçek yük üretir.
+
+```powershell
+node tests/k6/campaign.mjs core all tests/k6/results/approval.json --prepare
+node tests/k6/campaign.mjs core S2 tests/k6/results/approval.json --execute
+```
+
+Hazırlık aşaması altı servisi, Grafana sağlık durumunu, üç Prometheus hedefini, Hikari, JVM, CPU, bellek ve ağ serilerinin güncelliğini kontrol eder. Doğrudan REST ile BFF varyantlarını karşılaştırır, üç protokollü smoke ardından her protokolde S1 için 1 VU, 2 s ısınma, 10 s ölçüm, 250 ms bekleme kullanır. Sonuçlar yalnız hazırlık kanıtıdır. Her resmî satır öncesi ve sonrasında imaj, limit, sürüm ve restart bilgisi yeniden denetlenir. S8, 200/500 VU, spike ve soak için güvenlik kanıtı, ilgili profil izinleri ve gerekirse s8RecoveryApproval zorunludur. S9 hızı boş bırakılmıştır.
+
+Normal hatadan sonra aynı dosya ve seçimle --execute çağrısını yineleyin. Kampanya süreci aniden kapanmışsa önce ilişkili PowerShell, Docker ve k6 işlerinin bittiğini kontrol edin. Ardından `node tests/k6/campaign.mjs core all tests/k6/results/approval.json --recover` yalnız dosya durumunu uzlaştırır. Aktif kilit sahibi veya k6 varsa durur. Kayıtsız denemeyi interrupted işaretler. SHA veya dosya uyuşmuyorsa elle inceleme gerekir. Sonucu doğrulanmış bir deneme yeniden kullanılmadan önce ham veri ve kayıt parmak izi denetlenir. Bir onay dosyası değişirse yeni kampanya başlar.
+
+S6/S7/S11/S14/S15/S16 harici kayıtlarında ayrıca p95Ms, successfulRps ve 0–1 aralığında errorRate gerekir. S11 iki farklı traceId ile BFF p95 eksi doğrudan p95 farkını raporlar. Bu fark bağımsız serileştirme süresi değildir. İzleme çiftleri örtüşemez.
+
+`k6 run tests/k6/unit/phase-runtime.js` yalnız bellek içi sentetik metrik üretir. Servise istek göndermez. S8'in iki ana fazını ve altı toparlanma penceresini sınar.

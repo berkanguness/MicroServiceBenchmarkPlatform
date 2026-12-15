@@ -25,7 +25,7 @@ function Get-DockerNames {
   try {
     $names = @(& docker ps --format '{{.Names}}' 2>$null)
     if ($LASTEXITCODE -ne 0) { return @() }
-    return @($names | Where-Object { $_ -match '^lab-' })
+    return @($names | Where-Object { $_ -match '^lab-' -or $_ -eq 'patient-service' })
   } catch { return @() }
 }
 function Get-DockerSnapshot([string[]]$names) {
@@ -133,6 +133,7 @@ function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $proces
         }
       }
       $statsOutput = & docker stats --no-stream --format '{{json .}}' @names 2>$null
+      if ($LASTEXITCODE -ne 0) { throw 'Docker stats failed' }
       if ($LASTEXITCODE -eq 0) {
         foreach ($line in $statsOutput) {
           if ($line) { $sample.dockerStats += (ConvertFrom-Json $line) }
@@ -208,13 +209,13 @@ if ($official) {
   if ($LASTEXITCODE -ne 0 -or !$localSha) { throw 'Aktif depo Git SHA okunamadı.' }
   if ($TrialId) {
     if (!$EnvironmentRecord) { throw 'Missing approval' }
-    $verified = Get-Content -LiteralPath $EnvironmentRecord -Raw | ConvertFrom-Json
+    $verified = Get-Content -LiteralPath $EnvironmentRecord -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($verified.qaSha -ne $localSha -or $verified.backendSha -ne $sha -or $verified.dataset -ne $checksum -or $verified.approved -ne $true -or !$verified.approvalRef -or $sha.Length -ne 40) { throw 'Campaign identity mismatch' }
   } elseif (!$localSha.StartsWith($sha, [StringComparison]::OrdinalIgnoreCase) -and !$sha.StartsWith($localSha, [StringComparison]::OrdinalIgnoreCase)) {
     throw "Git SHA uyuşmazlığı: depo=$localSha actuator=$sha"
   }
   if (!$EnvironmentRecord) { throw 'Doruk ile hazırlanan ortam kaydını -EnvironmentRecord ile verin.' }
-  $environment = Get-Content -LiteralPath $EnvironmentRecord -Raw | ConvertFrom-Json
+  $environment = Get-Content -LiteralPath $EnvironmentRecord -Raw -Encoding UTF8 | ConvertFrom-Json
   foreach ($key in @('resourceLimits','imageDigests','cachePolicy','protocolOrder','repetition','monitoringMode','equivalenceEvidence','fullVerificationEvidence')) {
     if (!$environment.$key) { throw "Ortam kaydında eksik: $key" }
   }
@@ -237,7 +238,8 @@ if ($official) {
       throw 'S8 resmi koşusu için deney parametreleriyle eşleşen, tarihli ekip onayı ortam kaydında bulunmalı.'
     }
   }
-  Save-Json (Join-Path $out 'environment.json') $environment
+  # Preserve the exact UTF-8 bytes approved by the team. PowerShell may reformat timestamps.
+  [IO.File]::Copy((Resolve-Path -LiteralPath $EnvironmentRecord).Path,(Join-Path $out 'environment.json'))
   # Use .NET directly: a child Windows PowerShell can inherit a PSModulePath
   # without the Utility module containing Get-FileHash. Hash the saved bytes.
   $sha256 = [System.Security.Cryptography.SHA256]::Create()
@@ -277,13 +279,22 @@ if ($official) {
 $version = (& $K6 version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'k6 version komutu başarısız.' }
 $protoDir = (Resolve-Path (Join-Path $PSScriptRoot '..\..\services\CommonProto\src\main\proto')).Path
+if ($official) {
+  if ($environment.approved -isnot [bool] -or !$environment.approved -or !$environment.approvalRef -or !$environment.approvedBy -or !$environment.approvedAt) {
+    throw 'Dated team approval required before official load'
+  }
+  if (($profile -in @('s1-200','spike','high','s8') -or [int]$env:VUS -ge 200 -or [int]$env:MAX_VUS -ge 200 -or [int]$env:DURATION_SECONDS -gt 120) -and
+      ($environment.safetyApproved -isnot [bool] -or !$environment.safetyApproved -or !$environment.lowerLoadEvidence)) { throw 'Safety evidence required' }
+  if ($profile -in @('high','spike') -and ($environment.highLoadApproved -isnot [bool] -or !$environment.highLoadApproved -or !$environment.generatorCapacityEvidence)) { throw 'High load not approved' }
+  if (!$TrialId) { throw 'Official measurements require campaign.mjs and verified preparation' }
+}
 if ($official -and $Protocol -eq 'grpc') {
   $preflightSummary = Join-Path $out 'preflight-grpc-summary.json'
   $preflightArgs = @('run','-e','PROTOCOL=grpc','-e','PREFLIGHT_ONLY=yes','-e',"GRPC_URL=$GrpcUrl",
     '-e',"PROTO_DIR=$protoDir",'-e',"SUMMARY_PATH=$preflightSummary",(Join-Path $PSScriptRoot 'smoke.js'))
   & $K6 @preflightArgs 2>&1 | Tee-Object -FilePath (Join-Path $out 'preflight-grpc.log')
   if ($LASTEXITCODE -ne 0) { throw 'gRPC S1 sözleşme ön kontrolü başarısız.' }
-  $preflight = Get-Content -LiteralPath $preflightSummary -Raw | ConvertFrom-Json
+  $preflight = Get-Content -LiteralPath $preflightSummary -Raw -Encoding UTF8 | ConvertFrom-Json
   if ($preflight.data.metrics.checks.values.rate -ne 1) { throw 'gRPC S1 sözleşme ön kontrolü geçmedi.' }
 }
 $arguments = @('run','--out',"json=$(Join-Path $out 'raw.json')",'-e',"PROFILE=$profile",'-e',"EVIDENCE=$Evidence",'-e',"RUN_ID=$runId",'-e',"PROTOCOL=$Protocol",'-e',"BASE_URL=$BaseUrl",'-e',"SUMMARY_PATH=$(Join-Path $out 'summary.json')")
@@ -304,6 +315,15 @@ $resourceSamples = @()
 $recoveryAlert = $null
 $k6StartedAt = $null
 try {
+  if ($Mode -eq 'smoke' -and $TrialId) {
+    $names = @(Get-DockerNames)
+    $checks = @()
+    for ($i=0; $i -lt 3; $i++) {
+      $checks += Get-ResourceSample 'preflight' $names @{} $null $ManagementUrl $PrometheusUrl
+      if ($i -lt 2) { Start-Sleep -Seconds 5 }
+    }
+    if (!(Test-ResourceStabilityWindow -Samples $checks)) { throw 'Unsafe preparation window' }
+  }
   if ($Mode -eq 'load') {
     $containerNames = @(Get-DockerNames)
     $baseline = @{}
@@ -359,8 +379,12 @@ try {
     $stderrTask = $k6Process.StandardError.ReadToEndAsync()
     $script:PreviousK6Sample = @{ timestamp=$k6StartedAt; cpuSeconds=0 }
     try {
+      $nextSample = $k6StartedAt
       while (!$k6Process.HasExited) {
-        Start-Sleep -Seconds 5
+        $nextSample = $nextSample.AddSeconds(5)
+        $delay = [math]::Max(0, [int]($nextSample - (Get-Date)).TotalMilliseconds)
+        if ($delay -gt 0 -and $k6Process.WaitForExit($delay)) { break }
+        if ((Get-Date) -gt $nextSample.AddSeconds(5)) { $nextSample = Get-Date }
         $k6Process.Refresh()
         if ($k6Process.HasExited) { break }
         $samplePhase = 'load'
@@ -388,9 +412,9 @@ try {
       }
     } catch {
       $safetyStop = [pscustomobject]@{ stop=$true; code='resource-monitor-error'; reason=$_.Exception.Message }
+      Stop-GuardedK6 $k6Process $safetyStop
       Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='load'; decision=$safetyStop; samples=$resourceSamples; limits=$guardLimits }
       $k6Process.Refresh()
-      Stop-GuardedK6 $k6Process $safetyStop
       $k6Process.WaitForExit()
     }
     $k6Process.WaitForExit()
@@ -422,7 +446,7 @@ try {
     $exit = $LASTEXITCODE
   }
   if ($Mode -eq 'load' -and $exit -eq 0) {
-    $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw | ConvertFrom-Json
+    $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($summary.status -ne 'completed') { $exit = 1 }
     if ($Pilot -and ($summary.config.official -or !$summary.config.pilot -or $summary.totalOperations -le 0 -or $summary.totalOperations -ne $summary.successfulOperations -or $summary.incompleteOperations -ne 0 -or $summary.droppedIterations -gt 0 -or ($profile -eq 'arrival-rate' -and $summary.startedOperations -ne $summary.scheduledMeasurementIterations))) { $exit = 1 }
     if ($official -and $profile -ne 's8') {
@@ -438,10 +462,10 @@ if ($Mode -eq 'load' -and $profile -eq 's8' -and (Test-Path -LiteralPath (Join-P
   & node (Join-Path $PSScriptRoot 's8-evaluate.mjs') (Join-Path $out 'summary.json') `
     (Join-Path $out 'run.json') (Join-Path $out 'resource-monitor.json') $evaluationPath
   if ($LASTEXITCODE -ne 0) { $exit = 1 }
-  $runRecord = Get-Content -LiteralPath (Join-Path $out 'run.json') -Raw | ConvertFrom-Json
-  $evaluation = Get-Content -LiteralPath $evaluationPath -Raw | ConvertFrom-Json
+  $runRecord = Get-Content -LiteralPath (Join-Path $out 'run.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+  $evaluation = Get-Content -LiteralPath $evaluationPath -Raw -Encoding UTF8 | ConvertFrom-Json
   if ($evaluation.evaluation.status -ne 'passed') { $exit = 1 }
-  $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw | ConvertFrom-Json
+  $summary = Get-Content -LiteralPath (Join-Path $out 'summary.json') -Raw -Encoding UTF8 | ConvertFrom-Json
   $summary | Add-Member -NotePropertyName s8Evaluation -NotePropertyValue $evaluation -Force
   Save-Json (Join-Path $out 'summary.json') $summary
   if ($official) {
