@@ -104,3 +104,12 @@ test('S10 summaries must identify the connection mode and retain the standard ru
   summary.config.connectionMode = 'unknown';
   assert.throws(() => validateSummary(summary), /connection settings/);
 });
+
+test('invalid timeout, drop counters and inverted latency quantiles fail validation',()=>{
+  for(const metric of [{qa_timeout_rate:{values:{rate:0.8}}},{dropped_iterations:{values:{count:3}}},
+    {qa_operation_ms:{values:{'p(90)':40,'p(95)':30,'p(99)':55}}}]){
+    const s=arrivalSummary();
+    Object.assign(s.data.metrics,metric);
+    assert.throws(()=>validateSummary(s));
+  }
+});

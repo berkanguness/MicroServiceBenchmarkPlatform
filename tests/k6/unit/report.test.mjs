@@ -17,13 +17,14 @@ test('report keeps run-level percentiles, variability, resource normalization an
     const runId = name;
     const p95 = name === 'rest-2' ? 12 : 10;
     const summary = {
-      runId, evidence: 'backend', status: 'completed', thresholdsPassed: true, incompleteOperations: 0,
+      schemaVersion: 2, startedOperations: 100, totalRps: 10, runId, evidence: 'backend', status: 'completed', thresholdsPassed: true, incompleteOperations: 0,
       totalOperations: 100, successfulOperations: 100, successfulRps: 10,
       gitSha: 'a'.repeat(40), datasetChecksum: 'b'.repeat(64), environmentRecordSha256: 'c'.repeat(64),
       k6Version: 'k6 v2.3.0',
       config: { official: true, scenario: 'S1', profile: 'capacity', vus: 50, seconds: 10, warmup: 5,
         pause: 0, timeout: '30s', stages: null, mix: null, protocol },
       data: { metrics: {
+        qa_operations:{values:{count:100}},qa_successes:{values:{count:100}},qa_http_response_body_bytes:{values:{avg:100}},
         qa_operation_ms: { values: { avg: 7, med: 6, 'p(90)': 9, 'p(95)': p95, 'p(99)': p95 + 2 } },
         qa_failure_rate: { values: { rate: 0 } },
       } },
@@ -61,9 +62,14 @@ test('report keeps run-level percentiles, variability, resource normalization an
     const mock = JSON.parse(readFileSync(join(dirs[0], 'summary.json'), 'utf8'));
     writeFileSync(join(mockDir, 'summary.json'), JSON.stringify({ ...mock, runId: 'mock', evidence: 'mock-only' }));
     writeFileSync(join(mockDir, 'run.json'), JSON.stringify({ runId: 'mock', exitCode: 0 }));
-    const result = spawnSync(process.execPath, [script, '--output-dir', output, ...dirs, failedDir, mockDir], { encoding: 'utf8' });
+    const wrong=join(tmp,'wrong-rate');
+    mkdirSync(wrong);
+    writeFileSync(join(wrong,'summary.json'),JSON.stringify({...mock,runId:'wrong-rate',totalRps:999}));
+    writeFileSync(join(wrong,'run.json'),JSON.stringify({runId:'wrong-rate',exitCode:0}));
+    const result = spawnSync(process.execPath, [script, '--output-dir', output, ...dirs, failedDir, mockDir,wrong], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const markdown = readFileSync(join(output, 'report.md'), 'utf8');
+    assert.match(markdown,/wrong-rate: invalid/);
     assert.match(markdown, /mock: invalid\/incomplete/);
     assert.match(markdown, /p90 \/ p95 \/ p99/);
     assert.match(markdown, /p95 SD \/ CV/);
@@ -91,13 +97,15 @@ test('S8 report uses phase percentiles and includes recovery telemetry instead o
     id: `w${index + 1}`, ...phase(100),
   }));
   const summary = {
-    runId: 's8-rest-1', status: 'completed', thresholdsPassed: true, incompleteOperations: 0,
+    schemaVersion: 2, startedOperations:1800,totalRps:6,runId: 's8-rest-1', status: 'completed', thresholdsPassed: true, incompleteOperations: 0,
     totalOperations: 1800, successfulOperations: 1800, successfulRps: 6,
     gitSha: 'a'.repeat(40), datasetChecksum: 'b'.repeat(64), environmentRecordSha256: 'c'.repeat(64),
     k6Version: 'k6 v2.3.0', evidence: 'backend',
     config: { scenario: 'S8', profile: 's8', official: true, protocol: 'rest', vus: 5, seconds: 300,
-      warmup: 30, pause: 0, timeout: '30s', stages: [], mix: null },
+      warmup: 30, pause: 0, timeout: '30s', stages:[{seconds:60,target:5},{seconds:10,target:200},{seconds:60,target:200},{seconds:1,target:5},{seconds:180,target:5}],
+      s8:{baselineVus:5,baselineSeconds:60,rampUpSeconds:10,saturationVus:200,saturationSeconds:60,rampDownSeconds:1,recoverySeconds:180}, mix: null },
     data: { metrics: {
+      qa_operations:{values:{count:1800}},qa_successes:{values:{count:1800}},qa_http_response_body_bytes:{values:{avg:100}},
       qa_operation_ms: { values: { avg: 500, med: 400, 'p(90)': 800, 'p(95)': 999, 'p(99)': 1200 } },
       qa_failure_rate: { values: { rate: 0 } },
     } },

@@ -30,6 +30,8 @@ test('CSV accepts complete runs and rejects incomplete/failed/mock runs', () => 
       qa_failure_rate: { values: { rate: 0 } }, qa_operation_ms: { values: { 'p(90)': 20, 'p(95)': 20, 'p(99)': 24 } },
       qa_http_response_body_bytes: { values: { avg: 200 } } } } };
   writeFileSync(secondFile, JSON.stringify(second));
+  const duplicated = spawnSync(process.execPath,[script,file,file],{encoding:'utf8'});
+  assert.match(duplicated.stderr,/duplicate runId/);
   const compare = spawnSync(process.execPath, [script, '--compare', file, secondFile], { encoding: 'utf8' });
   assert.equal(compare.status, 0, compare.stderr);
   assert.match(compare.stdout, /"rest","all-measured","2","2","16","12","20","19","14","24"/);

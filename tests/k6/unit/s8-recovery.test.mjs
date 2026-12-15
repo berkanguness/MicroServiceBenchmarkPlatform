@@ -283,3 +283,12 @@ test('S8 artifact adapter requires observed Prometheus and container telemetry',
   assert.equal(evaluateS8Artifacts({ ...summary, thresholdsPassed: undefined },
     { runId: 'artifact-test', exitCode: 0 }, resources).status, 'not-verified');
 });
+
+test('S8 rejects repeated timestamps and a reset timeout counter',()=>{
+  assert.throws(()=>config({WORKLOAD:'S8',PROFILE:'shakedown',WARMUP_SECONDS:'1',DURATION_SECONDS:'2'}));
+  for(const changes of [{2:{timestamp:telemetry()[1].timestamp}},{2:{hikariConnectionTimeouts:3}}]){
+    const run=validRun();
+    run.resourceWindows.w1=telemetry(changes);
+    assert.equal(evaluateS8Run(run).windowResults[0].verified,false);
+  }
+});

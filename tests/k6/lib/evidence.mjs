@@ -33,6 +33,10 @@ export function evaluate(rows) {
     assert(!group.has(slot),'duplicate trial');
     group.set(slot,r);
     const fields = [...required[s]];
+    if (['S6','S7','S11','S14','S15','S16'].includes(s)) {
+      fields.push('p95Ms','successfulRps','errorRate');
+      assert(r.errorRate<=1 && r.successfulRps>0);
+    }
     if (s==='S7') fields.push(p==='grpc'?'protobufBytes':'httpBytes');
     for (const f of fields) assert(Number.isFinite(r[f]) && r[f]>=0,f);
     if (s==='S6') assert(r.stateVerified===true && (v==='cold'?r.cacheMisses>0:r.cacheHits>0));
@@ -58,12 +62,23 @@ export function evaluate(rows) {
       const block=[...group.values()].filter(r=>r.variant===v);
       for (const field of ['resultHash','rows','inputHash','injectedMs']) assert(new Set(block.map(r=>r[field])).size===1,field);
     }
+    if(s==='S11'){
+      for(const protocol of ['rest','graphql','grpc']){
+        for(let repeat=1;repeat<=n;repeat++){
+          const direct=group.get(protocol+'/'+repeat+'/direct'), bff=group.get(protocol+'/'+repeat+'/bff');
+          assert(direct.traceId!==bff.traceId,'Same trace cannot be both paths');
+          output.push({label:protocol+' pair '+repeat,bffMinusDirectP95Ms:bff.p95Ms-direct.p95Ms});
+        }
+      }
+    }
     if(s==='S11') assert(new Set([...group.values()].map(r=>r.resultHash)).size===1);
     if(s==='S7'||s==='S15'){
       const sizes=variants[s].map(v=>group.get('rest/1/'+v)[s==='S7'?'rows':'injectedMs']);
       assert(sizes[0]<sizes[1] && sizes[1]<sizes[2]);
     }
     if(s!=='monitoring') continue;
+    const intervals=[...group.values()].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+    assert(intervals.every((r,i)=>!i || Date.parse(intervals[i-1].end)<=Date.parse(r.start)), 'Overlapping monitoring trials');
     for (const p of ['rest','graphql','grpc']) {
       const deltas=[];
       for(let i=1;i<=5;i++){

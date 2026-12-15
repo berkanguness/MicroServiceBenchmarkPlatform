@@ -41,7 +41,7 @@ function getTaggedValues(metrics, name, tags) {
       const [tag, ...value] = part.split(':');
       return [tag, value.join(':')];
     }));
-    return expected.every(([tag, value]) => actual[tag] === String(value));
+    return Object.keys(actual).length===expected.length && expected.every(([tag, value]) => actual[tag] === String(value));
   });
   return match?.[1]?.values ?? null;
 }
@@ -93,7 +93,7 @@ function metricPasses(window, baseline, telemetry) {
   if (times.some(time => !Number.isFinite(time)) || (times.at(-1) - times[0]) / 1000 < 25) {
     return { verified: false, errors: ['Recovery resource samples do not cover the 30-second stability window.'] };
   }
-  if (times.slice(1).some((time, index) => time - times[index] > 10000)) {
+  if (times.slice(1).some((time, index) => time <= times[index] || time - times[index] > 10000)) {
     return { verified: false, errors: ['Recovery telemetry has a sampling gap greater than 10 seconds.'] };
   }
   const timeoutValues = ordered.map(sample => sample.hikariConnectionTimeouts).filter(finite);
@@ -124,6 +124,9 @@ function metricPasses(window, baseline, telemetry) {
   if (timeoutValues.at(-1) < timeoutValues[0]) {
     return { verified: false, errors: ['Hikari timeout counter reset or decreased; its delta is unverifiable.'] };
   }
+  if (timeoutValues.some((value,i)=>i>0 && value<timeoutValues[i-1])) {
+    return { verified:false, errors:['Hikari timeout counter reset during recovery.'] };
+  }
   if (timeoutValues.at(-1) - timeoutValues[0] > S8_ACCEPTANCE.maximumNewHikariConnectionTimeouts) {
     errors.push('A new Hikari connection timeout occurred during recovery validation.');
   }
@@ -144,6 +147,7 @@ export function evaluateS8Run(input) {
   if (!input?.run) {
     return missing('Run record or k6 exit code is unavailable.');
   }
+  if (input.run.recoveryAlert) return {status:'invalid-experiment',recoverySeconds:null,targetMet:false,reasons:['Host recovery alarm']};
   const hostStop = input?.run?.safetyStop && [
     'host-memory-low', 'sustained-paging', 'host-cpu-saturated', 'load-generator-saturated',
     'no-stable-window', 'monitor-unavailable', 'resource-monitor-error',
@@ -241,7 +245,9 @@ export function evaluateS8Artifacts(summary, run, resourceSamples) {
     const id = `w${index}`;
     resourceWindows[id] = recoverySamples.filter(sample => sample.recoveryWindow === id).map(sample => {
       const metricValue = name => {
-        const metric = (sample.hikariMetrics ?? []).find(item => item.metric === name);
+        const matching=(sample.hikariMetrics ?? []).filter(item=>item.metric===name);
+        if(matching.length!==1 || matching[0].value==null || matching[0].value==='') return null;
+        const metric=matching[0];
         const value = Number(metric?.value);
         return Number.isFinite(value) ? value : null;
       };
@@ -249,6 +255,7 @@ export function evaluateS8Artifacts(summary, run, resourceSamples) {
         timestamp: sample.timestamp,
         readiness: sample.readiness,
         containerEvidence: (sample.containers ?? []).length > 0
+          && new Set(sample.containers.map(c=>c.name)).size===baselineContainers.size
           && (sample.containers ?? []).length === baselineContainers.size,
         hikariPending: metricValue('hikaricp_connections_pending'),
         hikariConnectionTimeouts: metricValue('hikaricp_connections_timeout_total'),
@@ -287,4 +294,22 @@ export function evaluateS8Campaign(runs) {
       results,
     }];
   }));
+}
+
+// Request explicit submetrics from k6. Tags alone are not summary entries.
+export function phaseThresholds(protocol) {
+  const metrics = {
+    qa_operations:'count>0', qa_successes:'count>=0', qa_failure_rate:'rate>=0',
+    qa_data_integrity_errors:'count>=0', qa_operation_ms:'p(95)>=0',
+  };
+  if(protocol!=='grpc') metrics.qa_http_response_body_bytes='avg>=0';
+  const filters=['phase:baseline','phase:saturation',
+    ...Array.from({length:6},(_,i)=>'phase:recovery,recovery_window:w'+(i+1))];
+  const thresholds={qa_operations:['count>0']};
+  for(const filter of filters){
+    for(const [key,condition] of Object.entries(metrics)){
+      thresholds[key+'{'+filter+'}']=[condition];
+    }
+  }
+  return thresholds;
 }

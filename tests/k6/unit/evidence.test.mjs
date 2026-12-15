@@ -12,18 +12,21 @@ for(const [scenario,modes] of Object.entries(variants)){
           scenario,protocol,repeat,variant,runId:'fixture-'+rows.length,approved:true,official:true,
           approvalRef:'fixture',evidence:'backend',qaSha:sha,backendSha:sha,dataset,controls:dataset,
           stable:true,integrity:true,equivalent:true,cacheHits:1,cacheMisses:1,stateVerified:true,
-          rows:i+1,limit:i+1,networkBytes:20,httpBytes:5,protobufBytes:3,hops:2,traceId:'fixture',
+          rows:i+1,limit:i+1,networkBytes:20,httpBytes:5,protobufBytes:3,hops:2,traceId:'fixture-'+rows.length,errorRate:0,
           samples:10,serializationMs:1,isolated:true,disposable:true,restored:true,injectedMs:i,
           observedMs:i,toleranceMs:1,sqlQueries:1,roundTrips:2,outageSeconds:10,reconnectSeconds:5,
           recoverySeconds:10,errors:scenario==='monitoring'?0:1,cancelled:1,releasedSeconds:1,
           leakedConnections:0,ready:true,before:dataset,after:dataset,resultVerified:true,serverCancelled:true,
-          modeVerified:true,firstMode:'ON',start:new Date(i*1000).toISOString(),end:new Date(i*1000+500).toISOString(),
+          modeVerified:true,firstMode:'ON',start:new Date(rows.length*1000).toISOString(),end:new Date(rows.length*1000+500).toISOString(),
           p95Ms:i?100:103,successfulRps:10,cpuSeconds:2,peakMiB:100,resultHash:dataset,inputHash:dataset
         });
       }
     }
     const out=evaluate(rows);
-    if(scenario==='monitoring') assert.equal(out.at(-1).p95MsPct,3);
+    if(scenario==='monitoring'){
+      assert.equal(out.at(-1).p95MsPct,3);
+      assert.throws(()=>evaluate([{...rows[0],start:rows[2].start,end:rows[2].end},...rows.slice(1)]));
+    }
     assert.throws(()=>evaluate(rows.slice(1)));
     assert.throws(()=>evaluate([...rows,rows[0]]));
     const bad={S6:{stateVerified:false},S7:{limit:0},S11:{traceId:null},S13:{samples:0},S14:{restored:false},

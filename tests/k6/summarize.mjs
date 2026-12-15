@@ -140,6 +140,13 @@ export function validateSummary(r, path = 'summary') {
   const close = (actual, expected) => Math.abs(actual - expected) <= 1e-6 * Math.max(1, Math.abs(expected));
   const expectedFailure = (r.totalOperations - r.successfulOperations) / r.totalOperations;
   if (!close(failure, expectedFailure)) throw new Error(`${path}: qa_failure_rate inconsistent with successfulOperations`);
+  const timeout = metrics.qa_timeout_rate?.values?.rate;
+  if (timeout !== undefined && (!finite(timeout) || timeout < 0 || timeout > failure + 1e-8)) throw new Error(path + ': timeout rate exceeds failures');
+  const trend = [operation.med, operation['p(90)'], operation['p(95)'], operation['p(99)']].filter(x => x !== undefined);
+  if (trend.some((x,i) => !finite(x) || x < 0 || (i && x < trend[i-1]))) throw new Error(path + ': invalid latency quantiles');
+  if (operation.avg !== undefined && (!finite(operation.avg) || operation.avg < 0)) throw new Error(path + ': invalid latency mean');
+  if (metrics.qa_started && metrics.qa_started.values?.count !== r.startedOperations) throw new Error(path + ': start count mismatch');
+  if (r.config.scenario === 'S9' && metrics.dropped_iterations && metrics.dropped_iterations.values?.count !== r.droppedIterations) throw new Error(path + ': dropped counter mismatch');
   const duration = r.config.seconds;
   if (!Number.isInteger(duration) || duration <= 0) throw new Error(`${path}: malformed measurement duration`);
   if (!close(r.totalRps, r.totalOperations / duration)) throw new Error(`${path}: totalRps inconsistent with measurement duration`);
@@ -293,11 +300,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     'successfulRps', 'errorPercent', 'p90ms', 'p95ms', 'p99ms', 'dataIntegrityErrors',
     'averageHttpResponseBodyBytes', 'cpu', 'ramMiB', 'networkBytes'];
   const rows = [];
+  const exportedIds = new Set();
   for (const path of summaryPaths) {
     let r;
     try { r = validateSummary(JSON.parse(readFileSync(path, 'utf8')), path); }
     catch (error) { if (error instanceof SyntaxError) throw new Error(`${path}: malformed summary JSON`); throw error; }
     if (validateOnly) continue;
+    if (exportedIds.has(r.runId)) throw new Error('duplicate runId in CSV: '+r.runId);
+    exportedIds.add(r.runId);
     const m = r.data.metrics;
     const makeCsvRow = row => rows.push(columns.map(k =>
       row[k] == null ? '' : `"${String(row[k]).replaceAll('"', '""')}"`).join(','));

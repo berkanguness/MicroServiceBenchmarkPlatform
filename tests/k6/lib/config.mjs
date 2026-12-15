@@ -11,6 +11,7 @@ export function config(env) {
   if (!['shakedown', 's1-200', 'low', 'high', 'spike', 'capacity', 's8', 'arrival-rate', 'connection'].includes(profile)) throw new Error('Bilinmeyen PROFILE');
   if ((scenario === 'S9') !== (profile === 'arrival-rate')) throw new Error('S9 yalnız arrival-rate profiliyle, arrival-rate profili yalnız S9 ile kullanılabilir');
   if ((scenario === 'S10') !== (profile === 'connection')) throw new Error('S10 yalnız connection profiliyle, connection profili yalnız S10 ile kullanılabilir');
+  if ((scenario === 'S8') !== (profile === 's8')) throw new Error('S8 requires the s8 profile');
   const positive = (v, label) => { const n = Number(v); if (!Number.isInteger(n) || n <= 0) throw new Error(`${label} pozitif tam sayı olmalı`); return n; };
   const warmup = positive(env.WARMUP_SECONDS, 'WARMUP_SECONDS');
   const pilot = env.QA_PILOT === 'yes';
@@ -80,6 +81,7 @@ export function config(env) {
       if (stages.reduce((a, s) => a + s.seconds, 0) !== seconds) throw new Error('DURATION_SECONDS stage toplamı olmalı');
     }
   }
+  if (profile==='shakedown' && (vus>10 || seconds>60 || warmup>30)) throw new Error('Use an approved campaign for higher or longer loads');
   const pause = Number(env.THINK_TIME_SECONDS || 0);
   if (!Number.isFinite(pause) || pause < 0) throw new Error('THINK_TIME_SECONDS >=0');
   const mix = scenario === 'S5' ? parseMix(env.S5_MIX || 'S1:80,S2:20') : null;

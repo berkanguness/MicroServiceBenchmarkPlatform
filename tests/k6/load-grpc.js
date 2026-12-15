@@ -2,7 +2,7 @@ import { sleep } from 'k6';
 import exec from 'k6/execution';
 import { Counter, Rate, Trend } from 'k6/metrics';
 import { config, k6Scenario } from './lib/config.mjs';
-import { getS8Phase, summarizeS8PhaseMetrics } from './lib/s8-recovery.mjs';
+import { getS8Phase, summarizeS8PhaseMetrics, phaseThresholds } from './lib/s8-recovery.mjs';
 import { patientId, validate } from './lib/contract.mjs';
 import { decodeGrpc } from './lib/grpc-contract.mjs';
 import { connectGrpc, disconnectGrpc, loadGrpcSchema, requestGrpc } from './lib/grpc-client.js';
@@ -23,7 +23,7 @@ const queryTypeTags = c.scenario === 'S5' ? workload => ({ query_type: workload 
 
 export const options = {
   scenarios: { benchmark: k6Scenario(c) },
-  thresholds: c.profile === 'high' || c.profile === 'spike' || c.profile === 's8' || c.profile === 'arrival-rate'
+  thresholds: c.s8 ? phaseThresholds(c.protocol) : c.profile === 'high' || c.profile === 'spike' || c.profile === 'arrival-rate'
     ? { qa_operations: ['count>0'] }
     : { qa_operations: ['count>0'], qa_failure_rate: ['rate==0'] },
   summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],

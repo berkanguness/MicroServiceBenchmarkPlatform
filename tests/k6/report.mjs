@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
+import { validateSummary } from './summarize.mjs';
 import { charts } from './lib/evidence.mjs';
 const median = values => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -56,7 +57,14 @@ function readRun(inputPath) {
   const metrics = summary.data?.metrics ?? {};
   const config = summary.config ?? {};
   const isS8 = config.profile === 's8';
-  const runIsValid = summary.evidence === 'backend' && config.official === true && !config.pilot
+  let validationError = null;
+  try {
+    validateSummary({...summary,s8Evaluation});
+    if (summary.schemaVersion !== 2 || resourceSamples.some(x=>x.containerFailure || x.monitorError || x.readinessFailure)) {
+      throw new Error('Schema or telemetry invalid');
+    }
+  } catch(error) { validationError=error.message; }
+  const runIsValid = !validationError && summary.evidence === 'backend' && config.official === true && !config.pilot
     && config.profile !== 'shakedown' && typeof summary.runId === 'string' && summary.runId.trim() && summary.runId === run.runId
     && typeof summary.k6Version === 'string' && summary.k6Version.trim() && summary.status === 'completed' && summary.incompleteOperations === 0
     && summary.thresholdsPassed === true && run.exitCode === 0 && !run.safetyStop && !run.recoveryAlert
@@ -157,7 +165,7 @@ function readRun(inputPath) {
     arrivalRateAttainmentPercent: summary.arrivalRateAttainmentPercent ?? null,
     droppedIterations: summary.droppedIterations ?? null,
     resourceSamples,
-    validity: runIsValid ? 'completed; review approval/metadata' : config.pilot || config.profile === 'shakedown' ? 'pilot; excluded from comparison' : 'invalid/incomplete; excluded from comparison',
+    validity: runIsValid ? 'completed; review approval/metadata' : config.pilot || config.profile === 'shakedown' ? 'pilot; excluded from comparison' : 'invalid/incomplete; excluded from comparison '+(validationError ?? ''),
   };
 }
 
