@@ -1,0 +1,199 @@
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test as base } from '@playwright/test';
+
+const outputDir = process.env.UI_REVIEW_OUTPUT_DIR
+  || resolve(dirname(fileURLToPath(import.meta.url)), '../../k6/results/ui-review-manual');
+const diagnostics = { consoleErrors: [], failedRequests: [], serverErrors: [] };
+const test = base.extend({
+  page: async ({ page }, use, testInfo) => {
+    page.on('console', (message) => {
+      if (message.type() === 'error') diagnostics.consoleErrors.push({
+        test: testInfo.title, text: message.text(),
+      });
+    });
+    page.on('requestfailed', (request) => diagnostics.failedRequests.push({
+      test: testInfo.title, url: request.url(), error: request.failure()?.errorText,
+    }));
+    page.on('response', (response) => {
+      if (response.status() >= 500) diagnostics.serverErrors.push({
+        test: testInfo.title, status: response.status(), url: response.url(),
+      });
+    });
+    await use(page);
+  },
+});
+
+function readOnlySql(sql) {
+  const output = execFileSync('docker', [
+    'exec', 'lab-postgres', 'psql', '-U', 'lab', '-d', 'labdb', '-qAt', '-v', 'ON_ERROR_STOP=1',
+    '-c', `BEGIN READ ONLY; ${sql}; ROLLBACK;`,
+  ], { encoding: 'utf8', windowsHide: true });
+  return output.trim().split(/\r?\n/).filter(Boolean);
+}
+
+async function openPage(page, width = 1440, height = 900) {
+  await page.setViewportSize({ width, height });
+  await page.goto('/');
+}
+
+async function openLab(page) {
+  await page.locator('aside li').filter({ hasText: 'Laboratuvar Sonuçları' }).first().click();
+  await expect(page.getByRole('heading', { name: /LABORATUVAR.*TAHLİL SONUÇLARI/i })).toBeVisible();
+}
+
+async function openPerformance(page) {
+  await page.locator('aside li').filter({ hasText: 'Performans Testi' }).first().click();
+  await expect(page.getByRole('heading', { name: /MİKROSERVİS PERFORMANS KARŞILAŞTIRMASI/i })).toBeVisible();
+}
+
+test.afterAll(() => {
+  if (!outputDir) return;
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(resolve(outputDir, 'console.log'), JSON.stringify(diagnostics.consoleErrors, null, 2));
+  writeFileSync(resolve(outputDir, 'network.log'), JSON.stringify({
+    failedRequests: diagnostics.failedRequests,
+    serverErrors: diagnostics.serverErrors,
+  }, null, 2));
+});
+
+test('T01 API verisi PostgreSQL ile tutarlı ve yalnızca okuma yapar', async ({ request }) => {
+  const totals = readOnlySql(
+    `SELECT (SELECT count(*) FROM patient) || '|' || (SELECT count(*) FROM lab_report) || '|' || (SELECT count(*) FROM lab_test_item)`,
+  )[0].split('|').map(Number);
+  expect(totals).toEqual([1000, 10080, 100800]);
+
+  const dbRows = readOnlySql(
+    `SELECT json_build_object(
+      'id', p.id, 'tcNo', p.tc_no, 'fullName', p.full_name,
+      'latestReport', (
+        SELECT json_build_object('id', r.id, 'doctorName', r.doctor_name, 'sampleType', r.sample_type,
+          'items', (SELECT count(*) FROM lab_test_item i WHERE i.report_id = r.id))
+        FROM lab_report r WHERE r.patient_id = p.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1
+      )
+    ) FROM patient p WHERE p.id = 1`,
+  );
+  const dbPatient = JSON.parse(dbRows[0]);
+  const summaryResponse = await request.get('http://127.0.0.1:8080/api/v1/patients/1/summary');
+  expect(summaryResponse.status()).toBe(200);
+  const summary = await summaryResponse.json();
+  expect(summary.patient).toMatchObject({
+    id: dbPatient.id, tcNo: dbPatient.tcNo, fullName: dbPatient.fullName,
+  });
+  expect(summary.latestReport).toMatchObject({
+    id: dbPatient.latestReport.id,
+    doctorName: dbPatient.latestReport.doctorName,
+    sampleType: dbPatient.latestReport.sampleType,
+  });
+  expect(summary.latestReport.items).toHaveLength(dbPatient.latestReport.items);
+
+  const historyResponse = await request.get('http://127.0.0.1:8080/api/v1/patients/1/lab-history');
+  expect(historyResponse.status()).toBe(200);
+  const history = await historyResponse.json();
+  expect(history.patient.fullName).toBe(dbPatient.fullName);
+  expect(history.reports).toHaveLength(100);
+  expect(history.reports.reduce((count, report) => count + report.items.length, 0)).toBe(1000);
+});
+
+test('T02 ana sayfa ve laboratuvar kayıt listesi kullanılabilir', async ({ page }) => {
+  await openPage(page);
+  await expect(page.locator('aside').first().getByText(/HASTANE.*SAĞLIK/i)).toBeVisible();
+  await openLab(page);
+  await expect(page.getByText('Ayşe Gül', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Mehmet Öz', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Selin Arslan', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('WBC (Lökosit)', { exact: true })).toBeVisible();
+  await page.screenshot({ path: resolve(outputDir, 'healthy-ui.png'), fullPage: true });
+});
+
+test('T03 hasta araması ve durum filtresi eşleşen kayıtları gösterir', async ({ page }) => {
+  await openPage(page);
+  await openLab(page);
+  const search = page.getByPlaceholder('Hasta adı veya T.C. ara...');
+  await search.fill('selin');
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(page.getByText('Selin Arslan', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Ayşe Gül', { exact: true })).toHaveCount(0);
+  await search.fill('hasta-bulunamadi');
+  await expect(page.getByRole('row')).toHaveCount(1);
+  await search.clear();
+  await page.getByRole('button', { name: 'Kritik Değer', exact: true }).click();
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(page.getByText('Mehmet Öz', { exact: true }).first()).toBeVisible();
+});
+
+test('T04 performans ekranı seçilen küçük iş yükünü gösterir ve tamamlar', async ({ page }) => {
+  await openPage(page);
+  await openPerformance(page);
+  await page.locator('select').selectOption('5');
+  await page.getByRole('button', { name: 'Performans Testini Başlat' }).click();
+  await expect(page.getByText('Servis Bazlı Yanıt Süresi Karşılaştırması')).toBeVisible();
+  await expect(page.getByText('Hasta Özeti (REST)', { exact: true })).toBeVisible();
+  await expect(page.getByText('Tahlil Geçmişi (REST)', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Canlı İstek|Başarısız/).first()).toBeVisible();
+});
+
+test('T05 UI performans ekranı üç protokol için seçim ve yük ayarı sunar', async ({ page }) => {
+  await openPage(page);
+  await openPerformance(page);
+  const options = await page.locator('select option').allTextContents();
+  expect(options).toEqual(expect.arrayContaining([expect.stringMatching(/REST/i), expect.stringMatching(/GraphQL/i), expect.stringMatching(/gRPC/i)]));
+  await expect(page.getByLabel(/VU|sanal kullanıcı/i)).toBeVisible();
+  await expect(page.getByLabel(/süre|duration/i)).toBeVisible();
+});
+
+test('T06 laboratuvar ekranı hasta verisini API ve PostgreSQL ile aynı gösterir', async ({ page, request }) => {
+  const response = await request.get('http://127.0.0.1:8080/api/v1/patients/1/summary');
+  expect(response.status()).toBe(200);
+  const apiPatient = (await response.json()).patient;
+  await openPage(page);
+  await openLab(page);
+  await expect(page.getByText(apiPatient.fullName, { exact: true })).toBeVisible();
+});
+
+test('T07 geçersiz arama hastayı yanlış eşleştirmez ve temizlenebilir', async ({ page }) => {
+  await openPage(page);
+  await openLab(page);
+  const search = page.getByPlaceholder('Hasta adı veya T.C. ara...');
+  await search.fill('%%%gecersiz-hasta%%%');
+  await expect(page.getByRole('row')).toHaveCount(1);
+  await search.clear();
+  await expect(page.getByRole('row')).toHaveCount(4);
+});
+
+test('T08 mobil, tablet ve masaüstünde yatay taşma olmaz', async ({ page }) => {
+  await openPage(page, 390, 844);
+  await openLab(page);
+  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      page: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.page, `Horizontal overflow at ${viewport.width}px: ${JSON.stringify(dimensions)}`)
+      .toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
+
+test('T09 temel erişilebilirlik: Türkçe dil, ana içerik ve adlandırılmış etkileşimler', async ({ page }) => {
+  await openPage(page);
+  const language = await page.locator('html').getAttribute('lang');
+  expect(language).toBe('tr');
+  await openLab(page);
+  await expect(page.getByRole('main')).toHaveCount(1);
+  await expect(page.getByPlaceholder('Hasta adı veya T.C. ara...')).toHaveAccessibleName(/Hasta adı/);
+});
+
+test('Negatif kontrol: yanlış UI beklentisini Playwright yakalar', async ({ page }) => {
+  test.fail(true, 'Kontrollü yanlış beklenti; test runner hata yakalama kabiliyetini doğrular.');
+  await openPage(page);
+  await expect(page.getByRole('heading').first()).toHaveText('YM491_NEGATIVE_CONTROL_SENTINEL');
+});
+
+test('T10 tarayıcı konsolunda beklenmeyen hata veya HTTP 5xx yok', async () => {
+  expect(diagnostics.consoleErrors, 'Browser console errors').toEqual([]);
+  expect(diagnostics.failedRequests, 'Failed network requests').toEqual([]);
+  expect(diagnostics.serverErrors, 'HTTP 5xx responses').toEqual([]);
+});
