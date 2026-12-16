@@ -35,7 +35,12 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     browserName: 'chromium',
     headless: true,
-    launchOptions: { executablePath: browser },
+    launchOptions: {
+      executablePath: browser,
+      // Preserve the frontend URL and browser CORS checks. Only the TCP destination changes.
+      args: process.env.UI_LOCAL_PROFILE === '1'
+        ? ['--host-resolver-rules=MAP localhost:8080 127.0.0.1:18080'] : [],
+    },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'off',

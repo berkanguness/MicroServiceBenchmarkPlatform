@@ -1,0 +1,21 @@
+Yerel model • IP veya ortak sunucu gerekmez. Yerel kurulum, seed, SHA ve monitoring Azra'nın kontrolündedir.
+Başlangıç kanıtları • güncel resmî kabul için reports içindeki denetimi kullanın. Pilotlar resmî değildir.
+S1 16 Aralık kısa yük geçti • ekip vital ile özet kapsamını netleştirsin
+S2 16 Aralık smoke ve BFF geçti • tam yerel veri
+S2b eski pilot • GraphQL projeksiyonu
+S3 pilot • karma yük
+S4 pilot • yerel kapasite ve izin
+S5 pilot • oran
+S6 mock • backend cache kontrolü
+S7 mock • üç eşdeğer boyut API desteği
+S8 sentetik • izole olay ve izin
+S9 pilot • hız ve kapasite
+S10 pilot • bağlantı izi
+S11 doğrudan yanıtla BFF eşleşti, iki trace gerekli
+S12 havuz gözlemi • SQL bekleme serisi
+S13 mock • aynı nesne için encode ölçümü
+S14 mock • güvenli yazma sözleşmesi
+S15 mock • yerel ağ yalıtımı ve izin
+S16 mock • ortak nested sorgu ve SQL izi
+S17 türetilen • CPU sayaç ve başarılı işlem eşleştirmesi
+Ekip • Berkan ve Berkay eksik API/ölçüm desteği, Doruk varsa altyapı kod hataları, Aylin arayüz kabulü. Uzaktan erişim beklenmez.

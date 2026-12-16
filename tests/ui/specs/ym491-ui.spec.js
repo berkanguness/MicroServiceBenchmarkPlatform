@@ -35,7 +35,8 @@ const test = base.extend({
 
 async function getApi(request, diagnostics, endpoint) {
   try {
-    const response = await request.get('http://127.0.0.1:8080/api/v1/patients/1/' + endpoint);
+    const port = process.env.UI_LOCAL_PROFILE === '1' ? 18080 : 8080;
+    const response = await request.get('http://127.0.0.1:' + port + '/api/v1/patients/1/' + endpoint);
     diagnostics.network.push({ route: endpoint, method: 'GET', status: response.status() });
     if (response.status() >= 500) diagnostics.errors.push(String(response.status()));
     return response;
@@ -134,7 +135,7 @@ test('T03 hasta araması ve durum filtresi eşleşen kayıtları gösterir', asy
   await expect(page.getByText('Mehmet Öz', { exact: true }).first()).toBeVisible();
 });
 
-test('T04 performans ekranı seçilen küçük iş yükünü gösterir ve tamamlar', async ({ page }) => {
+test('T04 performans ekranı seçilen küçük iş yükünü gösterir ve tamamlar', async ({ page, diagnostics }) => {
   await openPage(page);
   await openPerformance(page);
   await page.locator('select').selectOption('5');
@@ -142,7 +143,10 @@ test('T04 performans ekranı seçilen küçük iş yükünü gösterir ve tamaml
   await expect(page.getByText('Servis Bazlı Yanıt Süresi Karşılaştırması')).toBeVisible();
   await expect(page.getByText('Hasta Özeti (REST)', { exact: true })).toBeVisible();
   await expect(page.getByText('Tahlil Geçmişi (REST)', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Canlı İstek|Başarısız/).first()).toBeVisible();
+  await expect(page.getByText(/Canlı İstek/)).toHaveCount(2);
+  for (const endpoint of ['summary', 'lab-history']) {
+    expect(diagnostics.network.filter(r => r.route.endsWith('/' + endpoint) && r.status === 200)).toHaveLength(5);
+  }
 });
 
 test('T05 UI performans ekranı üç protokol için seçim ve yük ayarı sunar', async ({ page }) => {
