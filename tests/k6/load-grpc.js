@@ -44,9 +44,8 @@ export default function () {
     ...(c.s8 && measured ? { phase: s8Phase.phase, ...(s8Phase.recoveryWindow ? { recovery_window: s8Phase.recoveryWindow } : {}) } : {}) };
   if (measured) started.add(1, { ...queryTypeTags(workload), ...tags });
   let connectionStartedAt = null;
-  let start;
+  const start = Date.now();
   if (c.scenario === 'S10' && c.connectionMode === 'fresh') {
-    start = Date.now();
     disconnectGrpc();
     connectionStartedAt = Date.now();
     connectGrpc(c.grpcUrl, c.timeout);
@@ -58,7 +57,6 @@ export default function () {
         connectionSetup.add(Date.now() - connectionStartedAt, { connection_mode: c.connectionMode, phase: measured ? 'measurement' : 'warmup' });
       }
     }
-    start = Date.now();
   }
   if (c.scenario === 'S10' && c.connectionMode === 'fresh' && measured) {
     connectionSetup.add(Date.now() - connectionStartedAt, { connection_mode: c.connectionMode, phase: 'measurement' });

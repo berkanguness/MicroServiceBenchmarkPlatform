@@ -43,8 +43,8 @@ export default function () {
   const tags = { ...queryTypeTags(workload),
     ...(c.scenario === 'S10' ? { connection_mode: c.connectionMode } : {}),
     ...(c.s8 && measured ? { phase: s8Phase.phase, ...(s8Phase.recoveryWindow ? { recovery_window: s8Phase.recoveryWindow } : {}) } : {}) };
-  const start = Date.now();
   if (measured) started.add(1, { ...queryTypeTags(workload), ...tags });
+  const start = Date.now();
   const response = request(c.protocol, workload, patientId(workload), c.baseUrl, c.timeout);
   const elapsed = Date.now() - start; // validation and parsing deliberately outside timing
   if (measured && c.scenario === 'S10' && Number.isFinite(response.timings?.connecting)) {
