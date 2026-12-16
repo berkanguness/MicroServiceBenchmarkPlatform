@@ -157,3 +157,7 @@ PR #61 açık bırakılmalı; `main` merge veya push hedefi değildir. Yeni benc
 - Resmi benchmark: 0/18.
 - Önceki durum tabloları tarihsel kayıt olarak korunmuştur.
 - Kaynak güvenliği ve ekip onay kapıları değişmemiştir.
+
+## 16 Aralık 2026 • telemetri ve kaynak tahminleri
+
+Yeni zamanlama için ilk uygun yükte dockerStatsAt ve k6StartedAt değerlerini saklayın. Ölçüm başlangıcı k6 başlangıcı artı ısınmadır. İlk ve son Docker örneklerinin ölçümün iki ucunu çevrelediğini, aynı konteyner kimliğini, artan zamanları ve en çok 20 saniye aralığı kontrol edin. Yalnız tam kapsamada CPU core-second, RAM MiB-second ve Docker RX+TX tahminlerini kullanın. Ağ trafiğini mesaj boyutu olarak vermeyin. Eksik hücreyi sıfırla doldurmayın. Eski kısa pilotlar bu kabulü karşılamıyor. S8 geçişleri çalıştırma ayarlarından okunur. 18 senaryo korundu. Sonraki canlı doğrulama, resmî ölçüm ve ekip teslimleri bekleniyor. Ayrıntılar DOGRULAMA.md ve EKIP-FINAL-TESLIM.md içinde.

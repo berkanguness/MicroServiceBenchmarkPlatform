@@ -1,5 +1,5 @@
 import { median, sampleStdDev as stdDev, cvPercent as cv } from './lib/statistics.mjs';
-import { validateTelemetry } from './lib/telemetry.mjs';
+import { estimateResources, measurementWindow, parseMiB, validateTelemetry } from './lib/telemetry.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
@@ -7,23 +7,6 @@ import { validateSummary } from './summarize.mjs';
 import { charts } from './lib/evidence.mjs';
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const fmt = value => finite(value) ? Number(value.toFixed(3)).toString() : '—';
-const parseMiB = value => {
-  const match = String(value ?? '').match(/([\d.]+)\s*(B|KiB|MiB|GiB|TiB)/i);
-  if (!match) return null;
-  const amount = Number(match[1]);
-  const factor = { b: 1 / 1048576, kib: 1 / 1024, mib: 1, gib: 1024, tib: 1048576 }[match[2].toLowerCase()];
-  return amount * factor;
-};
-const parseNet = value => {
-  const match = String(value ?? '').match(/^\s*([\d.]+\s*[KMGT]?B)\s*\/\s*([\d.]+\s*[KMGT]?B)\s*$/i);
-  if (!match) return null;
-  const bytes = part => {
-    const item = part.match(/([\d.]+)\s*([KMGT]?B)/i);
-    const power = { b: 0, kb: 1, mb: 2, gb: 3, tb: 4 }[item[2].toLowerCase()];
-    return Number(item[1]) * 1000 ** power;
-  };
-  return [bytes(match[1]), bytes(match[2])];
-};
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const readOptionalJson = path => {
   try { return readJson(path); } catch (error) {
@@ -44,9 +27,10 @@ function readRun(inputPath) {
   const metrics = summary.data?.metrics ?? {};
   const config = summary.config ?? {};
   const isS8 = config.profile === 's8';
-  let validationError = null;
+  let validationError = null, startMs, endMs;
   try {
     validateSummary({...summary,s8Evaluation});
+    ({start: startMs, end: endMs} = measurementWindow(run, config));
     validateTelemetry(run, config, resourceSamples);
     if (summary.schemaVersion !== 2) {
       throw new Error('Schema or telemetry invalid');
@@ -80,8 +64,6 @@ function readRun(inputPath) {
     config.maxVUs ?? null, config.operation ?? null, config.connectionMode ?? null, summary.gitSha, summary.datasetChecksum,
     summary.environmentRecordSha256, summary.k6Version,
   ]);
-  const startMs=Date.parse(run.k6StartedAt)+config.warmup*1000;
-  const endMs=startMs+config.seconds*1000;
   const loadSamples = isS8
     ? resourceSamples.filter(sample => ['s8_baseline', 's8_saturation', 's8_recovery'].includes(sample.phase))
     : resourceSamples.filter(sample => sample.phase === 'load' && (finite(startMs) &&
@@ -92,46 +74,10 @@ function readRun(inputPath) {
       .flatMap(sample => sample.hikariMetrics ?? [])
     : loadSamples.flatMap(sample => sample.hikariMetrics ?? []);
   const recoveryHikari = recoverySamples.flatMap(sample => sample.hikariMetrics ?? []);
-  const backendStats = loadSamples.map(sample => (sample.dockerStats ?? [])
-    .find(stat => stat.Name === 'lab-result-service') ?? null);
-  let cpuSecondsPerSuccess = null;
-  let memoryMiBSecondsPerSuccess = null;
-  let netRxTxBytesPerSuccess = null;
-  const coverageMs=Date.parse(loadSamples.at(-1)?.timestamp)-Date.parse(loadSamples[0]?.timestamp);
-  const covered = !isS8 && finite(startMs) && finite(endMs)
-    && Date.parse(loadSamples[0]?.timestamp) === startMs
-    && Date.parse(loadSamples.at(-1)?.timestamp) === endMs
-    && coverageMs === endMs-startMs;
-  if (runIsValid && covered && loadSamples.length >= 3 && summary.successfulOperations > 0) {
-    let cpuSeconds = 0, memoryMiBSeconds = 0, netBytes = 0, normalizedPairs = 0, netPairs = 0;
-    let requiredPairs = 0;
-    for (let index = 1; index < loadSamples.length; index++) {
-      const previous = loadSamples[index - 1], current = loadSamples[index];
-      if (isS8 && previous.phase !== current.phase) continue;
-      requiredPairs++;
-      const elapsed = (Date.parse(current.timestamp) - Date.parse(previous.timestamp)) / 1000;
-      const before = backendStats[index - 1], after = backendStats[index];
-      if (!(elapsed > 0) || elapsed > 20 || !before || !after) continue;
-      const cpuBefore = Number.parseFloat(before.CPUPerc);
-      const cpuAfter = Number.parseFloat(after.CPUPerc);
-      const memoryBefore = parseMiB(before.MemUsage);
-      const memoryAfter = parseMiB(after.MemUsage);
-      if (![cpuBefore, cpuAfter, memoryBefore, memoryAfter].every(Number.isFinite)) continue;
-      cpuSeconds += ((cpuBefore + cpuAfter) / 2 / 100) * elapsed;
-      memoryMiBSeconds += ((memoryBefore + memoryAfter) / 2) * elapsed;
-      normalizedPairs++;
-      const netBefore = parseNet(before.NetIO), netAfter = parseNet(after.NetIO);
-      if (netBefore && netAfter && netAfter[0] >= netBefore[0] && netAfter[1] >= netBefore[1]) {
-        netBytes += (netAfter[0] - netBefore[0]) + (netAfter[1] - netBefore[1]);
-        netPairs++;
-      }
-    }
-    if (requiredPairs > 0 && normalizedPairs === requiredPairs) {
-      cpuSecondsPerSuccess = cpuSeconds / summary.successfulOperations;
-      memoryMiBSecondsPerSuccess = memoryMiBSeconds / summary.successfulOperations;
-    }
-    if (requiredPairs > 0 && netPairs === requiredPairs) netRxTxBytesPerSuccess = netBytes / summary.successfulOperations;
-  }
+  const estimated = runIsValid && !isS8
+    ? estimateResources(resourceSamples, startMs, endMs, summary.successfulOperations) : null;
+  const { cpuSecondsPerSuccess = null, memoryMiBSecondsPerSuccess = null,
+    netRxTxBytesPerSuccess = null } = estimated ?? {};
   const values = metrics.qa_operation_ms?.values ?? {};
   const loadEndedAt = Date.parse(run.k6EndedAt ?? '');
   const firstReadyRecovery = recoverySamples.find(sample => sample.readiness === 'UP' && Date.parse(sample.timestamp) >= loadEndedAt);
@@ -303,7 +249,7 @@ const audit = runs.map(r => {
   const iterations = r.metrics.iterations?.values?.count;
   const dropped = r.droppedIterations;
   const singlePhase = !r.config.s8 && r.config.profile !== 's8';
-  return { runId: r.runId, validity: r.validity, protocol: r.config.protocol, scenario: r.config.scenario,
+  return { runId: r.runId, outcome: r.outcome, validity: r.validity, protocol: r.config.protocol, scenario: r.config.scenario,
     gitSha: r.summary.gitSha, dataset: r.summary.datasetChecksum, environment: r.summary.environmentRecordSha256,
     attempts: r.summary.totalOperations ?? null, successes: r.summary.successfulOperations ?? null,
     meanMs: r.averageLatency, medianMs: r.medianLatency, p90Ms: r.p90, p95Ms: r.p95, p99Ms: r.p99,
@@ -314,12 +260,24 @@ const audit = runs.map(r => {
     measurementDroppedIterations: r.measurementDroppedIterations,
     wholeRunDroppedRate: r.config.scenario === 'S9' && finite(dropped) && finite(iterations)
       && iterations + dropped > 0 ? dropped / (iterations + dropped) : null,
+    resourceMethod: 'estimated: linear interpolation, trapezoidal CPU core-s and RAM MiB-s',
+    trafficScope: 'estimated Docker RX+TX bytes, not protocol payload',
     cpuSecondsPerSuccess: r.cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess: r.memoryMiBSecondsPerSuccess,
     dbCpuPct:r.dbCpuPct,dbMiB:r.dbMiB,jvmThreads:r.jvmThreads,jvmHeapMiB:r.jvmHeapMiB,
     successfulOpsPerCpuSecond:r.cpuSecondsPerSuccess>0?1/r.cpuSecondsPerSuccess:null,
     networkBytesPerSuccess: r.netRxTxBytesPerSuccess, hikariPendingMax: r.hikariPendingMax };
 });
 writeFileSync(join(outputDir, 'run-audit.json'), JSON.stringify(audit, null, 2));
+
+// Export only eligible rows. Keep identifiers quoted and protect spreadsheet users.
+const costFields = ['runId','protocol','scenario','resourceMethod','trafficScope',
+  'cpuSecondsPerSuccess','memoryMiBSecondsPerSuccess','networkBytesPerSuccess','successfulOpsPerCpuSecond'];
+const cell = v => v == null ? '' : '"' + String(v).replace(/^(?=\s*[=+@-])/, "'").replaceAll('"','""') + '"';
+writeFileSync(join(outputDir,'estimated-resources.csv'), [
+  costFields.join(','),
+  ...audit.filter(row => row.outcome === 'comparison-eligible')
+    .map(row => costFields.map(k => cell(row[k])).join(','))
+].join('\r\n') + '\r\n');
 
 let series=0;
 for(const group of groups.values()){
@@ -359,12 +317,13 @@ for(const curve of curves.values()){
   if(points.length) charts(points,join(outputDir,'scale-'+(++curveIndex)));
 }
 const lines = ['# k6 test report', '', 'Failed, incomplete, safety-stopped and metadata-invalid runs remain listed but are excluded from comparison aggregates.',
+  'CPU core-second and RAM MiB-second per success are estimates from interpolated Docker stats. Docker RX+TX is estimated total container traffic, not protocol payload. Missing coverage is not zero.', '',
   'Percentiles are per-run values; S8 uses phase-tagged percentiles because whole-run values combine distinct phases. Resource-normalized values require valid same-phase container counter pairs.', ''];
 for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries()) {
   const first = groupRuns[0];
   const title = `${first.config.scenario} / ${first.config.profile} / ${first.config.vus} VU / ${first.config.seconds}s`;
   lines.push(`## ${title}`, '', `Valid completed runs: ${groupRuns.length}; group key includes duration, warmup, think-time, timeout, protocol mix, backend SHA, dataset checksum, environment SHA and k6 version.`, '');
-  lines.push('| Protocol | Run ID | Status | Operations / success | Error rate | p90 / p95 / p99 ms | Successful RPS | Target / actual iterations/s | Arrival attainment / dropped | Connection mode | Connection setup p95 ms | Host min RAM MiB | Host max CPU / paging | Hikari active / pending max | Recovery Hikari active / pending max | Readiness UP observed after load (s; readiness only) | CPU sec / success | Working-set MiB·sec / success | App-container RX+TX byte / success |',
+  lines.push('| Protocol | Run ID | Status | Operations / success | Error rate | p90 / p95 / p99 ms | Successful RPS | Target / actual iterations/s | Arrival attainment / dropped | Connection mode | Connection setup p95 ms | Host min RAM MiB | Host max CPU / paging | Hikari active / pending max | Recovery Hikari active / pending max | Readiness UP observed after load (s; readiness only) | Estimated CPU core-s / success | Estimated RAM MiB-s / success | Estimated Docker RX+TX bytes / success |',
     '|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const run of groupRuns) {
     const operations = run.summary.totalOperations ?? '—';

@@ -105,15 +105,21 @@ export function charts(rows,dir){
   const clean=s=>String(s).replace(/[^a-zA-Z0-9 #_.:/+-]/g,' ');
   for(const key of new Set(rows.flatMap(Object.keys))){
     if(!/^[a-zA-Z][a-zA-Z0-9]*$/.test(key)) continue;
+    const title = ({
+      cpuSecondsPerSuccess: 'Estimated CPU core-s / success',
+      memoryMiBSecondsPerSuccess: 'Estimated RAM MiB-s / success',
+      networkBytesPerSuccess: 'Estimated Docker RX+TX bytes / success (not payload)',
+      successfulOpsPerCpuSecond: 'Estimated successes / CPU core-s',
+    })[key] ?? key;
     const data=rows.filter(r=>Number.isFinite(r[key]));
     if(!data.length) continue;
     const scale=Math.max(...data.map(r=>Math.abs(r[key]))) || 1;
     const bars=data.map((r,i)=>{
       const x=520, w=230*Math.abs(r[key])/scale, y=36+i*24;
-      table.push('|'+clean(r.label)+'|'+key+'|'+r[key]+'|');
+      table.push('|'+clean(r.label)+'|'+title+'|'+r[key]+'|');
       return '<text x="5" y="'+(y+13)+'">'+clean(r.label)+'</text><rect x="'+(r[key]<0?x-w:x)+'" y="'+y+'" width="'+w+'" height="15" fill="#197d89"/><text x="760" y="'+(y+13)+'">'+Number(r[key].toPrecision(6))+'</text>';
     });
-    writeFileSync(join(dir,key+'.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="940" height="'+(50+24*data.length)+'" font-family="sans-serif" font-size="12"><rect width="100%" height="100%" fill="white"/><text x="5" y="20">'+key+'</text>'+bars.join('')+'</svg>');
+    writeFileSync(join(dir,key+'.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="940" height="'+(50+24*data.length)+'" font-family="sans-serif" font-size="12"><rect width="100%" height="100%" fill="white"/><text x="5" y="20">'+title+'</text>'+bars.join('')+'</svg>');
   }
   writeFileSync(join(dir,'metrics.md'),table.join('\n')+'\n');
 }

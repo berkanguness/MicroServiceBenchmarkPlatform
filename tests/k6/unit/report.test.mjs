@@ -35,7 +35,7 @@ test('report keeps run-level percentiles, variability, resource normalization an
       availableMiB: 1200 - index * 10, hostCpuPercent: 25, pagesPerSec: 0, k6CpuPercentHost: 10,
       hikariMetrics: [{ metric: 'hikaricp_connections_active', value: index + 1 },
         { metric: 'hikaricp_connections_pending', value: index }],
-      dockerStats: [{ Name: 'lab-result-service', CPUPerc: `${20 + index * 10}%`,
+      dockerStats: [{ Name: 'lab-result-service', ID: 'app1', CPUPerc: `${20 + index * 10}%`,
         MemUsage: `${100 + index * 10}MiB / 1024MiB`,
         NetIO: `${100 + index * 100}MB / ${200 + index * 100}MB` }],
     })).concat([{
@@ -111,7 +111,14 @@ test('report keeps run-level percentiles, variability, resource normalization an
     assert.match(markdown, /Hikari active \/ pending max/);
     assert.match(markdown, /Recovery Hikari active \/ pending max/);
     assert.match(markdown, /10 \(3 samples; readiness only\)/);
-    assert.match(markdown, /Working-set MiB·sec \/ success/);
+    assert.match(markdown, /Estimated RAM MiB-s \/ success/);
+    assert.match(markdown, /not protocol payload/);
+    const csv = readFileSync(join(output,'estimated-resources.csv'),'utf8');
+    assert.match(csv, /estimated Docker RX\+TX bytes, not protocol payload/);
+    assert.match(csv, /"0.03","11","4000000"/);
+    assert.doesNotMatch(csv, /mock|pilot-run|technical-failure/);
+    assert.match(readFileSync(join(output,'group-1','metrics.md'),'utf8'), /Estimated CPU core-s/);
+    assert.match(readFileSync(join(output,'group-1','networkBytesPerSuccess.svg'),'utf8'), /not payload/);
     assert.match(markdown, /failed-run: invalid\/incomplete/);
 
     const restRow = markdown.split('\n').find(line =>
@@ -187,7 +194,7 @@ test('S8 report uses phase percentiles and includes recovery telemetry instead o
         availableMiB: 1400 - index * 10, hostCpuPercent: 35, pagesPerSec: 0,
         readiness: phaseName === 's8_recovery' ? 'UP' : 'not-polled-during-load',
         containers: [{ name: 'lab-result-service', status: 'running', health: 'healthy', restartCount: 0, oomKilled: false }],
-        dockerStats: [{ Name: 'lab-result-service', CPUPerc: '20%', MemUsage: '100MiB / 1024MiB',
+        dockerStats: [{ Name: 'lab-result-service', ID: 'app1', CPUPerc: '20%', MemUsage: '100MiB / 1024MiB',
           NetIO: `${100 + index * 10}MB / ${200 + index * 10}MB` }],
         hikariMetrics: [
           { metric: 'hikaricp_connections_active', value: phaseName === 's8_saturation' ? 20 : 2 },

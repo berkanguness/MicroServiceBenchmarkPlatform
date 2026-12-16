@@ -324,3 +324,9 @@ Main Compose altı servis tanımlıyor. Yerelde beş servis, 520fd2d ve seed 491
 Backend 4f497f84a0073628c7045f3d0dc920b4df55518f, yerel k6 çalışması sırasındaki QA HEAD 07f5665e519bfb411b01de2d0d44df4b492d2677. Altı servis, gerçek PatientService, S1/S2 BFF karşılaştırmaları, üç Prometheus hedefi, yedi telemetri serisi ve Grafana geçti. PostgreSQL mevcut volume üzerinde 1000 / 10080 / 100800. Seed 4912026 ve full checksum a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d.
 
 Smoke 44/44. S1, tek kullanıcı, 2 sn ısınma + 10 sn ölçüm. REST 37/37, GraphQL 36/36, gRPC 37/37. İlk gRPC denemesi toparlanmada art arda 1484, 6208 ve 1887 sayfa/sn nedeniyle dışlandı. Tekrarı geçti. 110/110 işlem yalnız kabul edilen kısa denemelerden gelir. Resmî grup yok. UI ayrı çalıştırıldı, [bulgular](UI-BULGULARI.md) geçerli.
+
+## 16 Aralık 2026 • telemetri ve kaynak tahminleri
+
+QA başlangıcı 477b5e5. 87/87 Node regresyonu, 11/11 loopback mock ve sekiz sentetik S8 fazı geçti. 48 JS/MJS dosyası ve 8 PowerShell dosyası (5.1 ve 7.6.9) sözdizimi denetiminden geçti. Düzensiz zaman aralıkları, iki sınırda kırpma, eksik uçlar, yinelenen ve ters zamanlar, 20 s sınırı, konteyner değişimi ve yön bazında sayaç sıfırlanması test edildi.
+
+48 gerçek backend özeti resmî olmayan kayıt olarak incelendi. Raporlayıcı 48 kaydı dışladı, karşılaştırma grubu ve kaynak tahmini sayısı sıfır. Başarılı çıkış, tamamlanma, eşik geçişi, alarm yokluğu ve okunabilir yük örnekleriyle süzülen 20 kısa kaydın tamamında ilk örnek geç, son örnek erken geldi. Her birinde yalnız bir veya iki yük örneği vardı. Eski veriler değiştirilmedi. S2 GraphQL toparlanma alarmı geçersiz kalır. Yeni örnekleme zamanlaması canlı yük altında henüz doğrulanmadı.

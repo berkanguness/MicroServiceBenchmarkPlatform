@@ -76,6 +76,7 @@ function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $proces
     prometheusError = $null
     containers = @()
     dockerStats = @()
+    dockerStatsAt = $null
     monitorError = $null
     containerFailure = $null
     readinessFailure = $null
@@ -116,6 +117,7 @@ function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $proces
         $health = if ($container.State.Health) { [string]$container.State.Health.Status } else { $null }
         $snapshot = [pscustomobject]@{
           name = $name
+          id = $container.Id
           status = [string]$container.State.Status
           health = $health
           restartCount = [int]$container.RestartCount
@@ -127,13 +129,20 @@ function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $proces
           $sample.containerFailure = "$name status=$($snapshot.status) health=$health oomKilled=$($snapshot.oomKilled)"
           break
         }
+        if ($previous -and $previous.id -ne $snapshot.id) {
+          $sample.containerFailure = "$name container identity changed"
+          break
+        }
         if ($previous -and $snapshot.restartCount -gt $previous.restartCount) {
           $sample.containerFailure = "$name restart count changed $($previous.restartCount)->$($snapshot.restartCount)"
           break
         }
       }
+      $statsStarted = Get-Date
       $statsOutput = & docker stats --no-stream --format '{{json .}}' @names 2>$null
       if ($LASTEXITCODE -ne 0) { throw 'Docker stats failed' }
+      # Estimate the Docker observation time independently from the host probe.
+      $sample.dockerStatsAt = $statsStarted.AddMilliseconds(((Get-Date) - $statsStarted).TotalMilliseconds / 2).ToString('o')
       if ($LASTEXITCODE -eq 0) {
         foreach ($line in $statsOutput) {
           if ($line) { $sample.dockerStats += (ConvertFrom-Json $line) }
@@ -333,6 +342,7 @@ try {
       foreach ($container in @(Get-DockerSnapshot $containerNames)) {
         $baseline[$container.Name.TrimStart('/')] = [pscustomobject]@{
           restartCount = [int]$container.RestartCount
+          id = $container.Id
         }
       }
     }
@@ -380,9 +390,18 @@ try {
     $stderrTask = $k6Process.StandardError.ReadToEndAsync()
     $script:PreviousK6Sample = @{ timestamp=$k6StartedAt; cpuSeconds=0 }
     try {
-      $nextSample = $k6StartedAt
+      # First probe immediately, then keep absolute deadlines. Never relabel recovery as load.
+      $nextSample = $k6StartedAt.AddSeconds(-5)
+      $measurementEnd = $null
+      if ($profile -ne 's8' -and $env:WARMUP_SECONDS -and $env:DURATION_SECONDS) {
+        $measurementEnd = $k6StartedAt.AddSeconds([double]$env:WARMUP_SECONDS + [double]$env:DURATION_SECONDS)
+      }
       while (!$k6Process.HasExited) {
-        $nextSample = $nextSample.AddSeconds(5)
+        $deadline = $nextSample.AddSeconds(5)
+        if ($measurementEnd -and $nextSample -lt $measurementEnd -and $deadline -gt $measurementEnd) {
+          $deadline = $measurementEnd
+        }
+        $nextSample = $deadline
         $delay = [math]::Max(0, [int]($nextSample - (Get-Date)).TotalMilliseconds)
         if ($delay -gt 0 -and $k6Process.WaitForExit($delay)) { break }
         if ((Get-Date) -gt $nextSample.AddSeconds(5)) { $nextSample = Get-Date }

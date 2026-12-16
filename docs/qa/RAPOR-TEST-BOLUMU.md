@@ -53,3 +53,9 @@ Resmi performans karşılaştırmasına dahil edilmez.
 S2 ve S2b eşdeğer iş yükleri değildir.
 Kaynak baskısı nedeniyle dışlanan koşu silinmez.
 Final sonuçları geçerli üç tekrar sonrasında doldurulacaktır.
+
+## 16 Aralık 2026 • telemetri ve kaynak tahminleri
+
+Tek fazlı koşularda uygulama konteynerinin CPU yüzdesi 100'e bölünerek çekirdek eşdeğerine çevrilir. Ardışık ölçümlerin zaman aralıklarıyla ağırlıklandırılan trapez toplamı CPU core-second ve RAM MiB-second tahminlerini verir. Sınırlar iki ölçüm arasındaysa doğrusal interpolasyon kullanılır. Docker RX ve TX farkları ayrı ayrı kontrol edilip toplanır. Bu tahmin konteynerin toplam ağ trafiğini kapsar. Uygulama mesajının serileştirilmiş boyutu ayrıca ölçülmelidir.
+
+Kaynak tahminleri başarılı işlem başına raporlanır. Sayaçların yuvarlanması, örnekleme sıklığı ve toplama süresi belirsizlik kaynaklarıdır. Tam kapsama yoksa değer raporlanmaz. S8'de 300 saniyelik fazlar ve 11 saniyelik geçişler ayrı değerlendirilir. Kısa pilotlarda tam zaman kapsamı elde edilmediğinden protokoller arasında kaynak verimliliği veya üstünlük sonucu çıkarılamaz. Nihai karşılaştırma gerçek ve geçerli tekrarlara bağlıdır.

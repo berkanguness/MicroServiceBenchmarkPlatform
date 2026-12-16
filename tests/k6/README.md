@@ -226,7 +226,7 @@ campaign.mjs için plan komutunun sonuna yalnız ortam kabulünden sonra ortam J
 
 Aynı dosya ve etiketle tekrar çalıştırıldığında results altındaki JSONL günlüğü taranır. verified satırları ham dosya ve özet parmak izi, ortam, kimlik, zaman aralığı ve toparlanma yeniden doğrulanarak atlanır. failed ve invalid satırları korunur. Önceki geçerli koşular yeniden yazılmaz. Bir süreç kesilirse campaign.lock ve .pending dosyaları devamı engelleyebilir. Çalışan süreç ve yarım denemenin kanıtları incelenmeden kilit kaldırılmamalıdır. Farklı ortam dosyaları arasında kayıt aktarılmaz. Kampanya tamamlandığında report.mjs seçili geçerli klasörler üzerinde otomatik çalışır.
 
-group-* altındaki metrics.md ve grafikler koşu bazındadır. scale-* grafikleri aynı ortamda üç geçerli tekrarın medyanını kullanır. Ayrı seçimleri birleştirmek için report.mjs aracına yalnız ilgili doğrulanmış klasörleri verin. Kaynak maliyetleri yaklaşık olup zaman kapsamı %90'ın altındaysa veya ardışık aralık 20 saniyeyi aşıyorsa hesaplanmaz. Rapor klasörünü her üretimde yenileyin.
+group-* altındaki metrics.md ve grafikler koşu bazındadır. scale-* grafikleri aynı ortamda üç geçerli tekrarın medyanını kullanır. Ayrı seçimleri birleştirmek için report.mjs aracına yalnız ilgili doğrulanmış klasörleri verin. Kaynak tahminleri için ölçüm aralığının tamamı örneklerle çevrelenmelidir. Aralığı kesen iki örnek arasındaki gerçek süre en fazla 20 saniyedir. Rapor klasörünü her üretimde yenileyin.
 
 ## 15 Aralık • dağıtım ve BFF ön kontrolü
 
@@ -273,3 +273,11 @@ Use Get-FileHash -Algorithm SHA256 to calculate artifact hashes.
 File integrity does not establish scientific validity. Experiment
 content, approval and measurement provenance require separate review.
 Synthetic fixtures are never official experiment results.
+
+## 16 Aralık 2026 • telemetri ve kaynak tahminleri
+
+report.mjs, uygun koşular için estimated-resources.csv, run-audit.json, report.md ve grup grafiklerini üretir. CPU core-second ve RAM MiB-second, Docker göstergelerinin ölçüm sınırlarında doğrusal ara değerleri ve trapez integraliyle tahmin edilir. Docker RX+TX bayt tahmini iki yöndeki kümülatif sayaç farklarının ilgili zaman payıdır. Her değer aynı aralıktaki başarılı işlem sayısına bölünür. Konteyner trafiği izleme, bağlantı ve protokol ek yüklerini de içerir. HTTP gövde ve Protobuf mesaj boyutunu ayrı değerlendirin.
+
+En az üç ölçüm içi yük örneği, artan zamanlar ve normalizasyon için kesintisiz tek konteyner kimliği gerekir. Ön kontrol ve toparlanma noktaları kullanılmaz. Uçların dışında kalan zamanlar için tahmin yapılmaz. Sayaç geri giderse ağ tahmini boş kalır. Markdown'da çizgi, CSV'de boş hücre ve JSON'da null eksik kanıtı gösterir. S8 fazları topluca normalize edilmez. Ölçüm fazları 60 + 60 + 180 saniye, geçişler 10 + 1 saniyedir. Isınma hariç gözlem 311 saniyedir.
+
+run.ps1 ilk örneği hemen ister. Normal koşularda beş saniyelik takvim ölçüm sonunu atlayacaksa, k6 hâlâ çalışıyorsa o sınırı da hedefler. Docker zamanının tahmini komutun orta anıdır. Eski kayıtlarda örnek zamanı kullanılır. Çalışan süreç erken biterse garanti yoktur. Koruma ve toparlanma eşikleri değişmedi.
