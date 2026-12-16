@@ -6,25 +6,45 @@ import { expect, test as base } from '@playwright/test';
 
 const outputDir = process.env.UI_REVIEW_OUTPUT_DIR
   || resolve(dirname(fileURLToPath(import.meta.url)), '../../k6/results/ui-review-manual');
-const diagnostics = { consoleErrors: [], failedRequests: [], serverErrors: [] };
 const test = base.extend({
-  page: async ({ page }, use, testInfo) => {
-    page.on('console', (message) => {
-      if (message.type() === 'error') diagnostics.consoleErrors.push({
-        test: testInfo.title, text: message.text(),
-      });
+  diagnostics: [async ({ page }, use, info) => {
+    const id = info.title.match(/^T\d+/)?.[0] ?? 'negative';
+    const data = { id, console: [], network: [], errors: [] };
+    const record = (request, status) => {
+      const url = new URL(request.url());
+      const route = /^\/api\//.test(url.pathname)
+        ? url.pathname.replace(/\d+/g, ':id') : request.resourceType();
+      data.network.push({ route, method: request.method(), status });
+      if (status === 'failed' || status >= 500) data.errors.push(String(status));
+    };
+    page.on('console', m => {
+      data.console.push({ type: m.type(), source: m.location().lineNumber });
+      if (m.type() === 'error') data.errors.push('console');
     });
-    page.on('requestfailed', (request) => diagnostics.failedRequests.push({
-      test: testInfo.title, url: request.url(), error: request.failure()?.errorText,
-    }));
-    page.on('response', (response) => {
-      if (response.status() >= 500) diagnostics.serverErrors.push({
-        test: testInfo.title, status: response.status(), url: response.url(),
-      });
-    });
-    await use(page);
-  },
+    page.on('pageerror', () => data.errors.push('pageerror'));
+    page.on('requestfailed', r => record(r, 'failed'));
+    page.on('response', r => record(r.request(), r.status()));
+    try { await use(data); }
+    finally {
+      mkdirSync(outputDir, { recursive: true });
+      writeFileSync(resolve(outputDir, id + '.diagnostics.json'), JSON.stringify(data, null, 2));
+      expect.soft(data.errors, id + ' browser events').toEqual([]);
+    }
+  }, { auto: true }],
 });
+
+async function getApi(request, diagnostics, endpoint) {
+  try {
+    const response = await request.get('http://127.0.0.1:8080/api/v1/patients/1/' + endpoint);
+    diagnostics.network.push({ route: endpoint, method: 'GET', status: response.status() });
+    if (response.status() >= 500) diagnostics.errors.push(String(response.status()));
+    return response;
+  } catch (error) {
+    diagnostics.network.push({ route: endpoint, method: 'GET', status: 'failed' });
+    diagnostics.errors.push('API failed');
+    throw error;
+  }
+}
 
 function readOnlySql(sql) {
   const output = execFileSync('docker', [
@@ -49,17 +69,7 @@ async function openPerformance(page) {
   await expect(page.getByRole('heading', { name: /MİKROSERVİS PERFORMANS KARŞILAŞTIRMASI/i })).toBeVisible();
 }
 
-test.afterAll(() => {
-  if (!outputDir) return;
-  mkdirSync(outputDir, { recursive: true });
-  writeFileSync(resolve(outputDir, 'console.log'), JSON.stringify(diagnostics.consoleErrors, null, 2));
-  writeFileSync(resolve(outputDir, 'network.log'), JSON.stringify({
-    failedRequests: diagnostics.failedRequests,
-    serverErrors: diagnostics.serverErrors,
-  }, null, 2));
-});
-
-test('T01 API verisi PostgreSQL ile tutarlı ve yalnızca okuma yapar', async ({ request }) => {
+test('T01 API verisi PostgreSQL ile tutarlı ve yalnızca okuma yapar', async ({ request, diagnostics }) => {
   const totals = readOnlySql(
     `SELECT (SELECT count(*) FROM patient) || '|' || (SELECT count(*) FROM lab_report) || '|' || (SELECT count(*) FROM lab_test_item)`,
   )[0].split('|').map(Number);
@@ -76,7 +86,7 @@ test('T01 API verisi PostgreSQL ile tutarlı ve yalnızca okuma yapar', async ({
     ) FROM patient p WHERE p.id = 1`,
   );
   const dbPatient = JSON.parse(dbRows[0]);
-  const summaryResponse = await request.get('http://127.0.0.1:8080/api/v1/patients/1/summary');
+  const summaryResponse = await getApi(request, diagnostics, 'summary');
   expect(summaryResponse.status()).toBe(200);
   const summary = await summaryResponse.json();
   expect(summary.patient).toMatchObject({
@@ -89,7 +99,7 @@ test('T01 API verisi PostgreSQL ile tutarlı ve yalnızca okuma yapar', async ({
   });
   expect(summary.latestReport.items).toHaveLength(dbPatient.latestReport.items);
 
-  const historyResponse = await request.get('http://127.0.0.1:8080/api/v1/patients/1/lab-history');
+  const historyResponse = await getApi(request, diagnostics, 'lab-history');
   expect(historyResponse.status()).toBe(200);
   const history = await historyResponse.json();
   expect(history.patient.fullName).toBe(dbPatient.fullName);
@@ -144,13 +154,15 @@ test('T05 UI performans ekranı üç protokol için seçim ve yük ayarı sunar'
   await expect(page.getByLabel(/süre|duration/i)).toBeVisible();
 });
 
-test('T06 laboratuvar ekranı hasta verisini API ve PostgreSQL ile aynı gösterir', async ({ page, request }) => {
-  const response = await request.get('http://127.0.0.1:8080/api/v1/patients/1/summary');
+test('T06 laboratuvar ekranı ilk hastayı API ile aynı gösterir', async ({ page, request, diagnostics }) => {
+  const response = await getApi(request, diagnostics, 'summary');
   expect(response.status()).toBe(200);
   const apiPatient = (await response.json()).patient;
   await openPage(page);
   await openLab(page);
-  await expect(page.getByText(apiPatient.fullName, { exact: true })).toBeVisible();
+  expect(apiPatient.fullName?.trim()).toBeTruthy();
+  await page.getByPlaceholder('Hasta adı veya T.C. ara...').fill(apiPatient.fullName);
+  await expect(page.getByRole('row').filter({ hasText: apiPatient.fullName })).toHaveCount(1);
 });
 
 test('T07 geçersiz arama hastayı yanlış eşleştirmez ve temizlenebilir', async ({ page }) => {
@@ -187,13 +199,19 @@ test('T09 temel erişilebilirlik: Türkçe dil, ana içerik ve adlandırılmış
 });
 
 test('Negatif kontrol: yanlış UI beklentisini Playwright yakalar', async ({ page }) => {
-  test.fail(true, 'Kontrollü yanlış beklenti; test runner hata yakalama kabiliyetini doğrular.');
   await openPage(page);
-  await expect(page.getByRole('heading').first()).toHaveText('YM491_NEGATIVE_CONTROL_SENTINEL');
+  await openLab(page);
+  const title = page.getByRole('heading', { name: /LABORATUVAR.*TAHLİL SONUÇLARI/i });
+  await expect(title).toBeVisible();
+  const actual = (await title.innerText()).trim();
+  expect(actual).toMatch(/LABORATUVAR/i);
+  const sentinel = 'YM491_NEGATIVE_CONTROL_SENTINEL';
+  expect(() => expect(actual).toBe(sentinel)).toThrow(/YM491_NEGATIVE_CONTROL_SENTINEL/);
 });
 
-test('T10 tarayıcı konsolunda beklenmeyen hata veya HTTP 5xx yok', async () => {
-  expect(diagnostics.consoleErrors, 'Browser console errors').toEqual([]);
-  expect(diagnostics.failedRequests, 'Failed network requests').toEqual([]);
-  expect(diagnostics.serverErrors, 'HTTP 5xx responses').toEqual([]);
+test('T10 tarayıcı konsolunda beklenmeyen hata veya HTTP 5xx yok', async ({ page, diagnostics }) => {
+  await openPage(page);
+  await openLab(page);
+  expect(diagnostics.network.some(r => r.route === 'document' && r.status === 200)).toBe(true);
+  expect(diagnostics.errors).toEqual([]);
 });

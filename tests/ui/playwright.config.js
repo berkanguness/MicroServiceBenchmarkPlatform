@@ -5,6 +5,7 @@ import { defineConfig } from '@playwright/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const runId = process.env.UI_REVIEW_RUN_ID || new Date().toISOString().replace(/[:.]/g, '-');
+if (!/^[0-9A-Za-z_-]+$/.test(runId)) throw Error('Invalid UI run ID');
 const evidenceDir = resolve(root, 'tests/k6/results', `ui-review-${runId}`);
 process.env.UI_REVIEW_OUTPUT_DIR = evidenceDir;
 const browser = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || [
