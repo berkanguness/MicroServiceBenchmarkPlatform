@@ -1,3 +1,4 @@
+import { validateTelemetry } from './lib/telemetry.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
@@ -60,7 +61,8 @@ function readRun(inputPath) {
   let validationError = null;
   try {
     validateSummary({...summary,s8Evaluation});
-    if (summary.schemaVersion !== 2 || resourceSamples.some(x=>x.containerFailure || x.monitorError || x.readinessFailure)) {
+    validateTelemetry(run, config, resourceSamples);
+    if (summary.schemaVersion !== 2) {
       throw new Error('Schema or telemetry invalid');
     }
   } catch(error) { validationError=error.message; }

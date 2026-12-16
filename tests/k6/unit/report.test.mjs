@@ -29,7 +29,7 @@ test('report keeps run-level percentiles, variability, resource normalization an
         qa_failure_rate: { values: { rate: 0 } },
       } },
     };
-    const run = { runId, exitCode: 0, resultStatus: 'completed-review-required' };
+    const run = { runId, k6StartedAt: new Date(Date.UTC(2026,11,13,23,59,55)).toISOString(), exitCode: 0, resultStatus: 'completed-review-required' };
     const resource = [0, 5, 10].map((second, index) => ({
       phase: 'load', timestamp: new Date(Date.UTC(2026, 11, 14, 0, 0, second)).toISOString(),
       availableMiB: 1200 - index * 10, hostCpuPercent: 25, pagesPerSec: 0, k6CpuPercentHost: 10,
@@ -45,6 +45,11 @@ test('report keeps run-level percentiles, variability, resource normalization an
         { metric: 'hikaricp_connections_pending', value: 0 },
       ],
     }]);
+    resource.push(...[25,30].map(second => ({
+      phase: 'recovery',
+      timestamp: new Date(Date.UTC(2026,11,14,0,0,second)).toISOString(),
+      readiness: 'UP'
+    })));
     writeFileSync(join(dir, 'summary.json'), JSON.stringify(summary));
     writeFileSync(join(dir, 'run.json'), JSON.stringify(run));
     writeFileSync(join(dir, 'resource-monitor.json'), JSON.stringify(resource));
@@ -75,7 +80,7 @@ test('report keeps run-level percentiles, variability, resource normalization an
     assert.match(markdown, /p95 SD \/ CV/);
     assert.match(markdown, /Hikari active \/ pending max/);
     assert.match(markdown, /Recovery Hikari active \/ pending max/);
-    assert.match(markdown, /10 \(1 samples; readiness only\)/);
+    assert.match(markdown, /10 \(3 samples; readiness only\)/);
     assert.match(markdown, /Working-set MiB·sec \/ success/);
     assert.match(markdown, /failed-run: invalid\/incomplete/);
     assert.ok(existsSync(join(output, 'latency-1.svg')));
@@ -119,13 +124,13 @@ test('S8 report uses phase percentiles and includes recovery telemetry instead o
       },
     },
   };
-  const run = { runId: summary.runId, exitCode: 0, resultStatus: 'completed-review-required' };
+  const run = { runId: summary.runId, k6StartedAt: new Date(Date.UTC(2026,11,13,23,59,30)).toISOString(), exitCode: 0, resultStatus: 'completed-review-required' };
   const resources = [{
     phase: 'preflight',
     containers: [{ name: 'lab-result-service', restartCount: 0 }],
   }];
   const appendSamples = (phaseName, firstSecond, recoveryWindow = null) => {
-    for (let index = 0; index < 6; index++) {
+    for (let index = 0; index < (recoveryWindow ? 6 : 12); index++) {
       resources.push({
         phase: phaseName, recoveryWindow,
         timestamp: new Date(Date.UTC(2026, 11, 14, 0, 0, firstSecond + index * 5)).toISOString(),
@@ -143,8 +148,13 @@ test('S8 report uses phase percentiles and includes recovery telemetry instead o
     }
   };
   appendSamples('s8_baseline', 0);
-  appendSamples('s8_saturation', 100);
-  recoveryWindows.forEach((window, index) => appendSamples('s8_recovery', 200 + index * 30, window.id));
+  appendSamples('s8_saturation', 70);
+  recoveryWindows.forEach((window, index) => appendSamples('s8_recovery', 131 + index * 30, window.id));
+  resources.push(...[315,320,325].map(second => ({
+    phase: 'recovery',
+    timestamp: new Date(Date.UTC(2026,11,14,0,0,second)).toISOString(),
+    readiness: 'UP'
+  })));
   writeFileSync(join(runDir, 'summary.json'), JSON.stringify(summary));
   writeFileSync(join(runDir, 'run.json'), JSON.stringify(run));
   writeFileSync(join(runDir, 'resource-monitor.json'), JSON.stringify(resources));

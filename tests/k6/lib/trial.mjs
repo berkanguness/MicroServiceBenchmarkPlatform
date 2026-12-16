@@ -1,3 +1,4 @@
+import { validateTelemetry } from './telemetry.mjs';
 import { readFileSync,existsSync,readSync,openSync,closeSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -36,13 +37,7 @@ export function verify(e,r,results,a,manifest){
   }
   if(r.workload==='S10') assert(s.config.connectionMode===r.connectionMode);
   if(r.workload==='S9') assert(s.config.arrivalRate===a.s9.rate && s.config.maxVUs===a.s9.max && s.config.operation===r.operation && s.startedOperations===a.s9.rate*r.seconds && !s.droppedIterations);
-  const start=Date.parse(run.k6StartedAt)+1000*s.config.warmup, end=start+r.seconds*1000;
-  assert(samples.every(x=>!x.monitorError && !x.readinessFailure && !x.containerFailure));
-  assert(samples.filter(x=>x.phase==='load'||x.phase.startsWith('s8_')).every(x=>x.dockerStats?.some(d=>d.Name==='lab-result-service') && !x.prometheusError && x.hikariMetrics?.length));
-  const times=samples.filter(x=>x.phase==='load'||x.phase.startsWith('s8_')).map(x=>Date.parse(x.timestamp)).filter(t=>t>=start && t<=end);
-  assert(times.length>=3 && samples.slice(-3).every(x=>x.phase==='recovery' && x.readiness==='UP'));
-  const borders=[start,...times.filter(t=>t>start && t<end),end];
-  assert(borders.slice(1).every((t,i)=>t>borders[i] && t-borders[i]<=20000),'Telemetry gap');
+  validateTelemetry(run,s.config,samples);
   const raw=join(folder,'raw.json');
   assert(existsSync(raw));
   const rawHash=hashFile(raw);
