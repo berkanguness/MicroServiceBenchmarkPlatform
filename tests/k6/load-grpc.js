@@ -104,6 +104,10 @@ export function handleSummary(data) {
     arrivalRateAttainmentPercent: c.profile === 'arrival-rate' && c.arrivalRate > 0
       ? count('qa_started') / (c.arrivalRate * c.seconds) * 100 : null,
     droppedIterations: data.metrics.dropped_iterations?.values?.count ?? null,
+    droppedIterationsScope: 'whole-run',
+    measurementStartDeficit: c.profile === 'arrival-rate' && count('qa_started') !== null
+      ? Math.max(0, c.arrivalRate * c.seconds - count('qa_started')) : null,
+    measurementDroppedIterations: null,
     cpu: null, ramMiB: null, networkBytes: null, serializationMs: null, protobufSerializedBytes: null,
     phaseMetrics,
     data,

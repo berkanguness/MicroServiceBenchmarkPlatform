@@ -183,6 +183,8 @@ function readRun(inputPath) {
     actualMeasurementIterationRate: summary.actualMeasurementIterationRate ?? null,
     arrivalRateAttainmentPercent: summary.arrivalRateAttainmentPercent ?? null,
     droppedIterations: summary.droppedIterations ?? null,
+    measurementStartDeficit: summary.measurementStartDeficit ?? null,
+    measurementDroppedIterations: summary.measurementDroppedIterations ?? null,
     resourceSamples, loadSamples,
     validity: runIsValid ? 'completed; review approval/metadata' : config.pilot || config.profile === 'shakedown' ? 'pilot; excluded from comparison' : 'invalid/incomplete; excluded from comparison '+(validationError ?? ''),
   };
@@ -321,7 +323,10 @@ const audit = runs.map(r => {
     meanMs: r.averageLatency, medianMs: r.medianLatency, p90Ms: r.p90, p95Ms: r.p95, p99Ms: r.p99,
     totalRps: singlePhase ? r.summary.totalRps ?? null : null, successfulRps: singlePhase ? r.successfulRps : null,
     errorRate: r.errorRate, timeoutRate: r.metrics.qa_timeout_rate?.values?.rate ?? null,
-    dropped, wholeRunDroppedRate: r.config.scenario === 'S9' && finite(dropped) && finite(iterations)
+    dropped, droppedIterationsScope: 'whole-run',
+    measurementStartDeficit: r.measurementStartDeficit,
+    measurementDroppedIterations: r.measurementDroppedIterations,
+    wholeRunDroppedRate: r.config.scenario === 'S9' && finite(dropped) && finite(iterations)
       && iterations + dropped > 0 ? dropped / (iterations + dropped) : null,
     cpuSecondsPerSuccess: r.cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess: r.memoryMiBSecondsPerSuccess,
     dbCpuPct:r.dbCpuPct,dbMiB:r.dbMiB,jvmThreads:r.jvmThreads,jvmHeapMiB:r.jvmHeapMiB,
@@ -382,7 +387,7 @@ for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries(
       ? `${fmt(run.targetIterationsPerSecond)} / ${fmt(run.actualMeasurementIterationRate)}`
       : '—';
     const arrivalStatus = finite(run.arrivalRateAttainmentPercent)
-      ? `${fmt(run.arrivalRateAttainmentPercent)}% / ${run.droppedIterations ?? '—'}`
+      ? `${fmt(run.arrivalRateAttainmentPercent)}% / deficit=${run.measurementStartDeficit ?? 'N/A'} / whole-run drops=${run.droppedIterations ?? '—'}`
       : '—';
     const connectionSetupP95 = run.metrics.qa_connection_setup_ms?.values?.['p(95)'];
     lines.push(`| ${run.config.protocol ?? run.run.protocol ?? 'unknown'} | ${run.runId} | ${run.validity} | ${operations} / ${successes} | ${finite(run.errorRate) ? `${fmt(run.errorRate * 100)}%` : '—'} | ${fmt(run.p90)} / ${fmt(run.p95)} / ${fmt(run.p99)} | ${fmt(run.successfulRps)} | ${arrival} | ${arrivalStatus} | ${run.config.connectionMode ?? '—'} | ${fmt(connectionSetupP95)} | ${fmt(run.hostMinAvailableMiB)} | ${fmt(run.hostMaxCpuPercent)}% / ${fmt(run.hostMaxPagesPerSec)} | ${fmt(run.hikariActiveMax)} / ${fmt(run.hikariPendingMax)} | ${fmt(run.recoveryHikariActiveMax)} / ${fmt(run.recoveryHikariPendingMax)} | ${fmt(run.recoveryReadinessUpSeconds)} (${run.recoveryReadinessSampleCount} samples; readiness only) | ${fmt(run.cpuSecondsPerSuccess)} | ${fmt(run.memoryMiBSecondsPerSuccess)} | ${fmt(run.netRxTxBytesPerSuccess)} |`);

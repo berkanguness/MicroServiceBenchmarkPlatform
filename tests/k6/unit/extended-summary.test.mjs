@@ -113,3 +113,16 @@ test('invalid timeout, drop counters and inverted latency quantiles fail validat
     assert.throws(()=>validateSummary(s));
   }
 });
+
+test('S9 separates whole-run drops from measurement start deficit',()=>{
+  const s=arrivalSummary();
+  s.droppedIterationsScope='whole-run';
+  s.measurementDroppedIterations=null;
+  s.measurementStartDeficit=120;
+  assert.equal(validateSummary(s),s);
+  s.measurementDroppedIterations=4;
+  assert.throws(()=>validateSummary(s),/measurement scope/);
+  s.measurementDroppedIterations=null;
+  s.measurementStartDeficit=4;
+  assert.throws(()=>validateSummary(s),/measurement scope/);
+});

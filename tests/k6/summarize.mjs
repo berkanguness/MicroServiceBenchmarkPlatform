@@ -147,6 +147,13 @@ export function validateSummary(r, path = 'summary') {
   if (operation.avg !== undefined && (!finite(operation.avg) || operation.avg < 0)) throw new Error(path + ': invalid latency mean');
   if (metrics.qa_started && metrics.qa_started.values?.count !== r.startedOperations) throw new Error(path + ': start count mismatch');
   if (r.config.scenario === 'S9' && metrics.dropped_iterations && metrics.dropped_iterations.values?.count !== r.droppedIterations) throw new Error(path + ': dropped counter mismatch');
+  if (r.config.scenario === 'S9' && r.droppedIterationsScope !== undefined) {
+    if (r.droppedIterationsScope !== 'whole-run'
+      || r.measurementDroppedIterations !== null
+      || r.measurementStartDeficit !== Math.max(0, r.scheduledMeasurementIterations - r.startedOperations)) {
+      throw new Error(path + ': inconsistent arrival-rate measurement scope');
+    }
+  }
   const duration = r.config.seconds;
   if (!Number.isInteger(duration) || duration <= 0) throw new Error(`${path}: malformed measurement duration`);
   if (!close(r.totalRps, r.totalOperations / duration)) throw new Error(`${path}: totalRps inconsistent with measurement duration`);
@@ -208,7 +215,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       'errorPercentMedian', 'errorPercentMin', 'errorPercentMax', 'averageHttpResponseBodyBytesMedian'];
     columns.push('p90MedianMs', 'p90MinMs', 'p90MaxMs', 'p95StdDevMs', 'p95CvPercent',
       'p99StdDevMs', 'p99CvPercent', 'successfulRpsStdDev', 'successfulRpsCvPercent',
-      'targetArrivalRate', 'preAllocatedVUs', 'maxVUs', 'arrivalRateAttainmentPercent', 'droppedIterations',
+      'targetArrivalRate', 'preAllocatedVUs', 'maxVUs', 'arrivalRateAttainmentPercent', 'wholeRunDroppedIterations', 'measurementStartDeficit',
       'operation', 'connectionMode');
     const rows = [];
     for (const [key, runs] of groups) {
@@ -253,7 +260,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
               p99StdDevMs: sampleStdDev(p99), p99CvPercent: cvPercent(p99),
               successfulRpsStdDev: sampleStdDev(rps), successfulRpsCvPercent: cvPercent(rps),
               targetArrivalRate: arrivalRate, preAllocatedVUs, maxVUs, arrivalRateAttainmentPercent: null,
-              droppedIterations: null, operation, connectionMode });
+              wholeRunDroppedIterations: null, measurementStartDeficit: null, operation, connectionMode });
           }
           continue;
         }
@@ -286,8 +293,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           arrivalRateAttainmentPercent: protocolRuns.length === 1
             ? protocolRuns[0].arrivalRateAttainmentPercent
             : median(protocolRuns.map(run => run.arrivalRateAttainmentPercent).filter(Number.isFinite)),
-          droppedIterations: protocolRuns.every(run => Number.isInteger(run.droppedIterations))
+          wholeRunDroppedIterations: protocolRuns.every(run => Number.isInteger(run.droppedIterations))
             ? protocolRuns.reduce((total, run) => total + run.droppedIterations, 0) : null,
+          measurementStartDeficit: protocolRuns.every(run => Number.isInteger(run.measurementStartDeficit))
+            ? protocolRuns.reduce((total, run) => total + run.measurementStartDeficit, 0) : null,
           operation, connectionMode });
       }
     }
