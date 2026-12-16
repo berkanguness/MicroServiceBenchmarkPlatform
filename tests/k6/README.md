@@ -261,3 +261,15 @@ Normal hatadan sonra aynı dosya ve seçimle --execute çağrısını yineleyin.
 S6/S7/S11/S14/S15/S16 harici kayıtlarında ayrıca p95Ms, successfulRps ve 0–1 aralığında errorRate gerekir. S11 iki farklı traceId ile BFF p95 eksi doğrudan p95 farkını raporlar. Bu fark bağımsız serileştirme süresi değildir. İzleme çiftleri örtüşemez.
 
 `k6 run tests/k6/unit/phase-runtime.js` yalnız bellek içi sentetik metrik üretir. Servise istek göndermez. S8'in iki ana fazını ve altı toparlanma penceresini sınar.
+
+### External evidence integrity
+
+Every external trial must provide an artifacts array containing
+relative file paths and SHA-256 hashes. Paths are relative to the
+input JSON directory. Missing, empty, modified, reused or external
+files are rejected before report generation.
+
+Use Get-FileHash -Algorithm SHA256 to calculate artifact hashes.
+File integrity does not establish scientific validity. Experiment
+content, approval and measurement provenance require separate review.
+Synthetic fixtures are never official experiment results.
