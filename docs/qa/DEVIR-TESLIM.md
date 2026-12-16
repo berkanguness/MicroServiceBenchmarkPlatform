@@ -131,3 +131,7 @@ PR #61 açık bırakılmalı; `main` merge veya push hedefi değildir. Yeni benc
 Önceki 294 satır tahmininin yerine 96/204/330 planını kullanın. Denetim başlangıcı a0b550c, main 4f497f8. PR #61 açık, bağımsız inceleme gerekiyor. #58 ve #62 birleşti. #59 ve #65 ortam örnekleri, #60 eşdeğerlik ve boyut, #63 arayüz/proxy ve buna bağlı #64 REST smoke ve limitler açık. #64 tek başına üç protokol kabulü sağlamaz.
 
 [Çalıştırma rehberindeki](../../tests/k6/README.md) --template ile yalnız taslak oluşturun. Docker image ID yerel yapılandırma özetidir, registry manifest digest yerine kullanmayın. Ekip kaydı ve temiz SHA ile --prepare, yalnız izinli satır için --execute kullanın. Kesintide süreçleri kontrol edip --recover ile kayıtları uzlaştırın. Onay dosyası ekip kararının yerel kaydıdır, imzayı veya yetkiyi doğrulamaz. Yeni kurulum bu cihazda yapılmadı. Ham çıktı ve onay dosyası results altında yerel kalır.
+
+## 16 Aralık 2026 • yerel doğrulama
+
+Önceki 520fd2d kurulumu yerini altı servisli 4f497f8 kurulumuna bıraktı. Profil bench,seed olarak kaldı. Mevcut PostgreSQL korundu. [Güncel doğrulama](DOGRULAMA.md) ve [UI kaydı](UI-BULGULARI.md) incelenmeli. Başarılı hazırlık adımlarını aynı koşullarda yeniden koşmayın. Kaynak güvenliği ve resmî onay kapılarını koruyun. Yetkili kayıtta gerçek QA SHA ve backend SHA ayrı tutulmalı.

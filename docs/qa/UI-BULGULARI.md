@@ -34,3 +34,9 @@ Frontend bulgularının değerlendirilmesi ve düzeltme sonrası yeniden test ed
 
 Frontend kaynak koduna QA tarafından müdahale edilmedi.
 Bu çalışma resmi k6 performans ölçümü değildir.
+
+## 16 Aralık 2026 • yerel doğrulama
+
+Aynı frontend kaynaklarıyla 11 kontrolden 7 geçti. Altısı işlevsel kontrol, biri kontrollü negatif denetimdir. Test bazında konsol ve ağ kayıtları bağımsız tutuldu. T03 filtrelenen liste ile açık detayın ayrışması, T05 protokol seçenekleri, T06 API'den alınan ilk hasta adına karşılık satır bulunamaması ve T09 html lang=en tekrarlandı. İlk başarısız beklentiden sonraki kontroller hakkında çıkarım yapılmadı.
+
+T04 ilk çalışmada ölçüm profilindeki CORS kısıtı nedeniyle 10 tarayıcı isteği başarısız olmasına rağmen ekran tamamlanmış göründü. Test artık iki uç için beşer adet HTTP 200 ve canlı sonuç bekliyor. [UI profilinde](../../tests/ui/README.md) 10/10 başarılı. T04'ü açık frontend hatası olarak saymıyoruz. T01 doğrudan PostgreSQL ile API eşleşmesini ayrıca doğruladı.

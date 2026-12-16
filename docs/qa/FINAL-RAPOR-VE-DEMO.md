@@ -99,3 +99,7 @@ Pilotlarımız test akışının çalıştığını gösteriyor. Nihai karşıla
 - **İstemci darboğazını nasıl ayırt ettiniz?** Üretici CPU, paging, eksik iterasyon, hedefe erişim ve sunucu sayaçlarını aynı zaman aralığında inceliyoruz. Güvenli kapasite kanıtlanmamışsa sonuç geçersiz.
 - **gRPC daha küçükse daha hızlı mıdır?** Boyut, encode maliyeti, bağlantı ve servis yükü farklı etkiler yaratabilir. Boyuttan tek başına hız sonucu çıkmaz.
 - **Canlı sunumda backend yanıt vermezse?** Önceden saklanan sürüm, smoke ve dışlama kayıtlarını tarihleriyle gösterip plan-only çıktısını açacağım. Eksik resmî verileri açıkça belirteceğim.
+
+## 16 Aralık 2026 • yerel doğrulama
+
+Laboratuvar servisi ile BFF aynı veri üzerinde karşılaştırıldı. Ölçüme hazırlık için 44 kontrol ve 110 işlem başarıyla tamamlandı. Kontrollü tekrar sayısı ve süre protokol sıralaması için yetersizdir. Yük üreticisi ile servislerin aynı bilgisayarı paylaşması kaynak rekabetine neden olabilir. Toparlanma aşamasındaki paging ihlali süreç sonrasının da incelenmesi gerektiğini gösterdi. İhlalin kaynağını gRPC'ye atfetmiyoruz. Resmî yüzdelik, değişkenlik ve verim tabloları veri bekliyor.

@@ -125,3 +125,7 @@ Rev.2 Gereksinim Analiz Belgesi, Rev.2 Talimat Şablonu ve güncel ilerleme rapo
 |Tam|156|174|330|23 sa 59 dk – 30 sa 41 dk|
 
 Süreli satırlar 78/186/312. Satır başına 60–120 sn geçiş ve 18 olay için ayrı ayrı 5–10 dk varsayımı kullanıldı. Tekrar koşuları, ekip bekleme ve ek toparlanma hariç. Yürütücü sayısı izin verilen koşu sayısı değildir. Şu anda izinli resmî koşu yok. Aktif iş tahmini ortam 2–3, yürütme gözetimi 4–6, analiz 4–7 ve teslim 2–4 saat. Gözetim makine süresiyle örtüşebilir.
+
+## 16 Aralık 2026 • yerel doğrulama
+
+Altı servisli main, veri kontrolü ve 44/44 smoke tamamlandı. Üç kısa yük denemesi kabul edildi. Tekrar gerektiren gRPC toparlanma ihlali nedeniyle üretici kapasitesi kanıtlanmış sayılmaz. Dört UI bulgusu açık. Öncelik vital sözleşmesi, izleme karşılaştırma ölçütü ve izinli kapasite basamaklarıdır. 96/204/330 planı korunur. Resmî grup yok. 21 Aralık teyitsiz hedeftir.

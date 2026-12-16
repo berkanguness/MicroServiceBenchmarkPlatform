@@ -242,3 +242,7 @@ Bu tablo önceki durum kayıtlarını günceller. 18 satırın her biri için he
 |S17|Türetilen verim|Birim kontrolü|Doruk sayaç kapsamı, CPU saniyesi/başarı|
 
 S4 düşük basamaktaki tüm tekrarlar önce tamamlanır. S10 ikinci tekrarda mod sırasını ters çevirir. Üç tekrarda sıra tam dengelenmez. Kaynak toparlanması ve veri başlangıcı kaydedilse bile aynı makinenin zaman etkisi kalabilir. İstek sayısı bağımsız tekrar sayısı olarak kullanılamaz.
+
+## 16 Aralık 2026 • yerel doğrulama
+
+Önceki 18 satırlık tablonun güncellemesi. S1 için üç kısa yük, S1 ve S2 için BFF eşdeğerliği, ortak smoke doğrulandı. S11 için bu işlevsel kanıt, eşlenmiş gecikme ölçümü sağlamaz. Diğer senaryoların kabul durumu aynı. Toplam kapsam ve tekrarlar değişmedi.

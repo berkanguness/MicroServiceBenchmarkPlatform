@@ -318,3 +318,9 @@ Node seri paket 57/57, mock 11/11. İlk 7 kontrolün ardından kaynak baskısı 
 QA başlangıcı a0b550c. Seri Node regresyonu 61/61 geçti. S8 fazları bellek içi k6 çalıştırmasında 8/8, k6 inspect yük 18/18 ve smoke 5/5. PowerShell 5.1 ve 7.6.9 ayrıştırma ve plan kontrolü geçti. Önceki 57/57 ve mock 11/11 tarihsel kayıttır. Mock tekrarlanmadı. 17 eski pilot rapor filtresinde 17 dışlama ve 0 resmî grup. Önceki 15 kabul edilen pilotun 8.541/8.541 işlemi korunuyor.
 
 Main Compose altı servis tanımlıyor. Yerelde beş servis, 520fd2d ve seed 4912026 için 1.000/10.080/100.800 ve beklenen checksum bildirildi. Üç hedef, yedi seri ve Grafana erişilebilir. Sürüm, PatientService health ve konteyner kontrolleri başarısız. Eski 44/44 yeni sürümü doğrulamaz. 985 MB boş bellek ve önceki paging baskısı nedeniyle canlı yük yok. Yeni hazırlık ve kesinti kurtarma akışının onaylı ortamda uçtan uca kabulü bekliyor.
+
+## 16 Aralık 2026 • yerel doğrulama
+
+Backend 4f497f84a0073628c7045f3d0dc920b4df55518f, yerel k6 çalışması sırasındaki QA HEAD 07f5665e519bfb411b01de2d0d44df4b492d2677. Altı servis, gerçek PatientService, S1/S2 BFF karşılaştırmaları, üç Prometheus hedefi, yedi telemetri serisi ve Grafana geçti. PostgreSQL mevcut volume üzerinde 1000 / 10080 / 100800. Seed 4912026 ve full checksum a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d.
+
+Smoke 44/44. S1, tek kullanıcı, 2 sn ısınma + 10 sn ölçüm. REST 37/37, GraphQL 36/36, gRPC 37/37. İlk gRPC denemesi toparlanmada art arda 1484, 6208 ve 1887 sayfa/sn nedeniyle dışlandı. Tekrarı geçti. 110/110 işlem yalnız kabul edilen kısa denemelerden gelir. Resmî grup yok. UI ayrı çalıştırıldı, [bulgular](UI-BULGULARI.md) geçerli.

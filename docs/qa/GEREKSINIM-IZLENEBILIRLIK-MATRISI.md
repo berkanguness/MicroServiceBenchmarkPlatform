@@ -50,3 +50,7 @@ Yerel YM-491-492 arşivindeki “1- 2026 Bahar Bilgilendirme” 15 Haziran tarih
 ## 15 Aralık 2026 • ikinci denetim
 
 [18 satırlık durum](DENEY-PLANI.md) ve [kanıtlar](DOGRULAMA.md) birlikte okunmalı. G 4.1 için vital kararını, 200 VU ve ısınma dışı 120 saniyeyi ayrıca doğrulayın. G 1.3 ve T 9 kapsamında izlemenin en çok %3 etkisi için birincil metriği önceden onaylatın. ON/OFF zamanları çakışırsa eşleştirmeyi reddedin. İlerleme Raporu kapsamındaki 18 hata deneyi için izolasyon ve izin hâlâ gerekli. #60 tek başına S13 encode süresini karşılamaz. S11 için iki farklı trace gerekir. Harici S6/S7/S11/S14/S15/S16 kayıtlarında p95, başarılı işlem/s ve hata oranı birlikte aranır.
+
+## 16 Aralık 2026 • yerel doğrulama
+
+T 5/9 için yerel BFF yanıt eşleşmesi ve izleme erişimi geçti. G 4.1 vital kapsamı, 200 VU ve 120 sn ölçüm henüz açık. T05, T06 ve diğer UI bulguları için [yeniden sınama](UI-BULGULARI.md) geçerli.
