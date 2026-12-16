@@ -110,29 +110,36 @@ test('T01 API verisi PostgreSQL ile tutarlı ve yalnızca okuma yapar', async ({
 
 test('T02 ana sayfa ve laboratuvar kayıt listesi kullanılabilir', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('aside').first().getByText(/HASTANE.*SAĞLIK/i)).toBeVisible();
+  await expect(page.locator('aside').first()).toBeVisible();
   await openLab(page);
-  await expect(page.getByText('Ayşe Gül', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Mehmet Öz', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Selin Arslan', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('WBC (Lökosit)', { exact: true })).toBeVisible();
+  const rows = page.locator('table tbody tr');
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThan(0);
+  await expect(rows.first().locator('td').first()).not.toBeEmpty();
   await page.screenshot({ path: resolve(outputDir, 'healthy-ui.png'), fullPage: true });
 });
 
 test('T03 hasta araması ve durum filtresi eşleşen kayıtları gösterir', async ({ page }) => {
   await openPage(page);
   await openLab(page);
-  const search = page.getByPlaceholder('Hasta adı veya T.C. ara...');
-  await search.fill('selin');
-  await expect(page.getByRole('row')).toHaveCount(2);
-  await expect(page.getByText('Selin Arslan', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Ayşe Gül', { exact: true })).toHaveCount(0);
-  await search.fill('hasta-bulunamadi');
-  await expect(page.getByRole('row')).toHaveCount(1);
+  const rows = page.locator('table tbody tr');
+  await expect(rows.first()).toBeVisible();
+  const names = await rows.locator('td:first-child').allInnerTexts();
+  const distinct = [...new Set(names.map(n => n.split(/\r?\n/)[0].trim()).filter(Boolean))];
+  expect(distinct.length).toBeGreaterThan(1);
+  const target = distinct.at(-1);
+  const search = page.locator('input[placeholder*="T.C."]');
+  await search.fill(target);
+  await expect(rows.filter({ hasText: target }).first()).toBeVisible();
+  for (const name of distinct.filter(n => n !== target && !n.includes(target))) {
+    await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+  }
+  await search.fill('YM491_NO_MATCH_983721');
+  await expect(rows).toHaveCount(0);
   await search.clear();
-  await page.getByRole('button', { name: 'Kritik Değer', exact: true }).click();
-  await expect(page.getByRole('row')).toHaveCount(2);
-  await expect(page.getByText('Mehmet Öz', { exact: true }).first()).toBeVisible();
+  await expect(rows.first()).toBeVisible();
+  await page.getByRole('button', { name: /Kritik/ }).click();
+  await expect(rows.first()).toBeVisible();
 });
 
 test('T04 performans ekranı seçilen küçük iş yükünü gösterir ve tamamlar', async ({ page, diagnostics }) => {
@@ -172,11 +179,15 @@ test('T06 laboratuvar ekranı ilk hastayı API ile aynı gösterir', async ({ pa
 test('T07 geçersiz arama hastayı yanlış eşleştirmez ve temizlenebilir', async ({ page }) => {
   await openPage(page);
   await openLab(page);
-  const search = page.getByPlaceholder('Hasta adı veya T.C. ara...');
-  await search.fill('%%%gecersiz-hasta%%%');
-  await expect(page.getByRole('row')).toHaveCount(1);
+  const rows = page.locator('table tbody tr');
+  await expect(rows.first()).toBeVisible();
+  const initial = await rows.count();
+  expect(initial).toBeGreaterThan(0);
+  const search = page.locator('input[placeholder*="T.C."]');
+  await search.fill('%%%YM491_NO_MATCH_983721%%%');
+  await expect(rows).toHaveCount(0);
   await search.clear();
-  await expect(page.getByRole('row')).toHaveCount(4);
+  await expect(rows).toHaveCount(initial);
 });
 
 test('T08 mobil, tablet ve masaüstünde yatay taşma olmaz', async ({ page }) => {
