@@ -42,6 +42,22 @@ while($true){
  }
  if($n -eq 10){if((Read-Host 'İlgili süreçler bittiyse KURTAR') -cne 'KURTAR'){continue};$token='KURTAR'}
  }
+  if (($n -eq 6 -and $token -in @('YEREL','HAZIRLA')) -or
+      ($n -in 7..9 -and $token -eq 'OLC')) {
+      if ($token -ne 'YEREL') {
+          $cfg=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'config/local.json') | ConvertFrom-Json
+          if (!(Test-Path -LiteralPath (Join-Path $cfg.repo 'tests/k6/results/approval.json') -PathType Leaf)) {
+              Write-Host 'approval.json eksik. Kaynaklar ve Docker degistirilmedi.'
+              continue
+          }
+      }
+      & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'test-resources.ps1')
+      if ($LASTEXITCODE -ne 0) {
+          Write-Host 'Kaynak hazirligi iptal edildi.'
+          if ($Choice -ge 0) { exit 2 }
+          continue
+      }
+  }
  & node (Join-Path $PSScriptRoot 'manager.mjs') $n $token $scenario
  $code=$LASTEXITCODE
  if($Choice -ge 0){exit $code}

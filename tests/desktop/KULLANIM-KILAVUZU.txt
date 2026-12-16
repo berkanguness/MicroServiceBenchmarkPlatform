@@ -20,3 +20,8 @@ Kaynak sıkıştığında yeniden ölçüm yapılır. Spotify ve Docker Desktop 
 14 yalnız UI için aynı imajı 127.0.0.1:18080 üzerinde geçici olarak açar. CORS sadece test tarayıcısının kaynağına izin verir. Gerçek API kullanılır. Test bitiminde geçici servis durur. Altı servisli benchmark ortamı korunur.
 Yerel kısa denemede kaynak ihlali kaydı silinmez. Kararlı pencere geri gelirse sadece ilgili adım bir kez daha denenir. Resmî kampanyalar ayrıca izin gerektirir.
 Yoğun kaynak baskısında Visual Studio otomatik indirme görevinin etkin örneği durdurulabilir. Görev zamanlaması değişmez.
+
+RAM ve servis hazırlığı
+6 (YEREL veya HAZIRLA) ve 7–9 (OLC) seçimlerinde KAPAT onayı yalnız WhatsApp ve Spotify pencerelerine normal kapatma isteği gönderir. Diğer yanıtlar işlemi iptal eder. ChatGPT ve Codex korunur. Plan ve durum kontrolleri uygulama kapatmaz.
+Yerel Docker kapalıysa başlatılır. Sadece mevcut ym491local servisleri gerektiğinde açılır. Her başlatmadan önce ve sonunda üç kararlı örnek gerekir. Alt sınır 768 MiB, CPU %90 altında ve paging 1000 sayfa/sn altındadır. 4 GiB bir hedeftir.
+logs/test-resources-*.json içindeki Final servisler sonrası ölçümdür. Completed yalnız kaynak hazırlığını gösterir. Uygulama doğrulaması ve k6 korumaları ayrıca geçmelidir.

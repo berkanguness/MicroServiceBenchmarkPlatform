@@ -174,6 +174,7 @@ function setup(apply){
  }
  settle('Başlatma',true);
  docker('start','lab-postgres');
+ ensure(docker('inspect','--format','{{range .Mounts}}{{.Name}}{{end}}','lab-postgres')==='ym491local_lab-pgdata','Volume uyuşmuyor');
  for(let i=0;i<40&&docker('inspect','--format','{{.State.Health.Status}}','lab-postgres')!=='healthy';i++)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1500);
  ensure(docker('inspect','--format','{{.State.Health.Status}}','lab-postgres')==='healthy','PostgreSQL hazır değil');
  run('Yerel güncelleme','docker',[...args,'up','-d','--no-build','--no-deps','--pull','never','--wait','--wait-timeout','180','lab-result-service','patient-service','prometheus','grafana','cadvisor'],[0],folder,{},300000);
