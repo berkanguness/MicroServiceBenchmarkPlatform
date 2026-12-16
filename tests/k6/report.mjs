@@ -1,24 +1,10 @@
+import { median, sampleStdDev as stdDev, cvPercent as cv } from './lib/statistics.mjs';
 import { validateTelemetry } from './lib/telemetry.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
 import { validateSummary } from './summarize.mjs';
 import { charts } from './lib/evidence.mjs';
-const median = values => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
-const stdDev = values => {
-  if (values.length < 2) return null;
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
-};
-const cv = values => {
-  const sd = stdDev(values);
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return sd === null || mean === 0 ? null : sd / Math.abs(mean) * 100;
-};
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const fmt = value => finite(value) ? Number(value.toFixed(3)).toString() : '—';
 const parseMiB = value => {

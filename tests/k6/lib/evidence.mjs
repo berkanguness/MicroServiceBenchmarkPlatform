@@ -1,3 +1,4 @@
+import { median } from './statistics.mjs';
 import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,8 +92,8 @@ export function evaluate(rows) {
         deltas.push(row.p95MsPct);
         output.push(row);
       }
-      const median=deltas.sort((a,b)=>a-b)[2];
-      output.push({label:p+' median '+(median<=3?'within proposal':'above proposal'),p95MsPct:median});
+      const medianDelta=median(deltas);
+      output.push({label:p+' median '+(medianDelta<=3?'within proposal':'above proposal'),p95MsPct:medianDelta});
     }
   }
   return output;

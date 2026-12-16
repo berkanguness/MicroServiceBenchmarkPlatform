@@ -1,3 +1,4 @@
+import { median, sampleStdDev, cvPercent } from './lib/statistics.mjs';
 // Run: node tests/k6/summarize.mjs path/to/summary.json [more summaries]
 // Missing telemetry stays empty; mock/results cannot enter a project comparison.
 import { readFileSync } from 'node:fs';
@@ -168,22 +169,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const summaryPaths = validateOnly || compareRuns ? paths.slice(1) : paths;
   if (!summaryPaths.length) throw new Error(validateOnly ? 'summary JSON path required' : 'load summary JSON paths required');
   if (compareRuns) {
-    const median = values => {
-      const sorted = values.slice().sort((a, b) => a - b);
-      const middle = Math.floor(sorted.length / 2);
-      return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-    };
     const range = values => [Math.min(...values), Math.max(...values)];
-    const sampleStdDev = values => {
-      if (values.length < 2) return null;
-      const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-      return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
-    };
-    const cvPercent = values => {
-      const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-      const stdDev = sampleStdDev(values);
-      return stdDev === null || mean === 0 ? null : stdDev / Math.abs(mean) * 100;
-    };
     const summaries = summaryPaths.map(path => {
       let value;
       try { value = JSON.parse(readFileSync(path, 'utf8')); }
