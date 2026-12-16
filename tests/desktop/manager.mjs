@@ -123,9 +123,12 @@ function setup(apply){
  const override=join(folder,'local.yml');
  const base=readFileSync(join(cfg.source,'docker-compose.override.yml'),'utf8');
  ensure(/GIT_SHA: *"[a-f0-9]{40}"/.test(base)&&base.includes('APP_DATASET_VERIFY_MODE: full'),'Önceki limitler veya tam veri kontrolü bulunamadı');
- writeFileSync(override,base.replace(/GIT_SHA: *"[a-f0-9]{40}"/,'GIT_SHA: "'+main+'"')+
- '\n    '+''.trim()+'\n  patient-service:\n    cpus: 1\n    mem_limit: 512m\n    environment:\n      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -Xmx256m"\n');
+ const updated=base.replace(/GIT_SHA: *"[a-f0-9]{40}"/,'GIT_SHA: "'+main+'"');
+ const patientBlock='\n  patient-service:\n    cpus: 1\n    mem_limit: 512m\n    environment:\n      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -Xmx256m"\n';
+ writeFileSync(override, /^  patient-service:\s*$/m.test(updated) ? updated : updated+patientBlock);
  const args=['compose','--project-name',cfg.project,'--env-file',dot,'-f',join(folder,'docker-compose.yml'),'-f',override];
+ const ownership=join(cfg.source,'ownership.yml');
+ if(existsSync(ownership))args.push('-f',ownership);
  const model=JSON.parse(docker(...args,'config','--format','json'));
  const names=['postgres','grafana','prometheus','cadvisor','patient-service','lab-result-service'];
  ensure(Object.keys(model.services).length===6&&names.every(n=>model.services[n]?.ports?.every(p=>p.host_ip==='127.0.0.1'))&&model.services['lab-result-service'].build.args.GIT_SHA===main,'Compose servis, port veya SHA uyuşmazlığı');
