@@ -84,7 +84,7 @@ function readRun(inputPath) {
   const endMs=startMs+config.seconds*1000;
   const loadSamples = isS8
     ? resourceSamples.filter(sample => ['s8_baseline', 's8_saturation', 's8_recovery'].includes(sample.phase))
-    : resourceSamples.filter(sample => sample.phase === 'load' && (!finite(startMs) ||
+    : resourceSamples.filter(sample => sample.phase === 'load' && (finite(startMs) &&
         (Date.parse(sample.timestamp)>=startMs && Date.parse(sample.timestamp)<=endMs)));
   const recoverySamples = resourceSamples.filter(sample => sample.phase === 'recovery' || sample.phase === 's8_recovery');
   const hikaricp = isS8
@@ -98,8 +98,11 @@ function readRun(inputPath) {
   let memoryMiBSecondsPerSuccess = null;
   let netRxTxBytesPerSuccess = null;
   const coverageMs=Date.parse(loadSamples.at(-1)?.timestamp)-Date.parse(loadSamples[0]?.timestamp);
-  const covered=!finite(startMs) || (!isS8 && coverageMs>=0.9*(endMs-startMs));
-  if (covered && loadSamples.length >= 3 && summary.successfulOperations > 0) {
+  const covered = !isS8 && finite(startMs) && finite(endMs)
+    && Date.parse(loadSamples[0]?.timestamp) === startMs
+    && Date.parse(loadSamples.at(-1)?.timestamp) === endMs
+    && coverageMs === endMs-startMs;
+  if (runIsValid && covered && loadSamples.length >= 3 && summary.successfulOperations > 0) {
     let cpuSeconds = 0, memoryMiBSeconds = 0, netBytes = 0, normalizedPairs = 0, netPairs = 0;
     let requiredPairs = 0;
     for (let index = 1; index < loadSamples.length; index++) {
@@ -166,7 +169,7 @@ function readRun(inputPath) {
     actualMeasurementIterationRate: summary.actualMeasurementIterationRate ?? null,
     arrivalRateAttainmentPercent: summary.arrivalRateAttainmentPercent ?? null,
     droppedIterations: summary.droppedIterations ?? null,
-    resourceSamples,
+    resourceSamples, loadSamples,
     validity: runIsValid ? 'completed; review approval/metadata' : config.pilot || config.profile === 'shakedown' ? 'pilot; excluded from comparison' : 'invalid/incomplete; excluded from comparison '+(validationError ?? ''),
   };
 }
@@ -317,7 +320,7 @@ let series=0;
 for(const group of groups.values()){
   const rows=group.map(r=>{
     const a=audit.find(x=>x.runId===r.runId);
-    const backend=r.resourceSamples.filter(s=>s.phase==='load').map(s=>s.dockerStats?.find(d=>d.Name==='lab-result-service')).filter(Boolean);
+    const backend=r.loadSamples.map(s=>s.dockerStats?.find(d=>d.Name==='lab-result-service')).filter(Boolean);
     return {...a,label:r.config.protocol+' '+r.config.vus+'VU '+r.runId,
       peakCpuPct:safeMax(backend.map(d=>parseFloat(d.CPUPerc))),
       peakMiB:safeMax(backend.map(d=>parseMiB(d.MemUsage))),

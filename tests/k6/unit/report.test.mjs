@@ -83,6 +83,26 @@ test('report keeps run-level percentiles, variability, resource normalization an
     assert.match(markdown, /10 \(3 samples; readiness only\)/);
     assert.match(markdown, /Working-set MiB·sec \/ success/);
     assert.match(markdown, /failed-run: invalid\/incomplete/);
+
+    const restRow = markdown.split('\n').find(line =>
+      line.startsWith('| rest | rest-1 |'));
+    assert.ok(restRow);
+    assert.match(restRow, /\| 0\.03 \| 11 \| 4000000 \|$/);
+
+    const resourcePath = join(dirs[0], 'resource-monitor.json');
+    const partial = JSON.parse(readFileSync(resourcePath,'utf8'));
+    partial[0].timestamp = new Date(Date.UTC(2026,11,14,0,0,1)).toISOString();
+    writeFileSync(resourcePath, JSON.stringify(partial));
+
+    const partialOutput = join(tmp,'partial-report');
+    const partialResult = spawnSync(process.execPath,
+      [script,'--output-dir',partialOutput,...dirs],{encoding:'utf8'});
+    assert.equal(partialResult.status,0,partialResult.stderr);
+
+    const partialRow = readFileSync(join(partialOutput,'report.md'),'utf8')
+      .split('\n').find(line=>line.startsWith('| rest | rest-1 |'));
+    assert.ok(partialRow);
+    assert.match(partialRow,/\| \u2014 \| \u2014 \| \u2014 \|$/);
     assert.ok(existsSync(join(output, 'latency-1.svg')));
     assert.match(readFileSync(join(output, 'latency-1.svg'), 'utf8'), /S1 \/ capacity \/ 50 VU/);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
