@@ -314,6 +314,7 @@ $safetyStop = $null
 $resourceSamples = @()
 $recoveryAlert = $null
 $k6StartedAt = $null
+$k6EndedAt = $null
 try {
   if ($Mode -eq 'smoke' -and $TrialId) {
     $names = @(Get-DockerNames)
@@ -419,6 +420,7 @@ try {
     }
     $k6Process.WaitForExit()
     $k6Process.Refresh()
+    $k6EndedAt = $k6Process.ExitTime
     if ($safetyStop) { $exit = 1 } else { $exit = $k6Process.ExitCode }
 
     for ($sampleNumber = 1; $sampleNumber -le 9; $sampleNumber++) {
@@ -455,7 +457,7 @@ try {
     }
   }
 } finally {
-  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; k6StartedAt=$(if($k6StartedAt){$k6StartedAt.ToString('o')}else{$null}); completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($recoveryAlert) { 'recovery-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
+  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; k6StartedAt=$(if($k6StartedAt){$k6StartedAt.ToString('o')}else{$null}); k6EndedAt=$(if($k6EndedAt){$k6EndedAt.ToString('o')}else{$null}); completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($recoveryAlert) { 'recovery-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
 }
 if ($Mode -eq 'load' -and $profile -eq 's8' -and (Test-Path -LiteralPath (Join-Path $out 'summary.json'))) {
   $evaluationPath = Join-Path $out 's8-evaluation.json'

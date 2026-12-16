@@ -147,8 +147,8 @@ function readRun(inputPath) {
     if (requiredPairs > 0 && netPairs === requiredPairs) netRxTxBytesPerSuccess = netBytes / summary.successfulOperations;
   }
   const values = metrics.qa_operation_ms?.values ?? {};
-  const lastLoadAt = Date.parse(loadSamples.at(-1)?.timestamp ?? '');
-  const firstReadyRecovery = recoverySamples.find(sample => sample.readiness === 'UP');
+  const loadEndedAt = Date.parse(run.k6EndedAt ?? '');
+  const firstReadyRecovery = recoverySamples.find(sample => sample.readiness === 'UP' && Date.parse(sample.timestamp) >= loadEndedAt);
   const readinessAt = Date.parse(firstReadyRecovery?.timestamp ?? '');
   return {
     folder: basename(runDir), run, summary, s8Evaluation, config, metrics, groupKey, runIsValid, outcome,
@@ -175,8 +175,8 @@ function readRun(inputPath) {
     hikariPendingMax: maxHikari(hikaricp, 'hikaricp_connections_pending'),
     recoveryHikariActiveMax: maxHikari(recoveryHikari, 'hikaricp_connections_active'),
     recoveryHikariPendingMax: maxHikari(recoveryHikari, 'hikaricp_connections_pending'),
-    recoveryReadinessUpSeconds: !isS8 && Number.isFinite(lastLoadAt) && Number.isFinite(readinessAt)
-      ? (readinessAt - lastLoadAt) / 1000 : null,
+    recoveryReadinessUpSeconds: !isS8 && Number.isFinite(loadEndedAt) && Number.isFinite(readinessAt)
+      ? (readinessAt - loadEndedAt) / 1000 : null,
     recoveryReadinessSampleCount: recoverySamples.length,
     cpuSecondsPerSuccess, memoryMiBSecondsPerSuccess, netRxTxBytesPerSuccess,
     targetIterationsPerSecond: summary.targetIterationsPerSecond ?? null,

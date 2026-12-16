@@ -29,7 +29,7 @@ test('report keeps run-level percentiles, variability, resource normalization an
         qa_failure_rate: { values: { rate: 0 } },
       } },
     };
-    const run = { runId, k6StartedAt: new Date(Date.UTC(2026,11,13,23,59,55)).toISOString(), exitCode: 0, resultStatus: 'completed-review-required' };
+    const run = { runId, k6EndedAt: new Date(Date.UTC(2026,11,14,0,0,10)).toISOString(), k6StartedAt: new Date(Date.UTC(2026,11,13,23,59,55)).toISOString(), exitCode: 0, resultStatus: 'completed-review-required' };
     const resource = [0, 5, 10].map((second, index) => ({
       phase: 'load', timestamp: new Date(Date.UTC(2026, 11, 14, 0, 0, second)).toISOString(),
       availableMiB: 1200 - index * 10, hostCpuPercent: 25, pagesPerSec: 0, k6CpuPercentHost: 10,
