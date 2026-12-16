@@ -39,3 +39,17 @@ Koşuların sürümü, veri checksum'ı, çalışma ortamı, kaynak sınırları
 - Kaynak sınırlaması, k6 yükü, cache, TLS/sıkıştırma ve bağlantı davranışı kaydedilir.
 
 Final raporu öncesinde test sonuçları, ortam kayıtları, grafikler, gerçek sınırlılıklar ve kaynak bağlantıları eklenmelidir. İlerleme raporunun gönderimi ve danışman geri bildirimi ayrıca kayda alınmalıdır.
+
+## 16 Aralık 2026 — Ön doğrulama bulguları
+
+| Pilot | Başarılı/toplam | p95 (ms) | Başarılı RPS | Kabul |
+|---|---:|---:|---:|---|
+| S2 REST | 19/19 | 33.50 | 1.9 | Evet |
+| S2b GraphQL | 25/25 | 62.20 | 2.5 | Evet |
+| S2 GraphQL | 20/20 | 44.15 | 2.0 | Hayır: sustained-paging |
+
+Bu değerler kısa, düşük yük pilotlarına aittir.
+Resmi performans karşılaştırmasına dahil edilmez.
+S2 ve S2b eşdeğer iş yükleri değildir.
+Kaynak baskısı nedeniyle dışlanan koşu silinmez.
+Final sonuçları geçerli üç tekrar sonrasında doldurulacaktır.

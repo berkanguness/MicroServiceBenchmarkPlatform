@@ -135,3 +135,25 @@ PR #61 açık bırakılmalı; `main` merge veya push hedefi değildir. Yeni benc
 ## 16 Aralık 2026 • yerel doğrulama
 
 Önceki 520fd2d kurulumu yerini altı servisli 4f497f8 kurulumuna bıraktı. Profil bench,seed olarak kaldı. Mevcut PostgreSQL korundu. [Güncel doğrulama](DOGRULAMA.md) ve [UI kaydı](UI-BULGULARI.md) incelenmeli. Başarılı hazırlık adımlarını aynı koşullarda yeniden koşmayın. Kaynak güvenliği ve resmî onay kapılarını koruyun. Yetkili kayıtta gerçek QA SHA ve backend SHA ayrı tutulmalı.
+
+## 16 Aralık 2026 — Bağımsız hazırlık checkpoint
+
+- Backend: 4f497f84a0073628c7045f3d0dc920b4df55518f.
+- QA checkpoint: 8f5df06.
+- Altı yerel Docker servisi doğrulandı.
+- Dataset: 1000 hasta, 10080 rapor, 100800 tahlil.
+- Regresyon: 61/61 başarılı.
+- Smoke: 44/44 başarılı.
+- Güncel düşük yük doğrulaması: 110/110 başarılı.
+- S2 REST pilotu: 19/19, kabul edildi.
+- S2b GraphQL pilotu: 25/25, kabul edildi.
+- S2 GraphQL pilotu: 20/20, sustained-paging nedeniyle dışlandı.
+- Güncel S2 gRPC pilotu henüz yok.
+- S3/S5/S9/S10 eski backend pilotları tarihsel kanıttır.
+- UI: 7/11 başarılı; T03, T05, T06, T09 açık.
+- Taşınabilir Windows kurulum plan testi başarılı.
+- Gerçek temiz bilgisayar kurulumu henüz doğrulanmadı.
+- Güncel kampanya seçenekleri: 96/204/330 koşu.
+- Resmi benchmark: 0/18.
+- Önceki durum tabloları tarihsel kayıt olarak korunmuştur.
+- Kaynak güvenliği ve ekip onay kapıları değişmemiştir.
