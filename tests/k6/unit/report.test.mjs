@@ -67,14 +67,44 @@ test('report keeps run-level percentiles, variability, resource normalization an
     const mock = JSON.parse(readFileSync(join(dirs[0], 'summary.json'), 'utf8'));
     writeFileSync(join(mockDir, 'summary.json'), JSON.stringify({ ...mock, runId: 'mock', evidence: 'mock-only' }));
     writeFileSync(join(mockDir, 'run.json'), JSON.stringify({ runId: 'mock', exitCode: 0 }));
+
+    const baseSummary = JSON.parse(readFileSync(join(dirs[0],'summary.json'),'utf8'));
+    const baseRun = JSON.parse(readFileSync(join(dirs[0],'run.json'),'utf8'));
+    const outcomeDirs = [
+      ['threshold-failure',99,false,false],
+      ['safety-failure',99,true,false],
+      ['technical-failure',1,false,false],
+      ['pilot-run',0,false,true]
+    ].map(([id,exitCode,safety,pilot])=>{
+      const dir=join(tmp,id);
+      mkdirSync(dir);
+      writeFileSync(join(dir,'summary.json'),JSON.stringify({
+        ...baseSummary,runId:id,
+        status:pilot?'completed':'failed-or-incomplete',
+        thresholdsPassed:pilot,
+        config:{...baseSummary.config,official:!pilot,pilot}
+      }));
+      writeFileSync(join(dir,'run.json'),JSON.stringify({
+        ...baseRun,runId:id,exitCode,
+        safetyStop:safety?{code:'host-saturation'}:null
+      }));
+      writeFileSync(join(dir,'resource-monitor.json'),
+        readFileSync(join(dirs[0],'resource-monitor.json')));
+      return dir;
+    });
     const wrong=join(tmp,'wrong-rate');
     mkdirSync(wrong);
     writeFileSync(join(wrong,'summary.json'),JSON.stringify({...mock,runId:'wrong-rate',totalRps:999}));
     writeFileSync(join(wrong,'run.json'),JSON.stringify({runId:'wrong-rate',exitCode:0}));
-    const result = spawnSync(process.execPath, [script, '--output-dir', output, ...dirs, failedDir, mockDir,wrong], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [script, '--output-dir', output, ...dirs, failedDir, mockDir,wrong,...outcomeDirs], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const markdown = readFileSync(join(output, 'report.md'), 'utf8');
     assert.match(markdown,/wrong-rate: invalid/);
+    assert.match(markdown,/threshold-failure:.*outcome=threshold-failure-review-required/);
+    assert.match(markdown,/safety-failure:.*outcome=technical-invalid/);
+    assert.match(markdown,/technical-failure:.*outcome=technical-invalid/);
+    assert.match(markdown,/pilot-run:.*outcome=non-official/);
+
     assert.match(markdown, /mock: invalid\/incomplete/);
     assert.match(markdown, /p90 \/ p95 \/ p99/);
     assert.match(markdown, /p95 SD \/ CV/);

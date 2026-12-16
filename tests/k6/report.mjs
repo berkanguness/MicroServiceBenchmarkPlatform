@@ -74,6 +74,20 @@ function readRun(inputPath) {
     && /^[a-f\d]{40}$/i.test(summary.gitSha ?? '')
     && /^[a-f\d]{64}$/i.test(summary.datasetChecksum ?? '')
     && /^[a-f\d]{64}$/i.test(summary.environmentRecordSha256 ?? '')
+  let outcome = 'technical-invalid';
+  if (runIsValid) {
+    outcome = 'comparison-eligible';
+  } else if (config.pilot || config.official === false || ['smoke','shakedown'].includes(config.profile)) {
+    outcome = 'non-official';
+  } else if (
+    summary.evidence === 'backend' && config.official === true &&
+    summary.runId && summary.runId === run.runId &&
+    summary.incompleteOperations === 0 &&
+    summary.thresholdsPassed === false &&
+    run.exitCode === 99 && !run.safetyStop && !run.recoveryAlert
+  ) {
+    outcome = 'threshold-failure-review-required';
+  }
   const groupKey = JSON.stringify([
     config.scenario, config.profile, config.vus, config.seconds, config.warmup, config.pause, config.timeout,
     config.stages ?? null, config.mix ?? null, config.arrivalRate ?? null, config.preAllocatedVUs ?? null,
@@ -137,7 +151,7 @@ function readRun(inputPath) {
   const firstReadyRecovery = recoverySamples.find(sample => sample.readiness === 'UP');
   const readinessAt = Date.parse(firstReadyRecovery?.timestamp ?? '');
   return {
-    folder: basename(runDir), run, summary, s8Evaluation, config, metrics, groupKey, runIsValid,
+    folder: basename(runDir), run, summary, s8Evaluation, config, metrics, groupKey, runIsValid, outcome,
     runId: summary.runId ?? run.runId ?? basename(runDir),
     p90: isS8 ? null : values['p(90)'] ?? null,
     p95: isS8 ? null : values['p(95)'] ?? null,
@@ -452,7 +466,7 @@ for (const [groupIndex, [groupKey, groupRuns]] of [...groups.entries()].entries(
 }
 const invalidRuns = runs.filter(run => !run.runIsValid);
 if (invalidRuns.length) {
-  lines.push('## Excluded runs', '', ...invalidRuns.map(run => `- ${run.runId}: ${run.validity}; summary=${run.summary.status ?? 'unavailable'}, exitCode=${run.run.exitCode ?? 'missing'}, safetyStop=${run.run.safetyStop?.code ?? 'none'}`), '');
+  lines.push('## Excluded runs', '', ...invalidRuns.map(run => `- ${run.runId}: ${run.validity}; outcome=${run.outcome}; operations=${run.summary.totalOperations ?? "missing"}; successes=${run.summary.successfulOperations ?? "missing"}; p95=${fmt(run.p95)}; successfulRps=${fmt(run.successfulRps)}; summary=${run.summary.status ?? 'unavailable'}, exitCode=${run.run.exitCode ?? 'missing'}, safetyStop=${run.run.safetyStop?.code ?? 'none'}`), '');
 }
 if (!groups.size) lines.push('No valid runs were available for comparison. All supplied runs are retained in the excluded-run list.', '');
 const reportPath = join(outputDir, 'report.md');
