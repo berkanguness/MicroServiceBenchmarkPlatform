@@ -167,15 +167,15 @@ Uygulama: bir `GrpcExceptionHandler` bean'i (spring-grpc-core 1.1.1'de mevcut). 
 
 ## 6. Özet — Backend B'den beklenen yanıtlar
 
-- [ ] 1.1 Proto geçiş stili: `reserved` (önerilen) / V2 / yeniden numaralama
-- [ ] 1.2 `createdAt`: Timestamp (önerilen) / string
-- [ ] 1.3 `birthDate`: string (önerilen) / `google.type.Date`
-- [ ] 1.4 protobuf derleme/runtime sürüm uyumu kontrol edildi
-- [ ] 2.1–2.2 gRPC sunucusu LabResultService içinde, adaptör Backend B'de — onay
-- [ ] 3.1 200 thread'lik `GrpcServerExecutorProvider` — onay
-- [ ] 3.2 gRPC portu 9091 — onay
-- [ ] 3.3 Benchmark profilinde reflection kapalı — onay
-- [ ] 4 Hata eşlemesi — onay
-- [ ] 5.1–5.3 Ölçüm yolu ve veri sahipliği — onay (QA ile)
+- [x] 1.1 Proto geçiş stili: **`reserved`** (`PatientLabHistoryResponse` 1, 2 ve `patient_id`, `items` ayrıldı)
+- [x] 1.2 `createdAt`: **`google.protobuf.Timestamp`**
+- [x] 1.3 `birthDate`: **string** (`yyyy-MM-dd`)
+- [x] 1.4 protobuf derleme/runtime sürüm uyumu kontrol edildi: protoc 4.35.1 ve protobuf-java 4.35.1 aynı sürüm (Spring Boot 4.1.1 yönetiyor), protoc-gen-grpc-java ve grpc-protobuf 1.83.1; `ProtocolEquivalenceIT` üç protokolde geçiyor (#60)
+- [x] 2.1–2.2 gRPC sunucusu LabResultService içinde, adaptör Backend B'de (`adapter.grpc`, #54)
+- [x] 3.1 200 thread'lik `GrpcServerExecutorProvider` (`FixedGrpcExecutorProvider`, sınırsız kuyruk, kapanışta `shutdown()`, #55); `/actuator/info` raporu [#PR]
+- [x] 3.2 gRPC portu 9091
+- [x] 3.3 Benchmark profilinde reflection kapalı
+- [x] 4 Hata eşlemesi: InvalidRequest → INVALID_ARGUMENT, PatientNotFound → NOT_FOUND, ServiceUnavailable → UNAVAILABLE, diğer → INTERNAL (sabit mesaj); istemci iptali yalnız `CLIENT_ABORTED` olarak kaydedilir (#54, P8 kontrolü PASSED)
+- [x] 5.1–5.3 Ölçüm yolu ve veri sahipliği: k6 doğrudan LabResultService'e gider, BFF ölçüm yolunda değil; hasta verisi tek kaynak LabResultService (QA ile, #61)
 
 Sorular ve itirazlar için bu PR üzerinden satır yorumu bırakabilirsiniz.
