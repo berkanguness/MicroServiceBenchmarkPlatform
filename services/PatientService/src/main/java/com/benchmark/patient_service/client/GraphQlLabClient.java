@@ -46,7 +46,7 @@ public class GraphQlLabClient implements LabClient {
     }
 
     @Override
-    public DashboardResponse fetch(Scenario scenario, long patientId) {
+    public DashboardResponse fetch(Scenario scenario, long patientId, String requestId) {
         ObjectNode request = JSON.createObjectNode();
         request.put("query", scenario == Scenario.S1 ? S1 : S2);
         request.put("operationName", scenario.name());
@@ -56,6 +56,7 @@ public class GraphQlLabClient implements LabClient {
         byte[] body = rest.post().uri(graphqlUrl)
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
+                .header(RequestIds.HEADER, requestId)
                 .body(JSON.writeValueAsBytes(request))
                 .retrieve()
                 .body(byte[].class);

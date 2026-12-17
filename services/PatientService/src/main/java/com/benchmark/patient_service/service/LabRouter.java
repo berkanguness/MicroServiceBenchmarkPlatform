@@ -19,11 +19,11 @@ public class LabRouter
         all.forEach(c -> clients.put(c.protocol(), c));
     }
 
-    public DashboardResponse fetch(String protocol, Scenario scenario, long patientId) {
+    public DashboardResponse fetch(String protocol, Scenario scenario, long patientId, String requestId) {
         LabClient client = clients.get(protocol.toLowerCase(Locale.ROOT));
         if (client == null) {
             throw new IllegalArgumentException("Bilinmeyen protokol: " + protocol + " (rest, grpc, graphql)");
         }
-        return client.fetch(scenario, patientId);
+        return client.fetch(scenario, patientId, requestId);
     }
 }
