@@ -6,5 +6,5 @@ public interface LabClient
 {
     String protocol();
 
-    DashboardResponse fetch(Scenario scenario, long patientId);
+    DashboardResponse fetch(Scenario scenario, long patientId, String requestId);
 }

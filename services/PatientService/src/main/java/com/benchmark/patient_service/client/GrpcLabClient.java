@@ -10,6 +10,8 @@ import com.benchmark.proto.Patient;
 import com.benchmark.proto.PatientLabHistoryResponse;
 import com.benchmark.proto.PatientRequest;
 import com.benchmark.proto.PatientSummaryResponse;
+import io.grpc.Metadata;
+import io.grpc.stub.MetadataUtils;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -18,6 +20,9 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 public class GrpcLabClient implements LabClient {
+
+    private static final Metadata.Key<String> REQUEST_ID =
+            Metadata.Key.of(RequestIds.GRPC_KEY, Metadata.ASCII_STRING_MARSHALLER);
 
     private final LabServiceGrpc.LabServiceBlockingStub stub;
 
@@ -31,9 +36,12 @@ public class GrpcLabClient implements LabClient {
     }
 
     @Override
-    public DashboardResponse fetch(Scenario scenario, long patientId) {
+    public DashboardResponse fetch(Scenario scenario, long patientId, String requestId) {
         PatientRequest request = PatientRequest.newBuilder().setPatientId(patientId).build();
-        LabServiceGrpc.LabServiceBlockingStub call = stub.withDeadlineAfter(30, TimeUnit.SECONDS);
+        Metadata headers = new Metadata();
+        headers.put(REQUEST_ID, requestId);
+        LabServiceGrpc.LabServiceBlockingStub call = stub.withDeadlineAfter(30, TimeUnit.SECONDS)
+                .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers));
 
         long start = System.nanoTime();
         if (scenario == Scenario.S1) {

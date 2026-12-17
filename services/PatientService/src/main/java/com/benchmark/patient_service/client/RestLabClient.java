@@ -25,16 +25,16 @@ public class RestLabClient implements LabClient
     }
 
     @Override
-    public DashboardResponse fetch(Scenario scenario, long patientId){
+    public DashboardResponse fetch(Scenario scenario, long patientId, String requestId){
         String path = "/api/v1/patients/" + patientId + (scenario == Scenario.S1 ? "/summary" : "/lab-history");
 
         long start = System.nanoTime();
         byte[] body = rest.get().uri(path)
                 .accept(MediaType.APPLICATION_JSON)
+                .header(RequestIds.HEADER, requestId)
                 .retrieve()
                 .body(byte[].class);
         double ms = (System.nanoTime() - start) / 1_000_000.0;
-
 
         JsonNode root = JSON.readTree(body);
 
