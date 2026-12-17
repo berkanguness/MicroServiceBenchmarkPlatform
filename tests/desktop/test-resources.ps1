@@ -91,7 +91,8 @@ $expected = @(
     'patient-service',
     'lab-prometheus',
     'lab-grafana',
-    'lab-cadvisor'
+    'lab-cadvisor',
+    'lab-frontend'
 )
 
 $existing = @(docker ps -a --filter 'label=com.docker.compose.project=ym491local' --format '{{.Names}}')
@@ -141,7 +142,7 @@ function Get-LocalService($name) {
 function Test-ServiceReady($name,$state) {
     if (!$state.Running -or $state.Paused -or $state.Restarting -or $state.OOMKilled) { return $false }
     if ($state.Health) { return $state.Health.Status -eq 'healthy' }
-    return $name -notin 'lab-postgres','lab-result-service','patient-service','lab-cadvisor'
+    return $name -notin 'lab-postgres','lab-result-service','patient-service','lab-cadvisor','lab-frontend'
 }
 
 foreach ($name in $expected) {
@@ -168,7 +169,7 @@ foreach ($name in $expected) {
     if (!(Test-ServiceReady $name (Get-LocalService $name))) { throw "Servis hazir degil: $name" }
 }
 $completed = $true
-Write-Host '6 SERVIS HAZIR - UYGULAMA DOGRULAMASI AYRI YAPILIR'
+Write-Host '7 SERVIS HAZIR - UYGULAMA DOGRULAMASI AYRI YAPILIR'
 } finally {
     [pscustomobject]@{
         Before=$before; After=$after; Final=$final; Completed=$completed

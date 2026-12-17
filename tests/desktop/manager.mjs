@@ -33,7 +33,7 @@ const approval=join(results,'approval.json');
 const action=Number(process.argv[2]), confirm=process.argv[3], label=process.argv[4];
 let main,qa,remote,k6,health,ram,services,plan,stable;
 function identity(){
- ensure(git('branch','--show-current')===cfg.branch && cfg.branch==='azratuncsezen-qa-performance-roadmap','Yanlış QA dalı');
+ ensure(git('branch','--show-current')===cfg.branch && cfg.branch==='azra/qa-final-acceptance','Yanlış QA dalı');
  ensure(/github\.com[:/]berkanguness\/MicroServiceBenchmarkPlatform(?:\.git)?$/i.test(git('remote','get-url','origin')),'GitHub kaynağı uyuşmuyor');
  qa=git('rev-parse','HEAD');main=git('rev-parse','origin/main');remote=git('rev-parse','origin/'+cfg.branch);
  log('QA '+qa+' • main '+main+' • uzak QA '+remote);
@@ -118,7 +118,7 @@ function setup(apply){
  ensure(docker('inspect','--format','{{range .Mounts}}{{.Name}}{{end}}','lab-postgres')==='ym491local_lab-pgdata','PostgreSQL volume farklı');
  const folder=join(process.env.LOCALAPPDATA,'YM491',main+'-'+(apply?randomUUID().slice(0,8):'preview'));mkdirSync(folder,{recursive:true});
  const archive=join(folder,'build.tar');
- if(!existsSync(archive))git('archive','-o',archive,main,'docker-compose.yml','services','pom.xml','monitoring','.dockerignore');
+ if(!existsSync(archive))git('archive','-o',archive,main,'docker-compose.yml','services','pom.xml','monitoring','.dockerignore','frontend','tests/k6');
  run('Yalıtılmış derleme girdileri','tar.exe',['-xf',archive,'-C',folder]);
  const override=join(folder,'local.yml');
  const base=readFileSync(join(cfg.source,'docker-compose.override.yml'),'utf8');
@@ -130,13 +130,15 @@ function setup(apply){
  const ownership=join(cfg.source,'ownership.yml');
  if(existsSync(ownership))args.push('-f',ownership);
  const model=JSON.parse(docker(...args,'config','--format','json'));
- const names=['postgres','grafana','prometheus','cadvisor','patient-service','lab-result-service'];
- ensure(Object.keys(model.services).length===6&&names.every(n=>model.services[n]?.ports?.every(p=>p.host_ip==='127.0.0.1'))&&model.services['lab-result-service'].build.args.GIT_SHA===main,'Compose servis, port veya SHA uyuşmazlığı');
- log('Altı servis ve localhost port planı geçerli. PostgreSQL olduğu gibi kalacak.');
+ const names=['postgres','grafana','prometheus','cadvisor','patient-service','lab-result-service','frontend'];
+ ensure(Object.keys(model.services).length===names.length&&names.every(n=>model.services[n]?.ports?.every(p=>p.host_ip==='127.0.0.1'))&&model.services['lab-result-service'].build.args.GIT_SHA===main,'Compose servis, port veya SHA uyuşmazlığı');
+ const profile=JSON.parse(docker(...args,'--profile','k6','config','--format','json'));
+ ensure(profile.services.k6?.profiles?.includes('k6')&&!model.services.k6,'k6 yalnız isteğe bağlı profil olmalı');
+ log('Yedi servis ve localhost port planı geçerli. PostgreSQL olduğu gibi kalacak.');
  if(!apply)return;
  if(services.includes('patient-service Up')){
-  const current=JSON.parse(node('Mevcut altı servis',['verify-deployment.mjs','--bff'],[0,2]));
-  if(current.readyForSmoke&&current.bffVerified){status.deployment={at:current.checkedAt,sha:current.actual,issues:[]};log('Kurulum zaten güncel');return}
+  const current=JSON.parse(node('Mevcut çekirdek servisler',['verify-deployment.mjs','--bff'],[0,2]));
+  if(current.readyForSmoke&&current.bffVerified&&services.includes("lab-frontend Up")&&docker("inspect","--format","{{.State.Health.Status}}","lab-frontend")==="healthy"){status.deployment={at:current.checkedAt,sha:current.actual,issues:[]};log('Kurulum zaten güncel');return}
  }
  ensure(!status.active,'Önce etkin deney kaydını inceleyin');
  ps('Çalışan k6 denetimi',"if(Get-Process k6 -ErrorAction SilentlyContinue){exit 2}else{exit 0}");
@@ -159,11 +161,15 @@ function setup(apply){
  writeFileSync(snap,old+'\r\n'+services+'\r\nÖnce aktif deney olmadığını kontrol edin. Önceki etiketleri geri yükleyin.\r\n'+tags.join('\r\n')+
  (tags.length===1?'\r\ndocker stop patient-service':'')+'\r\ndocker compose -p ym491local --env-file "'+dot+'" '+prev.map(f=>'-f "'+f+'"').join(' ')+' up -d --no-build --no-deps lab-result-service prometheus grafana cadvisor'+(tags.length===2?' patient-service':'')+'\r\n');
  log('Geri dönüş • state/'+basename(snap));
- for(const service of ['lab-result-service','patient-service']){
+ for(const service of ['lab-result-service','patient-service','frontend']){
  const cache=local('state/build-images.json'), built=existsSync(cache)?read(cache):{};
  const imageId=()=>docker('image','ls','--no-trunc','--format','{{.ID}}','ym491local-'+service+':latest');
  if(built[service]?.sha===main&&built[service].id&&built[service].id===imageId()){log(service+' doğrulanmış yerel derleme korundu');continue}
  settle(service,true);
+ if(service==='frontend'){
+ run('Derleme frontend','docker',[...args,'build',service],[0],folder,{COMPOSE_PARALLEL_LIMIT:'1'},1800000);
+ built[service]={sha:main,id:imageId()};save(cache,built);continue;
+ }
  const df=join(folder,model.services[service].build.dockerfile);
  const limited=df+'.qa';
  writeFileSync(limited,readFileSync(df,'utf8').replace('RUN chmod','ENV MAVEN_OPTS="-Xmx384m -XX:ActiveProcessorCount=1"\nRUN chmod'));
@@ -177,7 +183,7 @@ function setup(apply){
  ensure(docker('inspect','--format','{{range .Mounts}}{{.Name}}{{end}}','lab-postgres')==='ym491local_lab-pgdata','Volume uyuşmuyor');
  for(let i=0;i<40&&docker('inspect','--format','{{.State.Health.Status}}','lab-postgres')!=='healthy';i++)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1500);
  ensure(docker('inspect','--format','{{.State.Health.Status}}','lab-postgres')==='healthy','PostgreSQL hazır değil');
- run('Yerel güncelleme','docker',[...args,'up','-d','--no-build','--no-deps','--pull','never','--wait','--wait-timeout','180','lab-result-service','patient-service','prometheus','grafana','cadvisor'],[0],folder,{},300000);
+ run('Yerel güncelleme','docker',[...args,'up','-d','--no-build','--no-deps','--pull','never','--wait','--wait-timeout','180','lab-result-service','patient-service','prometheus','grafana','cadvisor','frontend'],[0],folder,{},300000);
  context();
  for(let i=0;i<10;i++){
   try{verify(true);return}catch(e){if(i===9)throw e}

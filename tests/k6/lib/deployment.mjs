@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-export const services=['lab-result-service','patient-service','lab-postgres','lab-prometheus','lab-cadvisor','lab-grafana'];
+export const services=['lab-result-service','patient-service','lab-postgres','lab-prometheus','lab-cadvisor','lab-grafana','lab-frontend'];
 const digest=/^sha256:[a-f0-9]{64}$/;
 export function inspectServices() {
   const inventory={};
@@ -23,7 +23,7 @@ export function inventoryIssues(inventory,approved) {
     const item=inventory[name];
     if(!item || !digest.test(item.image) || item.status!=='running' || item.oom ||
       !Number.isSafeInteger(item.restarts) || item.restarts<0 ||
-      !(name==='lab-postgres'||name.endsWith('service') ? ['healthy']:['healthy','none']).includes(item.health)){
+      !(name==='lab-postgres'||name==='lab-frontend'||name.endsWith('service') ? ['healthy']:['healthy','none']).includes(item.health)){
       issues.push(name+'-container');
       continue;
     }

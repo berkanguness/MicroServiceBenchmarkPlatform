@@ -28,7 +28,7 @@ if (!$k6) {
     throw 'k6 bulunamadi. Once k6 kurun.'
 }
 
-if ((git branch --show-current) -ne 'azratuncsezen-qa-performance-roadmap') {
+if ((git branch --show-current) -ne 'azra/qa-final-acceptance') {
     throw 'Yanlis QA dali.'
 }
 
@@ -101,7 +101,7 @@ Check-Exit
 
 foreach ($line in $existing) {
     $item = $line | ConvertFrom-Json
-    if ($item.Names -match '^(lab-postgres|lab-result-service|patient-service|lab-prometheus|lab-grafana|lab-cadvisor)$' -or
+    if ($item.Names -match '^(lab-postgres|lab-result-service|patient-service|lab-prometheus|lab-grafana|lab-cadvisor|lab-frontend)$' -or
         $item.Labels -match 'com\.docker\.compose\.project=ym491local(,|$)') {
         if (!$owner -or $item.Labels -notmatch "(^|,)ym491.installation=$owner(,|$)") {
             throw 'Baska kuruluma ait konteyner bulundu.'
@@ -128,7 +128,7 @@ if (!$owner) {
     New-Item -ItemType File -Path $ownerFile -Value $owner | Out-Null
 }
 
-git archive -o "$folder\source.tar" $sha docker-compose.yml services pom.xml monitoring .dockerignore
+git archive -o "$folder\source.tar" $sha docker-compose.yml services pom.xml monitoring .dockerignore frontend tests/k6
 Check-Exit
 tar.exe -xf "$folder\source.tar" -C $folder
 Check-Exit
@@ -171,7 +171,7 @@ services:
 $ownershipFile = Join-Path $folder 'ownership.yml'
 $ownership = @('services:')
 
-foreach ($service in 'postgres','lab-result-service','patient-service','prometheus','grafana','cadvisor') {
+foreach ($service in 'postgres','lab-result-service','patient-service','frontend','prometheus','grafana','cadvisor') {
     $ownership += "  $($service):"
     $ownership += '    labels:'
     $ownership += "      ym491.installation: $owner"
@@ -194,7 +194,7 @@ $argsCompose = @(
     '-f',$ownershipFile
 )
 
-docker @argsCompose config --quiet
+docker @argsCompose --profile k6 config --quiet
 Check-Exit
 
 function Wait-BuildResources {
@@ -224,7 +224,7 @@ function Wait-BuildResources {
 
 $env:COMPOSE_PARALLEL_LIMIT = '1'
 
-foreach ($service in 'lab-result-service','patient-service') {
+foreach ($service in 'lab-result-service','patient-service','frontend') {
     Wait-BuildResources
     docker @argsCompose build $service
     Check-Exit
@@ -250,7 +250,7 @@ foreach ($dir in 'config','logs','reports','state') {
 @{
     repo = $repo
     source = $folder
-    branch = 'azratuncsezen-qa-performance-roadmap'
+    branch = 'azra/qa-final-acceptance'
     project = 'ym491local'
 } | ConvertTo-Json | Set-Content "$stage\config\local.json" -Encoding UTF8
 
