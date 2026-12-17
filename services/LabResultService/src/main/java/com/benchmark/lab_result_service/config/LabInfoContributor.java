@@ -13,12 +13,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.concurrent.ThreadPoolExecutor;
 import javax.sql.DataSource;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.actuate.info.Info;
 import org.springframework.boot.actuate.info.InfoContributor;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.grpc.server.autoconfigure.GrpcServerExecutorProvider;
 import org.springframework.boot.tomcat.autoconfigure.TomcatServerProperties;
 import org.springframework.boot.web.server.autoconfigure.ServerProperties;
 import org.springframework.core.env.Environment;
@@ -38,8 +40,8 @@ import org.springframework.stereotype.Component;
  *       leaves out (only {@code present} and {@code verifyMode} remain); a database error sets {@code error} (the
  *       exception class only) instead of failing the endpoint.</li>
  *   <li>{@code lab.runtime.*}: active profiles, the bound {@code server.tomcat.*}/{@code server.*} values, Hikari's
- *       effective pool settings, gRPC properties and JVM facts. {@code grpc.executorThreads} reports the spring-grpc
- *       default until Backend B's {@code GrpcServerExecutorProvider} exists (§12 Q3).</li>
+ *       effective pool settings, gRPC properties and JVM facts. {@code grpc.executorThreads} reports Backend B's
+ *       {@code GrpcServerExecutorProvider} (§12 Q3): its fixed pool size, or the spring-grpc default if none.</li>
  * </ul>
  * JVM input arguments go through an allowlist ({@link #allowedInputArguments}): only heap/stack sizes and {@code -XX:}
  * flags whose value is a boolean switch or a plain number survive; everything else ({@code -D…}, {@code -javaagent:},
@@ -50,7 +52,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class LabInfoContributor implements InfoContributor {
 
-    /** §11.2 / §12 Q3: what {@code lab.runtime.grpc.executorThreads} says until B's executor provider exists. */
+    /** §11.2 / §12 Q3: what {@code lab.runtime.grpc.executorThreads} says when no executor provider exists. */
     static final String GRPC_DEFAULT_EXECUTOR = "default (unbounded cached pool)";
 
     /**
@@ -73,15 +75,18 @@ public class LabInfoContributor implements InfoContributor {
     private final ObjectProvider<DatasetVerifier> verifier;
     private final ObjectProvider<ServerProperties> serverProperties;
     private final ObjectProvider<TomcatServerProperties> tomcatProperties;
+    private final ObjectProvider<GrpcServerExecutorProvider> grpcExecutor;
 
     public LabInfoContributor(Environment environment, ObjectProvider<DataSource> dataSource,
                               ObjectProvider<DatasetVerifier> verifier, ObjectProvider<ServerProperties> serverProperties,
-                              ObjectProvider<TomcatServerProperties> tomcatProperties) {
+                              ObjectProvider<TomcatServerProperties> tomcatProperties,
+                              ObjectProvider<GrpcServerExecutorProvider> grpcExecutor) {
         this.environment = environment;
         this.dataSource = dataSource;
         this.verifier = verifier;
         this.serverProperties = serverProperties;
         this.tomcatProperties = tomcatProperties;
+        this.grpcExecutor = grpcExecutor;
     }
 
     @Override
@@ -199,8 +204,25 @@ public class LabInfoContributor implements InfoContributor {
         Map<String, @Nullable Object> g = new LinkedHashMap<>();
         g.put("port", environment.getProperty("spring.grpc.server.port", Integer.class));
         g.put("reflectionEnabled", environment.getProperty("spring.grpc.server.reflection.enabled", Boolean.class, true));
-        g.put("executorThreads", GRPC_DEFAULT_EXECUTOR);
+        g.put("executorThreads", grpcExecutorThreads());
         return g;
+    }
+
+    /**
+     * §12 Q3: a fixed-size {@link ThreadPoolExecutor} (core = max) is reported as {@code fixed pool (N threads)}; any
+     * other provider as {@code custom executor}; no provider as {@link #GRPC_DEFAULT_EXECUTOR}. Reads only the
+     * provider's configuration, adds no work to requests.
+     */
+    private String grpcExecutorThreads() {
+        GrpcServerExecutorProvider provider = grpcExecutor.getIfUnique();
+        if (provider == null) {
+            return GRPC_DEFAULT_EXECUTOR;
+        }
+        if (provider.getExecutor() instanceof ThreadPoolExecutor pool
+                && pool.getCorePoolSize() == pool.getMaximumPoolSize()) {
+            return "fixed pool (" + pool.getMaximumPoolSize() + " threads)";
+        }
+        return "custom executor";
     }
 
     private static Map<String, Object> jvm() {
