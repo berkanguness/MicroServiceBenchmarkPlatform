@@ -63,6 +63,7 @@ async function openPage(page, width = 1440, height = 900) {
 async function openLab(page) {
   await page.locator('aside li').filter({ hasText: 'Laboratuvar Sonuçları' }).first().click();
   await expect(page.getByRole('heading', { name: /LABORATUVAR.*TAHLİL SONUÇLARI/i })).toBeVisible();
+  await expect(page.locator('table tbody tr')).toHaveCount(12);
 }
 
 async function openPerformance(page) {

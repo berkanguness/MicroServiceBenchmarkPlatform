@@ -1,3 +1,11 @@
+# 17 Aralık • PR #71 kabulü
+
+Aday a8978c2, backend 70fffc0. Ayrı arşiv, Vite üretim önizlemesi, Chromium ve tek çalışan. Yerel kanıt pr71-a8978c2-233202. 39,8 sn içinde 10/11 geçti. T09 laboratuvarda bir main beklerken sıfır buldu. Aylin ana içeriğe tek bir main semantiği eklemeli ve erişilebilir adı tekrar sınamalı. T03/T05/T06 bu adayda geçti. T04 üç protokolün her birinde S9-S1 için 2 ısınma ve 3 ölçüm çağrısı, durum 200, hasta 3 ve sıfır hata doğruladı. Bunlar tarayıcı çağrılarıdır. Arayüz k6 tetiklemedi. Üretim derleyicisi hastakayıt.tsx için varsayılan dışa aktarım uyarısı verdi. Kayıt sayfası ayrıca incelenmeli.
+
+İlk geliştirme sunucusu koşusunda 3/11 geçti. StrictMode altında liste yüklenirken 12 iptal ve ardından 12 başarılı yanıt gözlendi. İptal hataları filtrelenmedi. Üretim paketi üzerinde liste tamamen yüklenene kadar beklenerek tekrarlandı. Main henüz bu adayı içermiyor.
+
+## Önceki sürümün kayıtları
+
 # UI/E2E QA Bulguları - 15.12.2026
 
 Playwright: 11 test, 7 başarılı, 4 başarısız.
