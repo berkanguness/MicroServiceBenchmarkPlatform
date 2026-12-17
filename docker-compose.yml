@@ -68,12 +68,14 @@ services:
   frontend:
     build:
       context: ./frontend
-    container_name: frontend
+    container_name: lab-frontend
     depends_on:
       lab-result-service:
         condition: service_healthy
       patient-service:
         condition: service_healthy
+    cpus: 0.5
+    mem_limit: 128m    
     ports:
       - "127.0.0.1:5173:80"
     healthcheck:

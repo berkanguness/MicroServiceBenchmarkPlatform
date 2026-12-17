@@ -70,5 +70,6 @@ Test dosyaları `tests/k6` klasöründen okunur, servise Docker ağı içinde `h
 |---|---|---|
 | lab-result-service | 2 | 1 GiB |
 | patient-service | 1 | 512 MiB |
+| frontend | 0.5 | 128 MiB |
 
 İki Java servisinde `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75` ayarlıdır: JVM, konteyner RAM limitinin %75'ine kadar heap kullanır.
