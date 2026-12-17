@@ -6,7 +6,7 @@
 Bu proje; hasta ve laboratuvar tahlil sistemleri senaryosu üzerinden REST, gRPC ve GraphQL protokollerinin gecikme (latency), saniye başına istek (RPS), ağ yükü (payload boyutu) ve donanım kaynak tüketimini (CPU/RAM) deneysel olarak karşılaştırmaktadır.
 
 ## 🛠️ Mimari ve Teknoloji Yığını
-- **Backend:** Java 21, Spring Boot 3, Maven
+- **Backend:** Java 21, Spring Boot 4.1.1, Maven
 - **Frontend:** React, TypeScript, Tailwind CSS, Vite
 - **Protokoller:** REST (JSON), gRPC (HTTP/2 + Protobuf), GraphQL
 - **Veritabanı:** PostgreSQL
