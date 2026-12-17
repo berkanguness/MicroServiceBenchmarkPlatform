@@ -21,12 +21,12 @@ const SERVIS_LISTESI: ServisHedef[] = [
     {
         id: 'hasta-ozeti',
         ad: 'Hasta Özeti (REST)',
-        endpoint: 'http://localhost:8080/api/v1/patients/1/summary',
+        endpoint: '/api/v1/patients/1/summary',
     },
     {
         id: 'tahlil-gecmisi',
         ad: 'Tahlil Geçmişi (REST)',
-        endpoint: 'http://localhost:8080/api/v1/patients/1/lab-history',
+        endpoint: '/api/v1/patients/1/lab-history',
     },
 ];
 
