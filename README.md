@@ -21,7 +21,7 @@ Gereken: Docker Desktop (açık ve çalışır durumda) ve Git. Başka bir şey 
 ```powershell
 git clone https://github.com/berkanguness/MicroServiceBenchmarkPlatform.git
 cd MicroServiceBenchmarkPlatform
-Copy-Item .env.example .env        # sonra .env içindeki iki şifreyi istediğin bir değerle değiştir
+Copy-Item .env.example .env        # macOS/Linux: cp .env.example .env  (sonra .env içindeki iki şifreyi değiştir)
 docker compose up -d --build
 ```
 
