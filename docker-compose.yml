@@ -6,6 +6,8 @@ services:
       POSTGRES_DB: labdb
       POSTGRES_USER: lab
       POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:?LAB_DB_PASSWORD .env içinde tanımlı olmalı}
+    cpus: 2
+    mem_limit: 1g
     ports:
         - "127.0.0.1:5432:5432" 
     command: postgres -c max_connections=100 -c shared_buffers=256MB
@@ -30,7 +32,7 @@ services:
       DB_HOST: postgres
       DB_PASSWORD: ${LAB_DB_PASSWORD:?LAB_DB_PASSWORD .env içinde tanımlı olmalı}
       SPRING_PROFILES_ACTIVE: bench,seed
-      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -Xms512m -Xmx512m -XX:ActiveProcessorCount=2 -XX:+ExitOnOutOfMemoryError"
     cpus: 2
     mem_limit: 1g
     ports:
@@ -52,7 +54,7 @@ services:
       lab-result-service:
         condition: service_healthy
     environment:
-      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -Xms256m -Xmx256m -XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError"
       LAB_BASE_URL: http://lab-result-service:8080
       LAB_GRPC_ADDRESS: lab-result-service:9091
     cpus: 1
@@ -84,19 +86,19 @@ services:
       timeout: 3s
       retries: 5
   k6:
-    image: grafana/k6:latest
+    image: grafana/k6:2.3.0
     profiles: ["k6"]
+    cpuset: "${K6_CPUSET:-0}"
     depends_on:
       lab-result-service:
         condition: service_healthy
+    environment:
+      BASE_URL: http://lab-result-service:8080
+      PROTOCOL: ${PROTOCOL:-rest}
     volumes:
       - ./tests/k6:/tests/k6:ro
     command:
       - run
-      - -e
-      - BASE_URL=http://lab-result-service:8080
-      - -e
-      - PROTOCOL=rest
       - /tests/k6/smoke.js
   prometheus:
     image: prom/prometheus:v3.0.0
