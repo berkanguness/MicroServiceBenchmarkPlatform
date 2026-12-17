@@ -55,3 +55,32 @@ docker compose down       # durdur (veri korunur)
 
 ## Ortamı tamamen sıfırlama
 `docker compose down -v` tüm volume'ları siler (PostgreSQL, Prometheus ve Grafana verisi dahil). Sadece gerçekten sıfırdan başlamak istediğinde kullan, sonra `docker compose up -d` ile yeniden kur.
+
+## k6 (yük testi)
+
+k6 normal `docker compose up` ile başlamaz, ayrı bir profildir (`grafana/k6:2.3.0`). Smoke testi:
+
+    docker compose run --rm k6
+    docker compose run --rm -e PROTOCOL=graphql k6
+
+Test dosyaları `tests/k6` klasöründen okunur, servise Docker ağı içinde `http://lab-result-service:8080` adresiyle ulaşır. Varsayılan protokol `rest`.
+
+k6, servislerden ayrı bir CPU çekirdeğinde çalıştırılmalıdır (ölçümü etkilemesin). Çekirdek `K6_CPUSET` ile verilir, varsayılan `0`:
+
+    $env:K6_CPUSET="10-11"; docker compose run --rm k6
+
+## Kaynak limitleri
+
+| Servis | CPU | RAM |
+|---|---|---|
+| lab-result-service | 2 | 1 GiB |
+| patient-service | 1 | 512 MiB |
+| postgres | 2 | 1 GiB |
+| frontend | 0.5 | 128 MiB |
+
+İki Java servisinde GC ve heap sabittir (ölçümlerde dalgalanma olmasın diye):
+
+- lab-result-service: `-XX:+UseG1GC -Xms512m -Xmx512m -XX:ActiveProcessorCount=2 -XX:+ExitOnOutOfMemoryError`
+- patient-service: `-XX:+UseG1GC -Xms256m -Xmx256m -XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError`
+
+Not: yalnızca `MaxRAMPercentage` ile JVM, 2 CPU / 1 GiB'ta SerialGC seçer ve heap'i dinamik büyütür.
