@@ -87,6 +87,7 @@ export function validateContentType(headers, protocol) {
   if (!headers || typeof headers !== 'object') return false;
   const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === 'content-type');
   if (!entry) return false;
-  const value = String(entry[1]).toLowerCase();
-  return value.includes('application/json') || (protocol === 'graphql' && value.includes('application/graphql-response+json'));
+  const mediaType = String(entry[1]).split(';', 1)[0].trim().toLowerCase();
+  return mediaType === 'application/json'
+    || (protocol === 'graphql' && mediaType === 'application/graphql-response+json');
 }

@@ -1,0 +1,7 @@
+﻿protocol,runId,queryType,operations,successes,failures,sharePercent,averageLatencyMs,medianLatencyMs,p90NearestRankMs,p95NearestRankMs,p99NearestRankMs,totalSuccessfulRps,hostMinAvailableMiB,hostMaxCpuPercent,hostMaxPagesPerSec,k6MaxCpuPercentHost,appMaxCpuPercent,validity
+rest,20261214-113233-739,S1,160,160,0,79.6,3.25,3.0,4.0,4.0,5.0,20.1,1250,38,4591,19.9,89.53,completed S5 1-VU pilot; not a benchmark comparison
+rest,20261214-113233-739,S2,41,41,0,20.4,10.512,10.0,14.0,15.0,16.0,20.1,1250,38,4591,19.9,89.53,completed S5 1-VU pilot; not a benchmark comparison
+graphql,20261214-113335-639,S1,118,118,0,78.67,4.458,4.0,5.0,6.0,8.0,15,996,45,3,17.5,193.31,completed S5 1-VU pilot; not a benchmark comparison
+graphql,20261214-113335-639,S2,32,32,0,21.33,19.156,16.5,24.0,28.0,59.0,15,996,45,3,17.5,193.31,completed S5 1-VU pilot; not a benchmark comparison
+grpc,20261214-113432-606,S1,560,560,0,80.69,4.707,4.0,6.0,8.0,14.0,69.4,700,83,1259,9.9,38.88,completed S5 1-VU pilot; not a benchmark comparison
+grpc,20261214-113432-606,S2,134,134,0,19.31,27.276,22.0,34.0,53.0,102.0,69.4,700,83,1259,9.9,38.88,completed S5 1-VU pilot; not a benchmark comparison

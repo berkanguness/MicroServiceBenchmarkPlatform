@@ -39,3 +39,23 @@ Koşuların sürümü, veri checksum'ı, çalışma ortamı, kaynak sınırları
 - Kaynak sınırlaması, k6 yükü, cache, TLS/sıkıştırma ve bağlantı davranışı kaydedilir.
 
 Final raporu öncesinde test sonuçları, ortam kayıtları, grafikler, gerçek sınırlılıklar ve kaynak bağlantıları eklenmelidir. İlerleme raporunun gönderimi ve danışman geri bildirimi ayrıca kayda alınmalıdır.
+
+## 16 Aralık 2026 — Ön doğrulama bulguları
+
+| Pilot | Başarılı/toplam | p95 (ms) | Başarılı RPS | Kabul |
+|---|---:|---:|---:|---|
+| S2 REST | 19/19 | 33.50 | 1.9 | Evet |
+| S2b GraphQL | 25/25 | 62.20 | 2.5 | Evet |
+| S2 GraphQL | 20/20 | 44.15 | 2.0 | Hayır: sustained-paging |
+
+Bu değerler kısa, düşük yük pilotlarına aittir.
+Resmi performans karşılaştırmasına dahil edilmez.
+S2 ve S2b eşdeğer iş yükleri değildir.
+Kaynak baskısı nedeniyle dışlanan koşu silinmez.
+Final sonuçları geçerli üç tekrar sonrasında doldurulacaktır.
+
+## 16 Aralık 2026 • telemetri ve kaynak tahminleri
+
+Tek fazlı koşularda uygulama konteynerinin CPU yüzdesi 100'e bölünerek çekirdek eşdeğerine çevrilir. Ardışık ölçümlerin zaman aralıklarıyla ağırlıklandırılan trapez toplamı CPU core-second ve RAM MiB-second tahminlerini verir. Sınırlar iki ölçüm arasındaysa doğrusal interpolasyon kullanılır. Docker RX ve TX farkları ayrı ayrı kontrol edilip toplanır. Bu tahmin konteynerin toplam ağ trafiğini kapsar. Uygulama mesajının serileştirilmiş boyutu ayrıca ölçülmelidir.
+
+Kaynak tahminleri başarılı işlem başına raporlanır. Sayaçların yuvarlanması, örnekleme sıklığı ve toplama süresi belirsizlik kaynaklarıdır. Tam kapsama yoksa değer raporlanmaz. S8'de 300 saniyelik fazlar ve 11 saniyelik geçişler ayrı değerlendirilir. Kısa pilotlarda tam zaman kapsamı elde edilmediğinden protokoller arasında kaynak verimliliği veya üstünlük sonucu çıkarılamaz. Nihai karşılaştırma gerçek ve geçerli tekrarlara bağlıdır.

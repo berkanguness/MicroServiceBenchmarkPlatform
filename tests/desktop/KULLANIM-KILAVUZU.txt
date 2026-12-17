@@ -1,0 +1,27 @@
+﻿YM491 • Yerel QA
+BASLAT.cmd dosyasını çift tıkla. Docker Desktop açık olsun. Önce 13 seç.
+Bu seçenek GitHub bilgilerini getirir, yerel Compose planını denetler, seri testleri, teslim ve rapor kontrollerini yapar. Servisleri değiştirmez ve yük başlatmaz. Aynı SHA için test yeniden istenirse 5 seç.
+1 son durumu, 2 uzak dal farkını kontrol eder. GitHub erişilemezse kayıtlı origin/main eski olabilir. Merge, pull ve push yapılmaz.
+3 ve Enter sadece planı denetler. KUR mevcut ym491local projesini değiştirir. Önce çalışan deneyleri bitir. SQL verisi ve volume'lar silinmez. Derleme seri çalışır. Windows ve WSL ayrı ölçülür. Derleme için WSL en az 1400 MiB, Windows 768 MiB boşluk ister. WSL 2048 MiB ve üstünde Windows alt sınırı 512 MiB olur. Son örnek dahil üç örneğin en az ikisi uygun olmalıdır. Yalnız derlemede okuma baskısı varsa ek olarak üç örnekte sayfa çıkışı sıfır, bellek taahhüdü %70 altında, kullanılabilir RAM en az 640 MiB ve sayfa/sn 8000 altında aranır. Bu koşullar k6 için kullanılmaz. Bu bir kapasite ölçümü değildir. Önceki imaj ve Compose komutları state/rollback-*.txt içinde saklanır. Bir sorun olursa dosyadaki geri dönüş komutlarını incele. Eski imajları temizleme. Bu bir veritabanı yedeği değildir.
+4 yerel sürüm, seed, checksum, sağlık, telemetri ve BFF denetimidir. Kontrol geçerse tests/k6/results içindeki yeni approval-draft-*.json dosyasını incele. Gerçek izin, kanıt ve sınırları tests/k6/README.md uyarınca girip aynı dizinde approval.json olarak sakla. Eski izin dosyasını başka sürüme taşıma. Sunucu IP'si gerekmez.
+6 ve HAZIRLA onaylı smoke ve 1 VU kısa hazırlık yapar.
+7/8/9 ve Enter yüksüz plandır. Sadece gerçek izinli tek etiket ve OLC resmî yük başlatır. Harici deneyler kendiliğinden yürütülmez. 96/204/330 sayıları kümülatiftir. Doğrudan 48/156/156 satır vardır.
+10 yalnızca kesilen seçim içindir. Önce ilgili k6, PowerShell ve Docker işleri bitmiş olmalı. KURTAR kayıtları uzlaştırır. Sonra aynı seçimi tekrarla. Doğrulanmış satırlar yeniden kontrol edilerek atlanır. Kilitleri elle silme.
+11 raporları reports altında üretir. Gerçek harici kanıtlar için config/blank-evidence.json örneğinden tek senaryoyu doldurup config/evidence.json olarak kaydet. Boş şablonu sonuç olarak kullanma. Doğrulanmış kayıt olmadan resmî grafik üretilmez.
+12 belge ve plan envanteridir. Akademik kabul anlamına gelmez.
+SON-DURUM.txt paylaşım için hazırlandı. Göndermeden önce gözden geçir. config, state, .env ve ham verileri paylaşma.
+Saatler UTC. QA yolu config/local.json içinde. Çalışan kurulumun önceki Compose konumu ve .env dosyası korunmalı. Node, Git, Docker Desktop, Windows PowerShell, PowerShell 7 ve k6 gerekir. k6 yerel dosyadan veya PATH üzerinden çalışır. Yapay zekâ oturumu gerekmez.
+
+16 Aralık güncellemesi
+6 → YEREL güncel sürüm, telemetri ve BFF kontrolünden sonra smoke ve üç kısa S1 denemesi yapar. Her protokol için bir kullanıcı, 2 sn ısınma ve 10 sn ölçüm uygulanır. Geçen adımlar aynı sürüm ve ortamda korunur. Bu kayıtlar resmî koşu veya ekip izni sayılmaz.
+14 → Playwright ayrı çalışır. Bir test hata verirse sonraki testlerin tanı kayıtları korunur. Sonuç state/status.json ve SON-DURUM.txt içinde kalır. Ayrıntılar tests/k6/results/ui-review-<id> altında ui.md, ui.csv, ui-summary.json, HTML, JUnit, JSON ve test bazlı diagnostics.json dosyalarındadır. Ekran görüntüsü ve trace kişisel veri içerebilir, paylaşmayın.
+Kaynak sıkıştığında yeniden ölçüm yapılır. Spotify ve Docker Desktop gösterge paneline normal pencere kapatma isteği gönderilebilir. Sistem, ajan ve editörler zorla kapatılmaz. Uygulama toplamları ve önce/sonra RAM değerleri yerel logdadır.
+
+14 yalnız UI için aynı imajı 127.0.0.1:18080 üzerinde geçici olarak açar. CORS sadece test tarayıcısının kaynağına izin verir. Gerçek API kullanılır. Test bitiminde geçici servis durur. Altı servisli benchmark ortamı korunur.
+Yerel kısa denemede kaynak ihlali kaydı silinmez. Kararlı pencere geri gelirse sadece ilgili adım bir kez daha denenir. Resmî kampanyalar ayrıca izin gerektirir.
+Yoğun kaynak baskısında Visual Studio otomatik indirme görevinin etkin örneği durdurulabilir. Görev zamanlaması değişmez.
+
+RAM ve servis hazırlığı
+6 (YEREL veya HAZIRLA) ve 7–9 (OLC) seçimlerinde KAPAT onayı yalnız WhatsApp ve Spotify pencerelerine normal kapatma isteği gönderir. Diğer yanıtlar işlemi iptal eder. ChatGPT ve Codex korunur. Plan ve durum kontrolleri uygulama kapatmaz.
+Yerel Docker kapalıysa başlatılır. Sadece mevcut ym491local servisleri gerektiğinde açılır. Her başlatmadan önce ve sonunda üç kararlı örnek gerekir. Alt sınır 768 MiB, CPU %90 altında ve paging 1000 sayfa/sn altındadır. 4 GiB bir hedeftir.
+logs/test-resources-*.json içindeki Final servisler sonrası ölçümdür. Completed yalnız kaynak hazırlığını gösterir. Uygulama doğrulaması ve k6 korumaları ayrıca geçmelidir.

@@ -14,7 +14,8 @@ for (const fault of ['', 'graphql', 'interrupted']) {
   try {
     await Promise.race([once(server.stdout, 'data'), once(server, 'exit').then(() => { throw new Error('Mock exited before startup'); }), new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('Mock startup timeout')), 5000); timer.unref(); })]);
     const cases = fault === 'interrupted' ? [['load', 'rest', 'S1']] : fault ? [['smoke', 'both', 'S2'], ['load', 'graphql', 'S2']]
-      : [['smoke', 'both', 'S2'], ['load', 'rest', 'S1'], ['load', 'rest', 'S2'], ['load', 'graphql', 'S1'], ['load', 'graphql', 'S2'], ['load', 'graphql', 'S2b']];
+      : [['smoke', 'both', 'S2'], ['load', 'rest', 'S1'], ['load', 'rest', 'S2'], ['load', 'graphql', 'S1'], ['load', 'graphql', 'S2'], ['load', 'graphql', 'S2b'],
+        ['load', 'rest', 'S3'], ['load', 'graphql', 'S3']];
     for (const [mode, protocol, workload] of cases) {
       const name = `${mode}-${protocol}-${workload}-${fault || 'valid'}`;
       const path = `${out}/${name}.json`;

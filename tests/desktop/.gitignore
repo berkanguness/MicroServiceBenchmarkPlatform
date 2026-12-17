@@ -1,0 +1,6 @@
+/config/*
+!/config/scenarios.txt
+/logs/
+/reports/
+/state/
+/SON-DURUM.txt

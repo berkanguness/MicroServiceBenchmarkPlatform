@@ -1,0 +1,125 @@
+{
+  "planVersion": "ym491-benchmark-18-v1",
+  "warmupSeconds": 30,
+  "measurementSeconds": 120,
+  "thinkTimeSeconds": 0,
+  "requestTimeout": "30s",
+  "repetitions": 3,
+  "protocolOrderByRepetition": [
+    ["rest", "graphql", "grpc"],
+    ["graphql", "grpc", "rest"],
+    ["grpc", "rest", "graphql"]
+  ],
+  "workloads": [
+    { "scenario": "S1", "profile": "s1-200", "vus": 200, "protocols": ["rest", "graphql", "grpc"], "labels": ["S1", "S4"] },
+    { "scenario": "S2", "profile": "capacity", "vus": 50, "protocols": ["rest", "graphql", "grpc"], "labels": ["S2"] },
+    { "scenario": "S2b", "profile": "capacity", "vus": 50, "protocols": ["graphql"], "labels": ["S2b"] },
+    { "scenario": "S3", "profile": "capacity", "vus": 50, "protocols": ["rest", "graphql", "grpc"], "labels": ["S3"] },
+    { "scenario": "S5", "profile": "capacity", "vus": 50, "mix": "S1:80,S2:20", "protocols": ["rest", "graphql", "grpc"], "labels": ["S5"] }
+  ],
+  "s4Scalability": {
+    "scenario": "S1",
+    "profile": "capacity",
+    "vus": [1, 5, 10, 25, 50, 100],
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["S4"],
+    "reuseS1At200": true
+  },
+  "s8Recovery": {
+    "acceptanceVersion": "s8-recovery-v1",
+    "scenario": "S8",
+    "profile": "s8",
+    "baselineVus": 5,
+    "baselineSeconds": 60,
+    "rampUpSeconds": 10,
+    "saturationVus": 200,
+    "saturationSeconds": 60,
+    "rampDownSeconds": 1,
+    "recoverySeconds": 180,
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["S8"],
+    "proposedPendingTeamApproval": true
+  },
+  "required500Vus": {
+    "scenario": "S1",
+    "profile": "high",
+    "vus": 500,
+    "seconds": 120,
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["S4", "500-VU-requirement"],
+    "safetyGate": "All lower-load results valid; stable host/container health; resource guard remains active."
+  },
+  "spike": {
+    "scenario": "S1",
+    "profile": "spike",
+    "vus": 50,
+    "seconds": 120,
+    "stages": [
+      { "seconds": 10, "target": 50 },
+      { "seconds": 10, "target": 500 },
+      { "seconds": 30, "target": 500 },
+      { "seconds": 10, "target": 50 },
+      { "seconds": 60, "target": 50 }
+    ],
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["spike"]
+  },
+  "soak": {
+    "scenario": "S2",
+    "profile": "low",
+    "vus": 50,
+    "seconds": 600,
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["soak"],
+    "durationIsProposed": true
+  },
+  "s9ArrivalRate": {
+    "scenario": "S9",
+    "profile": "arrival-rate",
+    "operation": "S1",
+    "targetRps": null,
+    "preAllocatedVUs": null,
+    "maxVUs": null,
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["S9"],
+    "status": "blocked-until-team-approves-a-common-target-rate-and-VU-allocation"
+  },
+  "s10ConnectionReuse": {
+    "scenario": "S10",
+    "profile": "connection",
+    "operation": "S1",
+    "vus": 50,
+    "seconds": 120,
+    "modes": ["reuse", "fresh"],
+    "protocols": ["rest", "graphql", "grpc"],
+    "labels": ["S10"],
+    "status": "implementation-ready; extended-method-approval-required"
+  },
+  "derivedScenarios": {
+    "S12": { "additionalLoadRuns": 0, "source": ["S4", "S8"], "limitation": "Report observed telemetry association only; no causal claim." },
+    "S17": { "additionalLoadRuns": 0, "source": ["S4", "S8"], "metrics": ["successful operations per CPU-second", "CPU-seconds per successful operation"] }
+  },
+  "gatedRunCounts": {
+    "S6": { "runs": 18, "reason": "Two verifiable cache states × three protocols × three repeats; cache-state control and telemetry absent." },
+    "S7": { "runs": 27, "reason": "Three equivalent payload sizes × three protocols × three repeats; adapter limits and Protobuf/network bytes absent." },
+    "S8-fault-subtests": { "runs": 18, "reason": "Database outage/reconnect and client cancellation/data-integrity drills, three protocols × three repeats × two fault families; authorized injection procedure absent." },
+    "S11": { "runs": 18, "reason": "Direct/BFF path × three protocols × three repeats; deployed equivalent BFF routes absent." },
+    "S13": { "runs": 9, "reason": "Three protocols × three repeats; isolated serializer timing/instrumentation absent." },
+    "S14": { "runs": 18, "reason": "Read/write × three protocols × three repeats; current backend contract explicitly has no write endpoints." },
+    "S15": { "runs": 27, "reason": "Three approved latency levels × three protocols × three repeats; isolated network shaper/proxy and levels absent." },
+    "S16": { "runs": 9, "reason": "One equivalent nested-query workload × three protocols × three repeats; round-trip/SQL query telemetry absent." },
+    "monitoring-overhead": { "runs": 30, "reason": "Five randomized ON/OFF pairs × three protocols; monitoring deployment switch and accepted 3% metric absent." }
+  },
+  "projectedKnownRunCount": 330,
+  "projectedBenchmarkRunCountExcludingS8FaultSubtests": 312,
+  "estimatedLowerBoundSecondsExcludingS8FaultSubtests": 62199,
+  "estimatedLowerBound": "17h 16m 39s; 312 timed runs including 30s post-load observation each, excludes test setup, resource recovery, telemetry checks, host pauses, and 18 S8 fault subtests of undetermined duration.",
+  "notIncluded": [
+    "S6/S7/S11/S13/S14/S15/S16, monitoring-overhead and S8 fault subtests are gated until documented owner deliveries and approval are recorded.",
+    "S9 common target RPS and VU allocation are intentionally null; no arbitrary target is assumed.",
+    "S12 and S17 reuse existing valid S4/S8 telemetry and do not add duplicate load runs.",
+    "The 200-VU S4 point reuses each exact S1 200-VU/120-second run; it is not executed twice.",
+    "Pilot, shakedown, mock, unit, inspect and setup runs are not benchmark-result runs.",
+    "No 500-VU or other live load is started by plan-only mode. Execute mode refuses the incomplete gated suite."
+  ]
+}
