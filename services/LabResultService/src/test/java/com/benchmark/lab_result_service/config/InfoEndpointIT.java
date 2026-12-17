@@ -98,7 +98,7 @@ class InfoEndpointIT extends AbstractPostgresIT {
         assertThat(r.path("hikari").path("autoCommit").asBoolean()).isTrue();
         assertThat(r.path("grpc").path("port").asInt()).as("test profile: random").isZero();
         assertThat(r.path("grpc").path("reflectionEnabled").asBoolean(true)).as("bench: RFC 0001 §3.3").isFalse();
-        assertThat(r.path("grpc").path("executorThreads").asString()).isEqualTo("default (unbounded cached pool)");
+        assertThat(r.path("grpc").path("executorThreads").asString()).as("RFC 0001 §3.1").isEqualTo("fixed pool (200 threads)");
         assertThat(r.path("jvm").path("availableProcessors").asInt()).isEqualTo(Runtime.getRuntime().availableProcessors());
         assertThat(r.path("jvm").path("maxHeapBytes").asLong()).isPositive();
         assertThat(r.path("jvm").path("gcNames").isArray()).isTrue();
