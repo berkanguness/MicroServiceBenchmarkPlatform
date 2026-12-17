@@ -128,10 +128,9 @@ if (!$owner) {
     New-Item -ItemType File -Path $ownerFile -Value $owner | Out-Null
 }
 
-git archive -o "$folder\source.tar" $sha docker-compose.yml services pom.xml monitoring .dockerignore frontend tests/k6
+git archive -o "$folder\source.zip" $sha docker-compose.yml services pom.xml monitoring .dockerignore frontend tests/k6
 Check-Exit
-tar.exe -xf "$folder\source.tar" -C $folder
-Check-Exit
+Expand-Archive -LiteralPath "$folder\source.zip" -DestinationPath $folder -Force
 
 function New-Password {
     [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')

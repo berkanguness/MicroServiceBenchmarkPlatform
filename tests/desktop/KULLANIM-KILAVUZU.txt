@@ -17,7 +17,7 @@ Saatler UTC. QA yolu config/local.json içinde. Çalışan kurulumun önceki Com
 14 → Playwright ayrı çalışır. Bir test hata verirse sonraki testlerin tanı kayıtları korunur. Sonuç state/status.json ve SON-DURUM.txt içinde kalır. Ayrıntılar tests/k6/results/ui-review-<id> altında ui.md, ui.csv, ui-summary.json, HTML, JUnit, JSON ve test bazlı diagnostics.json dosyalarındadır. Ekran görüntüsü ve trace kişisel veri içerebilir, paylaşmayın.
 Kaynak sıkıştığında yeniden ölçüm yapılır. Spotify ve Docker Desktop gösterge paneline normal pencere kapatma isteği gönderilebilir. Sistem, ajan ve editörler zorla kapatılmaz. Uygulama toplamları ve önce/sonra RAM değerleri yerel logdadır.
 
-14 yalnız UI için aynı imajı 127.0.0.1:18080 üzerinde geçici olarak açar. CORS sadece test tarayıcısının kaynağına izin verir. Gerçek API kullanılır. Test bitiminde geçici servis durur. Altı servisli benchmark ortamı korunur.
+14, Vite üzerinden /api/bff isteklerini PatientService’e iletir. Eşdeğerlik için 8080 üzerindeki gerçek API ve salt okunur SQL kullanılır. Yedi sürekli servis vardır. k6 profili kendiliğinden çalışmaz. PR #71 birleştirilmediyse önce frontend sürümünü kaydedin.
 Yerel kısa denemede kaynak ihlali kaydı silinmez. Kararlı pencere geri gelirse sadece ilgili adım bir kez daha denenir. Resmî kampanyalar ayrıca izin gerektirir.
 Yoğun kaynak baskısında Visual Studio otomatik indirme görevinin etkin örneği durdurulabilir. Görev zamanlaması değişmez.
 

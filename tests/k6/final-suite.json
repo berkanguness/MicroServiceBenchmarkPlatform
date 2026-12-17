@@ -103,7 +103,7 @@
     "S6": { "runs": 18, "reason": "Two verifiable cache states × three protocols × three repeats; cache-state control and telemetry absent." },
     "S7": { "runs": 27, "reason": "Three equivalent payload sizes × three protocols × three repeats; adapter limits and Protobuf/network bytes absent." },
     "S8-fault-subtests": { "runs": 18, "reason": "Database outage/reconnect and client cancellation/data-integrity drills, three protocols × three repeats × two fault families; authorized injection procedure absent." },
-    "S11": { "runs": 18, "reason": "Direct/BFF path × three protocols × three repeats; deployed equivalent BFF routes absent." },
+    "S11": { "runs": 18, "reason": "Direct/BFF path × three protocols × three repeats; BFF header and data preflight only. Correlated downstream traces and matched timed direct/BFF trials pending." },
     "S13": { "runs": 9, "reason": "Three protocols × three repeats; isolated serializer timing/instrumentation absent." },
     "S14": { "runs": 18, "reason": "Read/write × three protocols × three repeats; current backend contract explicitly has no write endpoints." },
     "S15": { "runs": 27, "reason": "Three approved latency levels × three protocols × three repeats; isolated network shaper/proxy and levels absent." },

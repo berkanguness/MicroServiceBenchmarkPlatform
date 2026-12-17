@@ -117,9 +117,11 @@ function setup(apply){
  ensure(prev.every(f=>existsSync(f)),'Önceki Compose dosyası bulunamadı');
  ensure(docker('inspect','--format','{{range .Mounts}}{{.Name}}{{end}}','lab-postgres')==='ym491local_lab-pgdata','PostgreSQL volume farklı');
  const folder=join(process.env.LOCALAPPDATA,'YM491',main+'-'+(apply?randomUUID().slice(0,8):'preview'));mkdirSync(folder,{recursive:true});
- const archive=join(folder,'build.tar');
+ const archive=join(folder,'build.zip');
  if(!existsSync(archive))git('archive','-o',archive,main,'docker-compose.yml','services','pom.xml','monitoring','.dockerignore','frontend','tests/k6');
- run('Yalıtılmış derleme girdileri','tar.exe',['-xf',archive,'-C',folder]);
+ run('Yalıtılmış UTF-8 derleme girdileri','pwsh',['-NoProfile','-NonInteractive','-Command',
+  "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:YM491_ZIP -DestinationPath $env:YM491_STAGE -Force"],
+  [0],folder,{YM491_ZIP:archive,YM491_STAGE:folder});
  const override=join(folder,'local.yml');
  const base=readFileSync(join(cfg.source,'docker-compose.override.yml'),'utf8');
  ensure(/GIT_SHA: *"[a-f0-9]{40}"/.test(base)&&base.includes('APP_DATASET_VERIFY_MODE: full'),'Önceki limitler veya tam veri kontrolü bulunamadı');
@@ -251,39 +253,6 @@ function localCheck(){
   progress.ids[protocol]=id;save(state,status);
  }
 }
-function withUiService(work){
- const name='ym491-ui-readonly';
- const files=docker('inspect','--format','{{index .Config.Labels "com.docker.compose.project.config_files"}}','lab-result-service').split(',');
- const args=['compose','-p','ym491local','--env-file',join(cfg.source,'.env'),...files.flatMap(file=>['-f',file])];
- const image=docker('inspect','--format','{{.Image}}','lab-result-service');
- ensure(image===docker('image','inspect','--format','{{.Id}}','ym491local-lab-result-service:latest'),'UI imajı farklı');
- const marker=local('state/ui-service.json');
- if(existsSync(marker)){
-  const prior=read(marker);
-  const stale=docker('ps','-aq','--no-trunc','--filter','name=^/'+name+'$');
-  if(stale&&prior.id===stale)docker('stop',stale);
- }
- const id=docker(...args,'run','--no-deps','--rm','-d','--name',name,'--pull','never',
-  '-p','127.0.0.1:18080:8080','-e','SPRING_PROFILES_ACTIVE=default','-e','SPRING_FLYWAY_ENABLED=false',
-  '-e','APP_SEED_ENABLED=false','-e','SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/labdb?options=-c%20default_transaction_read_only%3Don',
-  '-e','APP_CORS_ALLOWED_ORIGINS=http://127.0.0.1:4173','-e','JAVA_TOOL_OPTIONS=-Xmx384m -XX:ActiveProcessorCount=2','lab-result-service');
- ensure(/^[a-f0-9]{64}$/.test(id),'Geçici servis kimliği okunamadı');
- try{
-  save(marker,{id});
-  for(let i=0;i<36;i++){
-   if(docker('inspect','--format','{{.State.Health.Status}}',id)==='healthy'){
-    const headers=run('UI CORS','curl.exe',['--noproxy','*','--max-time','6','-fsS','-D','-','-o','NUL','-H','Origin: http://127.0.0.1:4173','http://127.0.0.1:18080/api/v1/patients/1/summary']);
-    ensure(/^Access-Control-Allow-Origin: http:\/\/127\.0\.0\.1:4173\s*$/im.test(headers),'UI CORS eksik');
-    return work();
-   }
-   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,2500);
-  }
-  throw Error('UI servisi hazır değil');
- }finally{
-  if(docker('ps','-q','--no-trunc','--filter','id='+id)===id)docker('stop',id);
-  save(marker,{});
- }
-}
 function uiReview(){
  noParallel();
  const id=stamp(),dir=join(results,'ui-review-'+id),ui=join(repo,'tests/ui');
@@ -291,12 +260,12 @@ function uiReview(){
  status.ui={id,qa,uiTree,status:'başlatılıyor'};save(state,status);
  try{
   const readiness=JSON.parse(node('UI backend',['verify-deployment.mjs'],[0,2]));
-  ensure(!readiness.issues.some(i=>['backend-sha','lab-readiness','dataset'].includes(i)),'UI için güncel backend ve veri gerekli');
+  ensure(readiness.readyForSmoke,'UI için güncel backend ve veri gerekli');
   guardedWindow();
-  withUiService(()=>run('Playwright','node',['node_modules/@playwright/test/cli.js','test'],[0,1],ui,{UI_REVIEW_RUN_ID:id,UI_LOCAL_PROFILE:'1'},0));
+  run('Playwright','node',['node_modules/@playwright/test/cli.js','test'],[0,1],ui,{UI_REVIEW_RUN_ID:id,UI_LOCAL_PROFILE:'0'},0);
   ensure(existsSync(join(dir,'result.json')),'Playwright raporu oluşmadı');
   const summary=JSON.parse(run('UI rapor','node',['report.mjs',id],[0,1],ui));
-  status.ui={id,qa,uiTree,profile:'default-readonly',backend:readiness.actual,status:summary.passed+' geçti • açık '+summary.failed.join(',')+' • belirsiz '+summary.unverified.join(','),complete:summary.complete};
+  status.ui={id,qa,uiTree,profile:'vite-bff',backend:readiness.actual,status:summary.passed+' geçti • açık '+summary.failed.join(',')+' • belirsiz '+summary.unverified.join(','),complete:summary.complete};
   log(status.ui.status);
   ensure(summary.complete&&summary.passed===11,'UI bulguları var');
  }finally{if(status.ui.status==='başlatılıyor')status.ui.status='Eksik';save(state,status)}
