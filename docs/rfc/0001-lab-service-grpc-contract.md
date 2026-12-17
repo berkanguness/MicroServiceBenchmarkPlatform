@@ -172,7 +172,7 @@ Uygulama: bir `GrpcExceptionHandler` bean'i (spring-grpc-core 1.1.1'de mevcut). 
 - [x] 1.3 `birthDate`: **string** (`yyyy-MM-dd`)
 - [x] 1.4 protobuf derleme/runtime sürüm uyumu kontrol edildi: protoc 4.35.1 ve protobuf-java 4.35.1 aynı sürüm (Spring Boot 4.1.1 yönetiyor), protoc-gen-grpc-java ve grpc-protobuf 1.83.1; `ProtocolEquivalenceIT` üç protokolde geçiyor (#60)
 - [x] 2.1–2.2 gRPC sunucusu LabResultService içinde, adaptör Backend B'de (`adapter.grpc`, #54)
-- [x] 3.1 200 thread'lik `GrpcServerExecutorProvider` (`FixedGrpcExecutorProvider`, sınırsız kuyruk, kapanışta `shutdown()`, #55); `/actuator/info` raporu [#PR]
+- [x] 3.1 200 thread'lik `GrpcServerExecutorProvider` (`FixedGrpcExecutorProvider`, sınırsız kuyruk, kapanışta `shutdown()`, #55); `/actuator/info` raporu `fixed pool (200 threads)` (#68)
 - [x] 3.2 gRPC portu 9091
 - [x] 3.3 Benchmark profilinde reflection kapalı
 - [x] 4 Hata eşlemesi: InvalidRequest → INVALID_ARGUMENT, PatientNotFound → NOT_FOUND, ServiceUnavailable → UNAVAILABLE, diğer → INTERNAL (sabit mesaj); istemci iptali yalnız `CLIENT_ABORTED` olarak kaydedilir (#54, P8 kontrolü PASSED)
