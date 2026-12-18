@@ -1,0 +1,26 @@
+services:
+  qa-live-exporter:
+    image: node:24-alpine
+    profiles:
+    - qa-live
+    working_dir: /workspace
+    command:
+    - node
+    - monitoring/qa-live/exporter.mjs
+    environment:
+      RESULTS_DIR: /results
+      EXPORTER_HOST: 0.0.0.0
+    volumes:
+    - ./monitoring/qa-live:/workspace/monitoring/qa-live:ro
+    - ./tests/k6/lib:/workspace/tests/k6/lib:ro
+    - ./tests/k6/results:/results:ro
+    ports:
+    - 127.0.0.1:9464:9464
+    cpus: 0.5
+    mem_limit: 384m
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+  prometheus:
+    volumes:
+    - ./monitoring/prometheus-qa-live.yml:/etc/prometheus/prometheus.yml:ro

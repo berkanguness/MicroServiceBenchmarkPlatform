@@ -1,0 +1,266 @@
+{
+  "id": null,
+  "uid": "ym491-k6-live",
+  "title": "YM491 — k6 p95/p99 ve Kaynaklar",
+  "schemaVersion": 40,
+  "version": 1,
+  "tags": [
+    "YM491",
+    "k6",
+    "QA"
+  ],
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "k6 p95 — ölçüm penceresi, kümülatif canlı görünüm",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ym491_k6_live_quantile_ms{quantile=\"0.95\"} and on(run_id,protocol,scenario,profile) (time() - ym491_k6_live_last_sample_seconds < 45)",
+          "legendFormat": "{{protocol}} {{scenario}} {{profile}} {{run_id}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "k6 p99 — ölçüm penceresi, kümülatif canlı görünüm",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ym491_k6_live_quantile_ms{quantile=\"0.99\"} and on(run_id,protocol,scenario,profile) (time() - ym491_k6_live_last_sample_seconds < 45)",
+          "legendFormat": "{{protocol}} {{scenario}} {{profile}} {{run_id}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Canlı başarılı istek/sn — 30 sn örnekleme eğimi",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_min(deriv(ym491_k6_live_successes[30s]),0)",
+          "legendFormat": "{{protocol}} {{scenario}} {{run_id}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Uygulama konteyner CPU — 1 çekirdek = %100",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(container_cpu_usage_seconds_total{name=\"lab-result-service\"}[$__rate_interval])",
+          "legendFormat": "{{name}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Uygulama konteyner çalışma belleği",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "container_memory_working_set_bytes{name=\"lab-result-service\"}",
+          "legendFormat": "{{name}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Son k6 örneğinin yaşı",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - ym491_k6_live_last_sample_seconds",
+          "legendFormat": "{{protocol}} {{scenario}} {{run_id}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "text",
+      "title": "Ölçümün anlamı",
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Canlı yüzdelikler mevcut raw.json içindeki yalnız qa_operation_ms ölçüm noktalarından hesaplanır; HTTP ısınma süreleri kullanılmaz. Bunlar kümülatif ilerleme göstergesidir. Nihai p95/p99, successfulRps ve geçerlilik kararı doğrulanan k6 summary.json/raporundan alınır. Run ID ve profil ayrıdır; pilot resmî sonuç değildir. S8 için tüm koşu yüzdeliği gösterilmez; faz raporu kullanılır. Son örnek 45 saniyeden eskiyse yüzdelik çizgisi gizlenir. Bu gözlemci de ölçüm aracıdır; %3 overhead deneyinde kayda alınır."
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  }
+}

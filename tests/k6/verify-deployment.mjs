@@ -1,3 +1,4 @@
+import { backendSource } from './lib/backend-source.mjs';
 import { canonical, validate, patientId } from './lib/contract.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { execFileSync } from 'node:child_process';
@@ -45,7 +46,12 @@ export function verifyDeployment(expected, info, readiness, targets, patient) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = fileURLToPath(new URL('.', import.meta.url));
   const git = (...args) => execFileSync('git', args, {cwd:root,encoding:'utf8'}).trim();
-  const expected = git('rev-parse','--verify','origin/main^{commit}');
+  const approvalIndex=process.argv.indexOf('--approval');
+  const approval=approvalIndex<0?null:JSON.parse(readFileSync(process.argv[approvalIndex+1],'utf8').replace(/^\uFEFF/,''));
+  const backendIndex=process.argv.indexOf('--backend-sha');
+  const explicitBackend=backendIndex<0?null:process.argv[backendIndex+1];
+  const expected = backendSource(explicitBackend || approval?.backendSha ? null : git('rev-parse','--verify','origin/main^{commit}'),explicitBackend,approval);
+  git('cat-file','-e',expected+'^{commit}');
   async function get(url) {
     try {
       const response = await fetch('http://127.0.0.1:'+url,{redirect:'error',signal:AbortSignal.timeout(5000)});
@@ -55,8 +61,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const inputs = await Promise.all(['8081/actuator/info','8081/actuator/health/readiness',
     '9090/api/v1/targets','8085/actuator/health'].map(get));
   const result = {...verifyDeployment(expected,...inputs),qaSha:git('rev-parse','HEAD'),checkedAt:new Date().toISOString()};
-  const approvalIndex=process.argv.indexOf('--approval');
-  const approval=approvalIndex<0?null:JSON.parse(readFileSync(process.argv[approvalIndex+1],'utf8').replace(/^\uFEFF/,''));
+
   if(approvalIndex>=0 && (!approval || approval.qaSha!==result.qaSha || approval.backendSha!==expected ||
       approval.dataset!==result.dataset || approval.approved!==true)) result.issues.push('approval-identity');
   result.inventory=inspectServices();

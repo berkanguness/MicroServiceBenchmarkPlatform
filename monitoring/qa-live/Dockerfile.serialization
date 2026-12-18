@@ -1,0 +1,9 @@
+FROM eclipse-temurin:21-jdk
+WORKDIR /workspace
+ARG GIT_SHA=unknown
+COPY pom.xml ./pom.xml
+COPY services ./services
+RUN chmod +x services/LabResultService/mvnw \
+ && services/LabResultService/mvnw -f pom.xml -pl services/LabResultService -am \
+    -Dtest=SerializationProbeTest -Dsurefire.failIfNoSpecifiedTests=false \
+    -Dqa.serialization=true -Dgit.sha=${GIT_SHA} test
