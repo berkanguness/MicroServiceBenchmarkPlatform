@@ -8,7 +8,7 @@ $env:Path=[IO.Path]::GetDirectoryName($k6)+';'+$env:Path
 if(Get-NetTCPConnection -LocalPort 4173,5180 -State Listen -ErrorAction SilentlyContinue){throw 'UI ports are already in use; existing processes were preserved.'}
 if(!(Test-Path frontend/dist/index.html)){throw 'Build frontend first: npm.cmd --prefix frontend run build'}
 if($Approval){$Approval=(Resolve-Path -LiteralPath $Approval).Path}
-$preview=Start-Process -FilePath npm.cmd -ArgumentList @('run','preview','--','--host','127.0.0.1','--port','4173','--strictPort') -WorkingDirectory (Join-Path $root 'frontend') -PassThru
+$preview=Start-Process -FilePath $env:ComSpec -ArgumentList @('/d','/c','npm.cmd run preview -- --host 127.0.0.1 --port 4173 --strictPort') -WorkingDirectory (Join-Path $root 'frontend') -PassThru
 try{
     $ready=$false
     for($i=0;$i -lt 30;$i++){
