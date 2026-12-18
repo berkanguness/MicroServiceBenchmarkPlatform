@@ -10,7 +10,7 @@ Apache-2.0-compatible.
 - **Licence** (`REPRODUCED`): the `<licenses>` element of each resolved POM in the local repository; if the POM has none,
   the nearest parent POM that declares one (column "Licence declared in"). Names normalised to SPDX ids. The
   `license-maven-plugin` was tried first and abandoned (it hung for > 20 min resolving licence URLs).
-- **Shipped set** (`REPRODUCED`): `BOOT-INF/lib` of the built `lab-result-service-0.0.1-SNAPSHOT.jar` (131 jars). It
+- **Shipped set** (`REPRODUCED`): `BOOT-INF/lib` of the built `lab-result-service-0.0.1-SNAPSHOT.jar` (130 jars). It
   equals the runtime set minus 13 starter POM-only jars and the optional `lombok` (both excluded by Boot's repackage),
   plus `spring-boot-jarmode-tools-4.1.1.jar` (Apache-2.0, added by the repackage goal itself).
 

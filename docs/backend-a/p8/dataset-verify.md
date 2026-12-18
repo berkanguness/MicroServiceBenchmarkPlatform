@@ -65,7 +65,7 @@ written when the problem list is empty.
    - `APP_DATASET_VERIFY_MODE=full` → startup fails, process exit code 1:
      ```
      13:43:31.721Z ERROR … o.s.boot.SpringApplication : Application run failed
-     java.lang.IllegalStateException: Dataset verification failed (verify-mode=full): recomputed checksum 33ab80053fc7ba864631ee55a348e37e550832bfe63b1e9bd23c34fe5c439ad8 != dataset_meta checksum a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d; recomputed checksum 33ab8005…c439ad8 != /seed/dataset-v1.json checksum a6d4e0a7…dfd7d
+     java.lang.IllegalStateException: Dataset verification failed (verify-mode=full): recomputed checksum 33ab80053fc7ba864631ee55a348e37e550832bfe63b1e9bd23c34fe5c439ad8 != dataset_meta checksum a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d; recomputed checksum 33ab80053fc7ba864631ee55a348e37e550832bfe63b1e9bd23c34fe5c439ad8 != /seed/dataset-v1.json checksum a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d
      ```
    - `APP_DATASET_VERIFY_MODE=cheap` on the same copy → `dataset verified (verify-mode=cheap) in 12 ms` (passes, as
      designed: cheap only checks the manifest and counts). This is why `full` is the gate before a measured campaign.
