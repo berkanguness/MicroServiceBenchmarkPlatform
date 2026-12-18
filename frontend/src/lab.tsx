@@ -136,7 +136,7 @@ export default function LaboratuvarSonuclari({ hastaTc }: { hastaTc?: string }) 
     };
 
     return (
-        <div style={{ padding: 24, color: '#f3f4f6', fontFamily: 'Inter, sans-serif' }}>
+        <main style={{ padding: 24, color: '#f3f4f6', fontFamily: 'Inter, sans-serif' }}>
             <div
                 style={{
                     display: 'flex',
@@ -423,7 +423,7 @@ export default function LaboratuvarSonuclari({ hastaTc }: { hastaTc?: string }) 
                     )}
                 </div>
             </div>
-        </div>
+        </main>
     );
 }
 

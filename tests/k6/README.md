@@ -281,3 +281,75 @@ report.mjs, uygun koşular için estimated-resources.csv, run-audit.json, report
 En az üç ölçüm içi yük örneği, artan zamanlar ve normalizasyon için kesintisiz tek konteyner kimliği gerekir. Ön kontrol ve toparlanma noktaları kullanılmaz. Uçların dışında kalan zamanlar için tahmin yapılmaz. Sayaç geri giderse ağ tahmini boş kalır. Markdown'da çizgi, CSV'de boş hücre ve JSON'da null eksik kanıtı gösterir. S8 fazları topluca normalize edilmez. Ölçüm fazları 60 + 60 + 180 saniye, geçişler 10 + 1 saniyedir. Isınma hariç gözlem 311 saniyedir.
 
 run.ps1 ilk örneği hemen ister. Normal koşularda beş saniyelik takvim ölçüm sonunu atlayacaksa, k6 hâlâ çalışıyorsa o sınırı da hedefler. Docker zamanının tahmini komutun orta anıdır. Eski kayıtlarda örnek zamanı kullanılır. Çalışan süreç erken biterse garanti yoktur. Koruma ve toparlanma eşikleri değişmedi.
+
+
+
+## Yerel Tarayıcı Üzerinden k6 Çalıştırma
+
+Yerel çalıştırıcı, tarayıcı demosundan bağımsız olarak gerçek k6
+performans testlerinin arayüz üzerinden başlatılmasını sağlar.
+Yalnızca yerel bilgisayar üzerinden erişilebilir.
+
+### Ön Koşullar
+
+- Node.js
+- PowerShell 7
+- PATH üzerinde k6
+- Çalışır durumdaki Docker Desktop servisleri
+- Kurulmuş frontend bağımlılıkları
+
+### Başlatma
+
+Proje ana dizininden birinci terminalde:
+
+```sh
+cd frontend
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+İkinci terminalde, proje ana dizininden:
+
+```sh
+node tests/k6/web-runner.mjs
+```
+
+Tarayıcıda http://127.0.0.1:5180 adresini açın ve Performans Testi
+sayfasına gidin.
+
+### Test Kuralları
+
+- Pilot senaryosu: S1.
+- Protokoller: REST, GraphQL ve gRPC.
+- Sanal kullanıcı seçenekleri: 1, 5 ve 10.
+- Isınma süresi: 6 saniye.
+- Ölçüm süresi: 30 saniye.
+- Pilot sonuçları resmî benchmark sonuçları değildir.
+- Başarısız veya kaynak koruması tarafından durdurulan koşular geçersizdir.
+- Resmî deneyler geçerli ekip onayı gerektirir.
+- Yük testleri sırasında trace modu kapalı olmalıdır.
+- Test kanıtları ve günlükler tests/k6/results altında saklanır.
+- Yerel çalıştırıcı dış ağ erişimine açılmamalıdır.
+
+### Trace ve İstek Kimliği Doğrulaması
+
+docker-compose.trace-local.yml dosyası, LabResultService üzerinde
+istek kimliği günlüklerinin etkinleştirilmesini sağlar.
+
+Trace yapılandırmasını içeren backend imajı önceden derlenmelidir.
+Docker servisleri çalışır durumda, grpcurl PATH üzerinde ve yük
+testleri durdurulmuş olmalıdır.
+
+Trace modu etkinleştirildikten sonra:
+
+```sh
+node tests/k6/verify-web-trace.mjs
+```
+
+Doğrulayıcı, S1 ve S2 senaryolarında REST, GraphQL ve gRPC
+protokollerini hem doğrudan hem de BFF üzerinden kontrol eder.
+
+Toplam 12 istek korelasyonu doğrulanır.
+
+Performans deneylerinden önce trace modu kapatılmalı ve normal
+backend yapılandırması geri yüklenmelidir.
