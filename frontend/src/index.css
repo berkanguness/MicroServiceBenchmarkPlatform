@@ -109,3 +109,78 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* ---------------------------------------------------------------------------
+ * Yüksek kontrast modu (Ayarlar > Ekran görünüm modu): beyaz zemin, siyah yazı.
+ * Bileşenler satır içi stil kullandığı için !important ile üzerine yazılır.
+ * data-renk özniteliği olan öğeler (grafik çubukları gibi) rengini korur.
+ * ------------------------------------------------------------------------- */
+html[data-tema='yuksek-kontrast'] {
+  color-scheme: light;
+}
+
+html[data-tema='yuksek-kontrast'],
+html[data-tema='yuksek-kontrast'] body {
+  background: #fff;
+  color: #000;
+}
+
+/* Zeminler beyaz, yazılar ve kenarlıklar siyah */
+html[data-tema='yuksek-kontrast'] #root :is(div, section, aside, main, header, nav, article, footer, form, table, thead, tbody, tr, input, select, textarea):not([data-renk]) {
+  background-color: #fff !important;
+  color: #000 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+}
+
+/* Tablo hücreleri satırın zeminini gösterir (seçili satır vurgusu kaybolmasın) */
+html[data-tema='yuksek-kontrast'] #root :is(td, th) {
+  border-color: #000 !important;
+}
+
+html[data-tema='yuksek-kontrast'] #root :is(h1, h2, h3, p, label, th, td, li, strong, span) {
+  color: #000 !important;
+}
+
+/* Laboratuvar listesinde seçili satır */
+html[data-tema='yuksek-kontrast'] #root tbody tr[aria-selected='true'] {
+  background-color: #dbe7ff !important;
+}
+
+/* Düğmeler: beyaz zemin, kalın siyah kenarlık */
+html[data-tema='yuksek-kontrast'] #root button {
+  background-color: #fff !important;
+  color: #000 !important;
+  border: 2px solid #000 !important;
+}
+
+/* Seçili düğme ve aktif menü öğesi */
+html[data-tema='yuksek-kontrast'] #root button[aria-pressed='true'],
+html[data-tema='yuksek-kontrast'] #root li[aria-current='page'] {
+  background-color: #0b3d91 !important;
+  color: #fff !important;
+}
+
+html[data-tema='yuksek-kontrast'] #root button:disabled {
+  color: #555 !important;
+  border-color: #555 !important;
+}
+
+/* Klavye odağı */
+html[data-tema='yuksek-kontrast'] #root :focus-visible {
+  outline: 3px solid #0b3d91 !important;
+  outline-offset: 2px;
+}
+
+html[data-tema='yuksek-kontrast'] #root ::placeholder {
+  color: #444 !important;
+}
+
+/* Grafikler: yazılar siyah, ızgara gri; çizgi ve çubuk renkleri korunur */
+html[data-tema='yuksek-kontrast'] #root svg text {
+  fill: #000 !important;
+}
+
+html[data-tema='yuksek-kontrast'] #root svg line {
+  stroke: #9a9a9a !important;
+}
