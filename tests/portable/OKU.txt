@@ -9,3 +9,5 @@ KUR.cmd benzersiz yerel parolalar oluşturur, on sabit registry digest'ini kulla
 Deneyler: docs/qa/HAFTASONU-DONDURULMUS-PLAN.md ve docs/qa/TEKNIK-KAPANIS.md. Önce smoke ve kapasite, sonra gerçek ortam/onay kaydı. Resmî koşularda üç protokolün timeout'u aynı ve en az 30 saniye olmalıdır. Gece kabulünün 1 VU/30 saniye pilotu için kullanılan 5 saniye, resmî #49 profili değildir.
 
 Sonuçları ve ham kanıtları tests/k6/results altında koruyun. Resmî sonuçları 8 GB hazırlık PC'sinin pilotlarıyla birleştirmeyin. Aynı sabit sürüm, veri kümesi, kaynak sınırları ve ölçüm bilgisayarı ile tekrar yapın. Başarısız/geçersiz koşular silinmez veya başarılı sayılmaz.
+
+Kurulum masaüstünde YM491 Deneyleri.cmd oluşturur. Bu komut yerel önizleme ve güvenli k6 arayüzünü açar; http://127.0.0.1:5180 → Performans Testi. Yük kendiliğinden başlamaz. Resmî kampanya için doğrulanmış ortam/onay dosyası ile tests/portable/Start-UI.ps1 -Approval <dosya> kullanılır.

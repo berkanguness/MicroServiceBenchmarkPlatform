@@ -55,6 +55,11 @@ try{
     @{qaSha=$sha;backendSha=$sha;official=$false;installedAt=(Get-Date).ToString('o')} |
         ConvertTo-Json | Set-Content tests/k6/results/frozen-environment.json -Encoding UTF8
     Checked node @('tests/k6/verify-deployment.mjs','--backend-sha',$sha,'--bff')
+    Checked npm.cmd @('--prefix','frontend','ci','--no-fund','--no-audit')
+    Checked npm.cmd @('--prefix','frontend','run','build')
+    $launcher=Join-Path ([Environment]::GetFolderPath('Desktop')) 'YM491 Deneyleri.cmd'
+    $uiScript=Join-Path $root 'tests/portable/Start-UI.ps1'
+    [IO.File]::WriteAllText($launcher,"@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uiScript`"`r`npause`r`n")
     Write-Host '16 GB FROZEN INSTALL READY. No load test was started.' -ForegroundColor Green
     Write-Host 'Continue with docs/qa/HAFTASONU-DONDURULMUS-PLAN.md.'
 }finally{foreach($key in $keys){[Environment]::SetEnvironmentVariable($key,$old[$key],'Process')}}
