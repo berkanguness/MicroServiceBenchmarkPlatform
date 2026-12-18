@@ -15,10 +15,12 @@ export const HastaKayit: React.FC = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const [bilgiMesaji, setBilgiMesaji] = useState(false);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Kaydedilen Hasta Verileri:', formData);
-    alert('Hasta kaydı başarıyla oluşturuldu!');
+    // Backend'de hasta kayıt uç noktası yok (sözleşme salt okunur, veri kümesi sabit); kayıt yapılmaz.
+    setBilgiMesaji(true);
   };
 
   return (
@@ -26,6 +28,42 @@ export const HastaKayit: React.FC = () => {
       <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', letterSpacing: '0.5px' }}>
         HASTA KAYIT
       </h2>
+
+      <div
+          role="note"
+          style={{
+            maxWidth: '750px',
+            marginBottom: '16px',
+            padding: '10px 14px',
+            borderRadius: '10px',
+            border: '1px solid rgba(245, 158, 11, 0.45)',
+            backgroundColor: 'rgba(245, 158, 11, 0.12)',
+            color: '#fcd34d',
+            fontSize: '12px',
+            lineHeight: 1.5,
+          }}
+      >
+        Bu ekran tanıtım amaçlıdır: form verisi kaydedilmez. Sistemdeki hastalar sabit, tekrarlanabilir bir test veri
+        kümesinden gelir (1000 hasta); laboratuvar ekranında bu hastalar görüntülenebilir.
+      </div>
+
+      {bilgiMesaji && (
+          <div
+              role="status"
+              style={{
+                maxWidth: '750px',
+                marginBottom: '16px',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                border: '1px solid rgba(96, 165, 250, 0.45)',
+                backgroundColor: 'rgba(96, 165, 250, 0.12)',
+                color: '#93c5fd',
+                fontSize: '12px',
+              }}
+          >
+            Form doğrulandı. Kayıt yapılmadı: bu sürümde hasta ekleme desteklenmiyor.
+          </div>
+      )}
 
       {/* Büyük Gri Form Kartı */}
       <form onSubmit={handleSubmit} style={{

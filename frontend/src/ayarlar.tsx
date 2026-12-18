@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { kayitliTema, temaUygula } from './tema';
 
 export default function AyarlarEkrani() {
   // Klinik / Sistem Bilgileri
@@ -14,7 +15,14 @@ export default function AyarlarEkrani() {
   const [smsHatirlatma, setSmsHatirlatma] = useState(false);
 
   // Görünüm & Veri Tercihleri
-  const [temaModu, setTemaModu] = useState<'Koyu (Varsayılan)' | 'Yüksek Kontrast'>('Koyu (Varsayılan)');
+    const [temaModu, setTemaModu] = useState<'Koyu (Varsayılan)' | 'Yüksek Kontrast'>(
+        kayitliTema() === 'yuksek-kontrast' ? 'Yüksek Kontrast' : 'Koyu (Varsayılan)',
+    );
+
+    const temaSec = (mod: 'Koyu (Varsayılan)' | 'Yüksek Kontrast') => {
+        setTemaModu(mod);
+        temaUygula(mod === 'Yüksek Kontrast' ? 'yuksek-kontrast' : 'koyu');
+    };
   const [kaydedildiMesaji, setKaydedildiMesaji] = useState(false);
 
   const handleKaydet = (e: React.FormEvent) => {
@@ -32,7 +40,7 @@ export default function AyarlarEkrani() {
     setKritikDegerUyarisi(true);
     setOtomatikLabSenkron(true);
     setSmsHatirlatma(false);
-    setTemaModu('Koyu (Varsayılan)');
+    temaSec('Koyu (Varsayılan)');
   };
 
   return (
@@ -190,7 +198,8 @@ export default function AyarlarEkrani() {
                       <button
                         key={mod}
                         type="button"
-                        onClick={() => setTemaModu(mod)}
+                        onClick={() => temaSec(mod)}
+                        aria-pressed={secili}
                         style={{
                           flex: 1,
                           backgroundColor: secili ? '#1d63ff' : '#2c2f2e',
