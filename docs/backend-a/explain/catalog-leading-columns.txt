@@ -1,0 +1,11 @@
+             index             |      tbl      | leading_column 
+-------------------------------+---------------+----------------
+ pk_lab_report                 | lab_report    | id
+ ix_lab_report_patient_created | lab_report    | patient_id
+ pk_lab_test_item              | lab_test_item | id
+ uq_lab_test_item_report_test  | lab_test_item | report_id
+ ix_lab_test_item_report_id    | lab_test_item | report_id
+ pk_patient                    | patient       | id
+ uq_patient_tc_no              | patient       | tc_no
+(7 rows)
+
