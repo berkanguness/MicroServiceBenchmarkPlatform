@@ -1,6 +1,6 @@
 # YM491 | 21 Aralık teslim denetimi
 
-17 Aralık 2026. G = Gereksinim Analiz Belgesi Rev.2, T = Talimat Şablonu Rev.2 (adım numarası), İ = Kasım İlerleme Raporu (bölüm numarası). Bu kayıt daha eski durum notlarının önüne geçer. Gönderilmiş belgeler korunur. Kod tabanı 70fffc0, ayrı UI adayı a8978c2. Birleştirme sonrasında değişen SHA ile kabul tekrarlanır.
+18 Aralık 2026. G = Gereksinim Analiz Belgesi Rev.2, T = Talimat Şablonu Rev.2 (adım numarası), İ = Kasım İlerleme Raporu (bölüm numarası). Bu kayıt daha eski durum notlarının önüne geçer. Gönderilmiş belgeler korunur. Kod tabanı 70fffc0, ayrı UI adayı a8978c2. Birleştirme sonrasında değişen SHA ile kabul tekrarlanır.
 
 ## Kabul matrisi
 
@@ -21,7 +21,7 @@
 
 ## 18 senaryonun teslim sınırı
 
-S1 özet ve S2 tam geçmiş, S2b alan seçimi, S3 karma yük, S4 kapasite, S5 karma yük, S8 doyum/toparlanma ve S10 bağlantı karşılaştırması için koşucu var. S9 hedef hız ve VU tahsisi kalibrasyon bekler. S8 kesinti/iptal alt deneylerinin ayrı kanıtı gerekir. S6 önbellek durum kanıtı, S7 eşdeğer üç boyut, S11 uçtan uca iz, S13 serileştirme, S14 yazma sözleşmesi, S15 kontrollü gecikme ve S16 SQL sayacı bekler. S12 ve S17 geçerli S4/S8 kayıtlarından türetilir. Ek senaryolar zorunlu çekirdeğin önüne geçmez.
+S1 özet ve S2 tam geçmiş, S2b alan seçimi, S3 karma yük, S4 kapasite, S5 kontrollü karışım, S8 doyum/toparlanma ve S10 bağlantı karşılaştırması için koşucu var. S9 hedef hız ve VU tahsisi kalibrasyon bekler. S8 kesinti/iptal alt deneylerinin ayrı kanıtı gerekir. S6 önbellek durum kanıtı, S7 eşdeğer üç boyut, S11 uçtan uca iz, S13 serileştirme, S14 yazma sözleşmesi, S15 kontrollü gecikme ve S16 SQL sayacı bekler. S12 ve S17 geçerli S4/S8 kayıtlarından türetilir. Ek senaryolar zorunlu çekirdeğin önüne geçmez.
 
 ## Deney ve sunum dosyası
 
@@ -44,3 +44,25 @@ S1 özet ve S2 tam geçmiş, S2b alan seçimi, S3 karma yük, S4 kapasite, S5 ka
 |Tam 330|156|174|312|17 sa 16 dk 39 sn|
 
 Süreli satırlar dışındaki 18 hata alt deneyi, ortam geçişleri, ön kontroller ve tekrarlar ayrıca zaman alır. Çekirdeğin 48 ek satırı 30 izleme ve 18 hata deneyidir. Plan satırı çalıştırma izni sağlamaz. 16 GB makine ayrı bir ortamdır.
+
+## Gerçek doğrulama kaydı • 17–18 Aralık
+
+QA ff543ec, backend 70fffc0, UI adayı a8978c2. Windows üzerinde k6 2.3.0 ve ayrı localhost servisleri. İlk TAR açılımında hastakayıt.tsx adı bozulduğu için TS2307 görüldü. ZIP ile temiz açılımda derleme ve seri güncelleme geçti. PostgreSQL volume ym491local_lab-pgdata korundu. Var olan veri kullanıldı. Test verisi SHA-256 a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d. Yedi servis, doğrulanmış seed ve sayılar, Prometheus hedefleri, metrikler ve Grafana veritabanı sağlığı geçti. Profil etkinleştirilmeden k6 başlamadı. Temiz makinede tüm kurulum henüz sınanmadı.
+
+BFF S1 ve S2 için altı farklı istek kimliği ile altı yanıt geçti. Başlık, protokol, yuvarlanan hop süresi ve veri kontrol edildi. Canlı smoke 909cd0b66d0d4790922268effa133209 için 44/44 kontrol geçti. UI adayı için UI-BULGULARI.md geçerlidir. 10/11 geçti, T09 açık. Menü 14 QA checkout içindeki frontend'i sınar. #71 ayrı arşivden sınandı. PR birleştirildiğinde QA checkout da güncellenmelidir.
+
+|S1 kısa pilotu|REST işlem|GraphQL işlem|gRPC işlem|
+|---|---:|---:|---:|
+|1 VU|94|91|93|
+|5 VU|465|456|470|
+|10 VU|916|897|960|
+
+Kabul edilen dokuz koşuda 4.442 başarılı işlem, sıfır eksik işlem. Isınma 6 sn, ölçüm 25 sn, yapılandırılmış düşünme süresi 0,25 sn. Sıra sabit ve hücre başına bir geçerli koşu var. İstatistiksel protokol üstünlüğü çıkarılamaz. Tümünde telemetri kapsamı, toparlanma ve kaynak normalizasyonu denetlendi. En düşük boş RAM 730 MiB, en yüksek örneklenmiş ana makine CPU %68, k6 CPU %7,6. Dışlanan 10 VU gRPC koşusu b4e59dbbaab040898f028e57d06ff111 için toparlanmada 38.279, 26.091 ve 54.247 sayfa/sn gözlendi. Geçersiz kayıt saklandı. 18 Aralık tekrarı 424cf51d572b46439e58b2ba335e9330 kabul edildi. Aynı donanımda farklı oturum olası karıştırıcı etkidir. Pilot CSV SHA-256 96e4f66f219da9edffd4cc7438c1881c296f1954fb288deed15bc94651154112. Ham kayıtlar yalnız yerel results dizininde tutuldu.
+
+90/90 seri regresyon (resume ve kanıt bütünlüğü dahil), 11/11 loopback mock, 13/13 izole masaüstü kontrolü geçti. Gerçek kesinti ve yeniden başlatma enjekte edilmedi. Doğrudan 48 çekirdek satırın bekleme hariç alt sınırı 2 sa 24 dk. 156 doğrudan satırın alt sınırı 9 sa 28 dk 39 sn. 18 hata satırına süre biçilemedi. 96 satır için yaklaşık 7–10 saat planla, uzayan kesintiler bu aralığı aşabilir.
+
+## Kaynak ve lisans denetimi
+
+V1__init_schema.sql içinde G 4.3 alanları ve anahtarlar var. G 4.4 akışında ortak sorgu ve protokol adaptörleri mevcut. Java 21 ve Spring Boot 4.1.1 pom.xml içinde, Tailwind frontend bağımlılıklarında tanımlı. Uygulama ve imaj sürümleri her makinede ayrıca kaydedilir. Postman koleksiyonu var. Swagger desteği doğrulanmadı.
+
+LISANS-ENVANTERI.csv 103 frontend ve üç Playwright bağımlılık kaydı, 33 doğrudan Maven bildirimi ve 11 imaj referansı içerir. Frontend kilit dosyasında lightningcss ailesinin 12 MPL-2.0 kaydı ve caniuse-lite için CC-BY-4.0 kaydı geliştirme kapsamındadır. Kurulu veya dağıtılan kopyalarla birebir aynı sayılmaz. JVM-ENVANTER.csv çalışan iki imajdaki uygulama arşivlerinden çıkarıldı. 132 + 87 JAR kaydının 38 tanesinde gömülü POM lisans adı okunabildi. Diğerleri miras alınan POM veya birincil lisans dosyalarıyla incelenmelidir. Aynı bileşen iki serviste de bulunabilir. Bu envanter uyumluluk kararı vermez.
