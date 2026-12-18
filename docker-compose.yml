@@ -95,8 +95,14 @@ services:
     environment:
       BASE_URL: http://lab-result-service:8080
       PROTOCOL: ${PROTOCOL:-rest}
+      GRPC_URL: lab-result-service:9091
+      PROTO_DIR: /proto
+      SUMMARY_PATH: /results/smoke-summary.json
+    working_dir: /results
     volumes:
       - ./tests/k6:/tests/k6:ro
+      - ./services/CommonProto/src/main/proto:/proto:ro
+      - ./tests/k6/results/compose-smoke:/results
     command:
       - run
       - /tests/k6/smoke.js

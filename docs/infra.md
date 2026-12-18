@@ -45,7 +45,7 @@ docker compose down       # durdur (veri korunur)
 - Dashboard dosyadan yüklendiği için arayüzden kaydedilemez (Grafana "Cannot save provisioned dashboard" der). Değişiklik için JSON'u dışa aktarıp `monitoring/grafana/provisioning/dashboards/konteyner-izleme.json` dosyasına yazın.
 
 ## Sık karşılaşılan durumlar
-- **Şifreyi `.env`'de değiştirdim ama giriş çalışmıyor:** Grafana şifreyi ilk açılışta kendi volume'una yazar. Verileri silmeden sıfırlamak için: `docker compose exec grafana grafana cli admin reset-admin-password '<yeni-şifre>'`. PostgreSQL şifresi de ilk açılışta yazılır, onu değiştirmek veri kaybı gerektirir (aşağıdaki "Ortamı tamamen sıfırlama" bölümüne bak).
+- **Şifreyi `.env`'de değiştirdim ama giriş çalışmıyor:** Grafana şifreyi ilk açılışta kendi volume'una yazar. Verileri silmeden sıfırlamak için: `docker compose exec grafana grafana cli admin reset-admin-password '<yeni-şifre>'`. PostgreSQL şifresi de ilk kurulumda oluşturulur. Sonraki değişiklik, yetkili bir bağlantıyla rol parolasını değiştirip uygulama ayarlarını eşitlemeyi gerektirir; volume silmek gerekmez.
 - **Port zaten kullanımda hatası:** Aynı portu kullanan başka bir program var, onu kapat.
 - **CPU/Bellek panelleri "No data" gösteriyor:** cAdvisor'un Docker/containerd'e bağlanıp bağlanmadığına bak: `docker compose logs cadvisor | grep "container factory"` (Windows PowerShell'de `grep` yerine `Select-String "container factory"`). docker veya containerd satırında "failed" yazıyorsa konteyner bazlı metrik gelmez.
 
@@ -84,3 +84,28 @@ k6, servislerden ayrı bir CPU çekirdeğinde çalıştırılmalıdır (ölçüm
 - patient-service: `-XX:+UseG1GC -Xms256m -Xmx256m -XX:ActiveProcessorCount=1 -XX:+ExitOnOutOfMemoryError`
 
 Not: yalnızca `MaxRAMPercentage` ile JVM, 2 CPU / 1 GiB'ta SerialGC seçer ve heap'i dinamik büyütür.
+
+## Üç protokollü Compose smoke ve kayıt
+
+k6 servisi `lab-result-service:9091` gRPC adresini ve salt okunur `/proto/lab.proto` dosyasını kullanır. Sonuçlar `tests/k6/results/compose-smoke/` altında saklanır; kaynak betikleri salt okunur kalır. İlk kullanımda bu klasörü oluşturun (Linux'ta komutu çalıştıran kullanıcının yazma izni olmalı).
+
+PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force tests/k6/results/compose-smoke | Out-Null
+$id = [guid]::NewGuid().ToString('N')
+docker compose run --rm --no-deps -e PROTOCOL=all -e "SUMMARY_PATH=/results/$id.json" k6
+if ($LASTEXITCODE -ne 0) { throw 'Smoke basarisiz; kaydi inceleyin.' }
+```
+
+Mevcut servisler önceden hazır olmalı. Bu komut 1 VU / 1 iterasyon işlevsel smoke çalıştırır. Resmî kampanya veya kapasite testi değildir. Tekrarlarda benzersiz sonuç adı kullanın. Ana makinede k6 kullanımı ve konteyner k6 kullanımı farklı üretici ortamlarıdır; sonuçlarını aynı kampanyada birleştirmeyin.
+
+## Son altyapı kabulü
+
+`node tests/k6/verify-infra.mjs` kurulum değiştirmeden Compose bağlarını, yerel Docker bağlamını, yedi servisi, PostgreSQL volume'ünü ve mevcut SHA/veri/BFF/telemetri kapılarını denetler. Rapora parola veya ham hasta gövdesi yazmaz; sonuç `tests/k6/results/infra-*.json` altındadır. Kontrol mevcut servisleri yeniden başlatmaz.
+
+`bench` ve `bench,bench-nomon` profilleri kodda hazırdır. İzleme açık/kapalı ek yük sonucu ancak QA'nın eş koşullu deneylerinden sonra kabul edilir. Bu bir yapılandırma kontrolüyle tamamlanmış sayılmaz.
+
+Mevcut Grafana panosu canlı CPU, RAM ve ağı gösterir. Backend sözleşmesi percentile histogramlarını kapalı tutar; olmayan histogramlardan p95/p99 üretilmez. p95/p99 kaynağı k6 ölçüm penceresidir. Grafana'da bu yüzdeliklerin de gösterilmesi talebi için k6 verisinin ayrı bir veri yolu ile Grafana'ya aktarılması gerekir; mevcut pano bunu sağlamaz. Bu belge bu açığı kapanmış göstermez.
+
+Yeni 16 GB bilgisayarda temiz kurulum ve birleşmiş sürüm kabulü ayrıca yürütülür. Bunlar yeni özellik geliştirme görevi değil, son QA/DevOps kabul kanıtıdır.
