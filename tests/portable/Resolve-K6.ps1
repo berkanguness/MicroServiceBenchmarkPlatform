@@ -3,6 +3,7 @@ function Resolve-K6Executable {
     if ($Requested -notin @('k6','k6.exe')) {
         $command=Get-Command $Requested -ErrorAction SilentlyContinue
         if (!$command) { throw 'Specified k6 executable was not found.' }
+        if ($command.Path) { return $command.Path }
         return $command.Source
     }
     $base=Join-Path $env:USERPROFILE '.copilot/tools/k6'

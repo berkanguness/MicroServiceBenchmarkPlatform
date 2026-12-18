@@ -1,6 +1,6 @@
 // Read-only UI replay of a real, validated pilot. This never starts another load.
 import { chromium } from '@playwright/test';
-import http from 'node:http';import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {resolve,join,extname,sep} from 'node:path';import {fileURLToPath} from 'node:url';
 import {pilotResult} from '../k6/web-runner.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -12,20 +12,6 @@ const row=pilotResult(join(root,'tests/k6'),id,'rest',1,30);
 if(!Number.isFinite(row.p95Ms)||!Number.isFinite(row.rps))throw Error('Real pilot chart metrics unavailable');
 const dist=resolve(root,'frontend/dist'),out=resolve(root,'tests/k6/results','k6-chart-'+id);mkdirSync(out,{recursive:true});
 const job={id,state:'completed',mode:'pilot',runs:[row],message:'Read-only replay of validated pilot'};
-const server=http.createServer((req,res)=>{
- if(req.headers.host!=='127.0.0.1:5180'){res.writeHead(403);return res.end();}
- if(req.method==='GET'&&req.url==='/api/qa-runner/status'){
-  res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
-  return res.end(JSON.stringify({token:'read-only-replay',official:false,labels:[],job}));
- }
- if(req.method!=='GET'||req.url.startsWith('/api/')){res.writeHead(403);return res.end();}
- const path=new URL(req.url,'http://127.0.0.1:5180').pathname;
- const file=resolve(dist,path==='/'?'index.html':'.'+path);
- if(!file.startsWith(dist+sep)){res.writeHead(403);return res.end();}
- try{res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(file)]??'application/octet-stream');res.end(readFileSync(file));}
- catch{res.writeHead(404);res.end();}
-});
-await new Promise((ok,no)=>{server.once('error',no);server.listen(5180,'127.0.0.1',ok);});
 let browser;
 try{
  const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||[
@@ -35,6 +21,16 @@ try{
  if(!executablePath)throw Error('Installed Chrome/Edge required for chart acceptance');
  browser=await chromium.launch({executablePath,headless:true});
  const page=await browser.newPage(),errors=[];
+ // Fulfill a local origin inside this isolated page. No real port or running runner is taken over.
+ await page.route('http://127.0.0.1:5180/**',async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  if(req.method()==='GET'&&path==='/api/qa-runner/status')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({token:'read-only-replay',official:false,labels:[],job})});
+  if(req.method()!=='GET'||path.startsWith('/api/'))return route.fulfill({status:403,body:'Read-only replay'});
+  const file=resolve(dist,path==='/'?'index.html':'.'+path);
+  if(!file.startsWith(dist+sep))return route.fulfill({status:403,body:''});
+  try{return await route.fulfill({status:200,contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(file)]??'application/octet-stream',body:readFileSync(file)});}
+  catch{return route.fulfill({status:404,body:''});}
+ });
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto('http://127.0.0.1:5180');
  await page.locator('aside li').filter({hasText:'Performans Testi'}).first().click();
@@ -52,4 +48,4 @@ try{
  if(errors.length)throw Error('Unexpected browser errors: '+errors.join(';'));
  writeFileSync(join(out,'acceptance.json'),JSON.stringify({passed:true,kind:selfCheck?'synthetic-chart-self-check':'read-only-replay-of-real-pilot',runId:id,p95Ms:row.p95Ms,rps:row.rps,viewports:[1440,390],loadStarted:false},null,2));
  console.log(selfCheck?'SYNTHETIC CHART SELF-CHECK PASSED; no real pilot claimed.':'K6 chart acceptance passed: actual pilot p95/RPS, desktop/mobile, read-only replay.');
-}finally{await browser?.close();server.closeAllConnections();await new Promise(ok=>server.close(ok));}
+}finally{await browser?.close();}
