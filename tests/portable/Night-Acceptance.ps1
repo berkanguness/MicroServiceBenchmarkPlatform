@@ -63,16 +63,34 @@ try{
     $compose=@('compose','-p',$project,'--env-file',$temp,'-f',(Join-Path $root 'docker-compose.yml'),'-f',(Join-Path $root 'docker-compose.qa-live.yml'),'--profile','qa-live')
     # Recreate only monitoring components; PostgreSQL/backend/BFF are untouched.
     Run-Checked docker ($compose+@('up','-d','--no-deps','qa-live-exporter','prometheus','grafana'))
+    $requiredJobs=@('lab-result-service','cadvisor','prometheus','qa-live-k6')
     $up=$false
-    for($i=0;$i -lt 60;$i++){
+    $targetSnapshot=@()
+    $lastApiError=''
+    $deadline=(Get-Date).AddSeconds(120)
+    while((Get-Date) -lt $deadline){
         try{
             $targets=Invoke-RestMethod 'http://127.0.0.1:9090/api/v1/targets' -TimeoutSec 5
-            $target=@($targets.data.activeTargets | Where-Object {$_.labels.job -eq 'qa-live-k6'})
-            if($target.Count -eq 1 -and $target[0].health -eq 'up'){$up=$true;break}
-        }catch{}
+            $targetSnapshot=@($targets.data.activeTargets)
+            $pending=@($requiredJobs | Where-Object {
+                $job=$_
+                $found=@($targetSnapshot | Where-Object {$_.labels.job -eq $job})
+                $found.Count -ne 1 -or $found[0].health -ne 'up'
+            })
+            if($targets.status -eq 'success' -and $pending.Count -eq 0){
+                $up=$true
+                break
+            }
+            $lastApiError=''
+        }catch{$lastApiError=$_.Exception.Message}
         Start-Sleep -Seconds 2
     }
-    if(!$up){throw 'Prometheus cannot scrape the QA exporter.'}
+    if(!$up){
+        $targetSnapshot | Select-Object @{N='Job';E={$_.labels.job}},health,scrapeUrl,lastScrape,lastError | Format-Table -Wrap
+        if($lastApiError){Write-Host $lastApiError}
+        throw 'Required Prometheus targets not ready; no pilot started.'
+    }
+    Write-Host 'PROMETHEUS: 4/4 scrape targets UP' -ForegroundColor Green
     $auth='Basic '+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('admin:'+$env:GRAFANA_ADMIN_PASSWORD))
     $dashboard=Invoke-RestMethod 'http://127.0.0.1:3000/api/dashboards/uid/ym491-k6-live' -Headers @{Authorization=$auth} -TimeoutSec 10
     if(@($dashboard.dashboard.panels | Where-Object {$_.title -like 'k6 p*'}).Count -ne 2){throw 'Grafana p95/p99 dashboard did not load.'}
