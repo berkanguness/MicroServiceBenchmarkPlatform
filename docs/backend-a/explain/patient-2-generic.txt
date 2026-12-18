@@ -1,0 +1,42 @@
+### Q1-findPatient patient 2
+-- SQL: select p1_0.id,p1_0.tc_no,p1_0.full_name,p1_0.birth_date,p1_0.blood_type from patient p1_0 where p1_0.id=$1
+-- params: 2
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using pk_patient on patient p1_0  (cost=0.28..8.29 rows=1 width=40) (actual time=0.020..0.021 rows=1 loops=1)
+   Index Cond: (id = $1)
+   Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=100
+ Planning Time: 0.342 ms
+ Execution Time: 0.034 ms
+(7 rows)
+
+### Q2-findLatestReport patient 2
+-- SQL: select lr1_0.id,lr1_0.doctor_name,lr1_0.sample_type,lr1_0.created_at from lab_report lr1_0 where lr1_0.patient_id=$1 order by lr1_0.created_at desc,lr1_0.id desc fetch first 1 rows only
+-- params: 2
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..2.68 rows=1 width=39) (actual time=0.008..0.008 rows=0 loops=1)
+   Buffers: shared hit=2
+   ->  Index Scan using ix_lab_report_patient_created on lab_report lr1_0  (cost=0.29..24.21 rows=10 width=39) (actual time=0.007..0.007 rows=0 loops=1)
+         Index Cond: (patient_id = $1)
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=99
+ Planning Time: 0.306 ms
+ Execution Time: 0.022 ms
+(9 rows)
+
+### Q4-findReports patient 2
+-- SQL: select lr1_0.id,lr1_0.doctor_name,lr1_0.sample_type,lr1_0.created_at from lab_report lr1_0 where lr1_0.patient_id=$1 order by lr1_0.created_at desc,lr1_0.id desc
+-- params: 2
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using ix_lab_report_patient_created on lab_report lr1_0  (cost=0.29..24.21 rows=10 width=39) (actual time=0.008..0.008 rows=0 loops=1)
+   Index Cond: (patient_id = $1)
+   Buffers: shared hit=2
+ Planning Time: 0.025 ms
+ Execution Time: 0.016 ms
+(5 rows)
+
