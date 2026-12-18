@@ -1,6 +1,7 @@
 // Local-only adapter; no shell commands, paths or target URLs supplied by browser.
 import http from 'node:http';
 import { spawn } from 'node:child_process';
+import { frozenBackendArgs } from './lib/frozen-backend.mjs';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, openSync, closeSync, unlinkSync, existsSync, appendFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -81,7 +82,10 @@ export async function execute(spec,job,{root=ROOT,approval=null}={}) {
         const traceFlag=(await run('docker',['inspect','--format','{{range .Config.Env}}{{if eq . "APP_TRACE_ENABLED=true"}}enabled{{end}}{{end}}','lab-result-service'])).trim();
         if(traceFlag) fail('Trace diagnostics must be disabled for load');
         if(spec.mode==='pilot') {
-            await run(process.execPath,['verify-deployment.mjs','--bff']);
+            const frozenFile=join(resultDir,'frozen-environment.json');
+            const frozen=existsSync(frozenFile)?json(frozenFile):null;
+            const currentSha=(await run('git',['rev-parse','HEAD'])).trim();
+            await run(process.execPath,['verify-deployment.mjs','--bff',...frozenBackendArgs(frozen,currentSha)]);
             Object.assign(env,{PROFILE:'shakedown',WORKLOAD:'S1',VUS:String(spec.concurrency),
                 WARMUP_SECONDS:'6',DURATION_SECONDS:String(spec.durationSeconds ?? 30),THINK_TIME_SECONDS:'0.25',REQUEST_TIMEOUT:'5s'});
             const id=randomUUID().replaceAll('-',''); job.runs=[{id,state:'running'}];

@@ -1,8 +1,11 @@
-﻿YM491 • temiz Windows bilgisayarı
+YM491 — sabit 19–20 Aralık QA sürümü
 
-1. Bu ZIP dosyasını İndirilenler içinde ayrı bir klasöre çıkarın. Masaüstündeki YM491 Otomasyon klasörünü taşımayın. Özel .env, veritabanı veya kişisel erişim bilgisi bu pakette bulunmaz.
-2. Windows, sanallaştırma ve Docker Desktop Linux motoru, WSL2, Git, PowerShell 7 (pwsh), Node 22+, npm, Chrome veya Edge, PATH içinde proje ile uyumlu k6, GitHub ve imaj kayıtlarına internet erişimi gerekir. Özel depoya yalnız yetkili hesapla erişin. Araçlar kendiliğinden kurulmaz.
-3. KUR.cmd çalıştırın. Temiz kurulum onayı KUR. GitHub QA dalı alınır, bağımlılıklar kurulur, ayrı kurulum onayında KUR ile yerel servisler oluşturulur. Docker Desktop yalnız yerel bağlamda kullanılmalıdır. Mevcut başka YM491 kurulumu varsa durur. Başarısızlık durumunda veri silmeyin.
-4. Masaüstü BASLAT.cmd → 13 ile sürüm ve planı kontrol edin. 4 ile checksum ve BFF doğrulayın. 14 yalnız ilgili arayüz checkout'unda anlamlıdır. 6 → YEREL yerel doğrulamadır. KAPAT normal pencere kapatma isteği gönderebilir. 7–9 resmî ölçüm için ayrıca onay ister. Kurulum yük başlatmaz.
-5. GitHub dalı azra/qa-final-acceptance. Backend origin/main. Girişte yeni commit varsa eşdeğerlik yeniden doğrulanır. Otomatik merge yapılmaz. Kayıtları aynı fiziksel bilgisayar, imajlar ve kaynak profiliyle saklayın. Tekrarları başka bilgisayarın verileriyle karıştırmayın.
-6. Kurulumdan sonra tests/k6/results, masaüstündeki state, reports ve logs cihazda kalır. Dışarı sadece gözden geçirilmiş ve hassas bilgi içermeyen kanıtlar çıkarılmalıdır. 16 GB temiz makinedeki ilk gerçek çalıştırma henüz doğrulanmamıştır.
+Bu kurulum eski QA dalını indirmez. Teknik kapanış komutunun oluşturduğu YM491-19Aralik-Hazir-<SHA>.zip paketini 16 GB bilgisayara taşıyın, tamamını çıkarın ve KUR.cmd çalıştırın. Paket içindeki Git bundle, aynı tam kaynak SHA'sını geri yükler; .env veya veritabanı içermez. GitHub'a bağlanmadan kaynak geri yüklenebilir. npm ve sabit imajlar için internet gerekir.
+
+Gerekli araçlar: Git, Node 22+, npm, PowerShell 7, Docker Desktop Linux motoru/WSL2, Chrome veya Edge, k6. k6 PATH veya kullanıcı profilindeki .copilot/tools/k6 altında bulunabilir. Araçlar otomatik kurulmaz. Temiz bilgisayarda en az 14 GiB fiziksel RAM kontrol edilir. Mevcut ym491local kurulumu veya .env varsa korunur ve kurulum durur.
+
+KUR.cmd benzersiz yerel parolalar oluşturur, on sabit registry digest'ini kullanan kaynağı derler, seed/full dataset kontrolünü ve gerçek kaynak SHA'sını doğrular. Ardından dört Prometheus hedefi ve altı BFF karşılaştırması geçmelidir. Kurulum yük testi başlatmaz. İlk gerçek 16 GB kurulumu, o makinedeki bu çıktı ile doğrulanacaktır.
+
+Deneyler: docs/qa/HAFTASONU-DONDURULMUS-PLAN.md ve docs/qa/TEKNIK-KAPANIS.md. Önce smoke ve kapasite, sonra gerçek ortam/onay kaydı. Resmî koşularda üç protokolün timeout'u aynı ve en az 30 saniye olmalıdır. Gece kabulünün 1 VU/30 saniye pilotu için kullanılan 5 saniye, resmî #49 profili değildir.
+
+Sonuçları ve ham kanıtları tests/k6/results altında koruyun. Resmî sonuçları 8 GB hazırlık PC'sinin pilotlarıyla birleştirmeyin. Aynı sabit sürüm, veri kümesi, kaynak sınırları ve ölçüm bilgisayarı ile tekrar yapın. Başarısız/geçersiz koşular silinmez veya başarılı sayılmaz.

@@ -1,0 +1,4 @@
+services:
+  lab-result-service:
+    environment:
+      APP_DATASET_VERIFY_MODE: full

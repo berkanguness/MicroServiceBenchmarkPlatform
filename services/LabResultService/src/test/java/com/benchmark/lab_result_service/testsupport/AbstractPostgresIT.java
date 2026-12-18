@@ -22,8 +22,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public abstract class AbstractPostgresIT {
 
-    /** Tag until DevOps pins a digest (contract §12 Q9). */
-    public static final String POSTGRES_IMAGE = "postgres:17-alpine";
+    /** Same pinned PostgreSQL 17.12 as Compose (contract §12 Q9). */
+    public static final String POSTGRES_IMAGE = "postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325";
 
     @Container
     @ServiceConnection

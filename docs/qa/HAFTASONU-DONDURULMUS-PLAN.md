@@ -6,7 +6,7 @@ Azra 18 Aralık görüşmesinde, son gönderilen **İlerleme Raporu** ile uyumlu
 
 ## Cuma gece kapatma ölçütleri
 
-- PR #73 ve #74'ü içeren tek, sabit entegrasyon kaynağı kullanılır. Main'e merge durumu geliştirme göreviyle karıştırılmaz.
+- PR #73–75 ve gece düzeltmelerini içeren tek, sabit entegrasyon kaynağı kullanılır. Main'e merge durumu geliştirme göreviyle karıştırılmaz.
 - Frontend derlemesi, k6 regresyonları ve Playwright kabulü geçer.
 - JSON/Protobuf kodlama maliyeti ölçüm betiği derlenip yedi satırlık gerçek çıktı üretir. Bu, hazırlanmış DTO/ağaç/mesajın byte dizisine kodlanmasını ölçer; üretimdeki GraphQL yürütme veya ağ gecikmesi değildir. S2b ayrı kalır.
 - Grafana p95/p99 panosu dosyadan yüklenir; Prometheus'un canlı QA okuyucusunu scrape ettiği ve bir gerçek 1 VU k6 koşusunun iki yüzdeliğinin sorgulanabildiği doğrulanır.
@@ -32,7 +32,7 @@ Bu zamanlar çalışma rezervasyonudur, cihaz performansı veya tüm koşuların
 
 ## Ekipten bekleme gerektiren geliştirme yerine kalan QA işleri
 
-Aylin/Berkan: #73'te UI/k6/S11 geliştirmesi ve kayıtlı kabul sonuçları vardır. Doruk: #74'te Compose smoke/kanıt ve altyapı preflight düzeltmeleri vardır. Berkay'ın #48'i kapanmıştır. #49'un ortak yük/kabul kanıtını Azra tamamlar; test yapılmadan kapatılmaz. Son dosya/onay ve kapsam kaydı alınmadan "üç belgenin her maddesi sağlandı" beyanı kurulmaz.
+Aylin/Berkan: #73'te UI/k6/S11 geliştirmesi ve kayıtlı kabul sonuçları vardır. Doruk: #74'te Compose smoke/kanıt ve altyapı preflight düzeltmeleri vardır. Berkay'ın #48'i kapanmıştır. #49'un ortak yük/kabul kanıtını Azra tamamlar; test yapılmadan kapatılmaz. #75 Backend A kanıtları bu dalda birleştirilmiştir; imaj sabitleme ve k6 bulma otomasyonu teknik kapanış betiğindedir. Son dosya/onay ve kapsam kaydı alınmadan "üç belgenin her maddesi sağlandı" beyanı kurulmaz.
 
 ## Sabit sürümde resmî koşu
 
@@ -41,3 +41,7 @@ Aylin/Berkan: #73'te UI/k6/S11 geliştirmesi ve kayıtlı kabul sonuçları vard
 ## İzleme ek yükü
 
 Backend için bench ve bench,bench-nomon profilleri zaten vardır. Yeni QA okuyucusu k6'nin mevcut raw.json dosyasını salt okunur izler; backend'e histogram eklemez. Bu okuyucu, Prometheus ve Grafana ölçüm araçlarıdır: kullanılan mod ve limitler ortam kaydına eklenir. Eşleştirilmiş deneyde dış araçlar sabit tutuluyorsa sonuç yalnız uygulama gözlemlenebilirliğinin ek yükünü gösterir; tüm izleme yığınının maliyetiymiş gibi sunulmaz. %3 sınırı ölçülmeden sağlandı denmez.
+
+## Yeni bilgisayara devir
+
+`Complete-Technical-Closure.ps1` başarılı olduğunda masaüstünde oluşturduğu `YM491-19Aralik-Hazir-<SHA>.zip` götürülür. Paketteki `KUR.cmd`, tam SHA'lı Git bundle kaynağını geri yükler; eski QA dalını indirmez. Kurulum ve araç listesi `tests/portable/OKU.txt` içindedir. Resmî koşularda bütün protokollerde aynı ve en az 30 saniye istemci timeout'u uygulanır.

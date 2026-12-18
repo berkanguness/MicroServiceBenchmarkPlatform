@@ -1,7 +1,10 @@
-param([switch]$SkipLive,[string]$ReuseUiFromSha)
+param([switch]$SkipLive,[string]$ReuseUiFromSha,[string]$BackendSha)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 Set-Location -LiteralPath $root
+. (Join-Path $PSScriptRoot 'Resolve-K6.ps1')
+$k6Executable=Resolve-K6Executable
+$env:Path=[IO.Path]::GetDirectoryName($k6Executable)+';'+$env:Path
 function Run-Checked {
     param([string]$Exe,[string[]]$Arguments)
     & $Exe @Arguments
@@ -94,10 +97,12 @@ try{
     $auth='Basic '+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('admin:'+$env:GRAFANA_ADMIN_PASSWORD))
     $dashboard=Invoke-RestMethod 'http://127.0.0.1:3000/api/dashboards/uid/ym491-k6-live' -Headers @{Authorization=$auth} -TimeoutSec 10
     if(@($dashboard.dashboard.panels | Where-Object {$_.title -like 'k6 p*'}).Count -ne 2){throw 'Grafana p95/p99 dashboard did not load.'}
-    Run-Checked node @('tests/k6/verify-deployment.mjs','--bff')
+    $verifyArgs=@('tests/k6/verify-deployment.mjs','--bff')
+    if($BackendSha){$verifyArgs+=@('--backend-sha',$BackendSha)}
+    Run-Checked node $verifyArgs
     $env:PROFILE='shakedown';$env:WORKLOAD='S1';$env:VUS='1';$env:WARMUP_SECONDS='6';$env:DURATION_SECONDS='30';$env:THINK_TIME_SECONDS='0.25';$env:REQUEST_TIMEOUT='5s'
     $runId=[guid]::NewGuid().ToString('N')
-    Run-Checked pwsh @('-NoProfile','-File','tests/k6/run.ps1','-Mode','load','-Protocol','rest','-TrialId',$runId)
+    Run-Checked pwsh @('-NoProfile','-File','tests/k6/run.ps1','-Mode','load','-Protocol','rest','-TrialId',$runId,'-K6',$k6Executable)
     $folder=Join-Path $root ('tests/k6/results/'+$runId+'-load-rest')
     $run=Get-Content (Join-Path $folder 'run.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $summary=Get-Content (Join-Path $folder 'summary.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -112,7 +117,8 @@ try{
         }
         if(!$found){throw "Real k6 quantile $quantile not found in Prometheus."}
     }
-    $record=[ordered]@{checkedAt=(Get-Date).ToString('o');qaSha=$sha;official=$false;serializationFile=[IO.Path]::GetFileName($serial);grafanaDashboardUid='ym491-k6-live';prometheusExporterUp=$true;liveQuantilesVerified=$true;pilotRunId=$runId;successfulOperations=$summary.successfulOperations;totalOperations=$summary.totalOperations;reusedUiSourceSha=$ReuseUiFromSha;scope='Code readiness and 1-VU integration pilot; no official/high-load campaign'}
+    Run-Checked node @('tests/ui/verify-k6-charts.mjs',$runId)
+    $record=[ordered]@{checkedAt=(Get-Date).ToString('o');qaSha=$sha;official=$false;serializationFile=[IO.Path]::GetFileName($serial);k6ChartReplayVerified=$true;grafanaDashboardUid='ym491-k6-live';prometheusExporterUp=$true;liveQuantilesVerified=$true;pilotRunId=$runId;successfulOperations=$summary.successfulOperations;totalOperations=$summary.totalOperations;reusedUiSourceSha=$ReuseUiFromSha;scope='Code readiness and 1-VU integration pilot; no official/high-load campaign'}
     $record | ConvertTo-Json -Depth 5 | Set-Content tests/k6/results/night-acceptance.json -Encoding UTF8
     Write-Host 'NIGHT ACCEPTANCE PASSED - evidence: tests/k6/results/night-acceptance.json' -ForegroundColor Green
 }finally{

@@ -285,6 +285,8 @@ if ($official) {
     }
   } catch { throw "Uç nokta ön kontrolü başarısız: $($_.Exception.Message)" }
 }
+. (Join-Path $PSScriptRoot '../portable/Resolve-K6.ps1')
+$K6 = Resolve-K6Executable -Requested $K6
 $version = (& $K6 version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'k6 version komutu başarısız.' }
 $protoDir = (Resolve-Path (Join-Path $PSScriptRoot '..\..\services\CommonProto\src\main\proto')).Path
