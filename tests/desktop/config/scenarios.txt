@@ -4,14 +4,14 @@ S1 16 Aralık kısa yük geçti • ekip vital ile özet kapsamını netleştirs
 S2 16 Aralık smoke ve BFF geçti • tam yerel veri
 S2b eski pilot • GraphQL projeksiyonu
 S3 pilot • karma yük
-S4 pilot • yerel kapasite ve izin
+S4 • S1 kısa 1/5/10 VU pilotları geçti. Resmî kapasite ve yüksek yük izni bekliyor.
 S5 pilot • oran
 S6 mock • backend cache kontrolü
 S7 mock • üç eşdeğer boyut API desteği
 S8 sentetik • izole olay ve izin
 S9 pilot • hız ve kapasite
 S10 pilot • bağlantı izi
-S11 doğrudan yanıtla BFF eşleşti, iki trace gerekli
+S11 • 70fffc0 üzerinde 6/6 BFF ön kontrolü geçti. Lab tarafında iz korelasyonu ve eşli ölçüm bekliyor.
 S12 havuz gözlemi • SQL bekleme serisi
 S13 mock • aynı nesne için encode ölçümü
 S14 mock • güvenli yazma sözleşmesi

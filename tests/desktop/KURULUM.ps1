@@ -57,7 +57,7 @@ if ($env:DOCKER_HOST -or $env:DOCKER_CONTEXT) {
 
 $endpoint = docker context inspect --format '{{.Endpoints.docker.Host}}'
 Check-Exit
-if ($endpoint -notlike 'npipe://*') {
+if ($endpoint -notmatch '^npipe:////\./pipe/') {
     throw 'Yerel Docker Desktop gerekli.'
 }
 
@@ -96,6 +96,14 @@ if (Test-Path -LiteralPath $ownerFile) {
     }
 }
 
+if ((Get-Process k6 -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath "$repo/tests/k6/results/campaign.lock")) {
+    throw 'Etkin k6 veya kampanya kilidi var.'
+}
+docker info --format '{{.ServerVersion}}' 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    docker desktop start --timeout 180
+    Check-Exit
+}
 $existing = @(docker ps -a --format '{{json .}}')
 Check-Exit
 
@@ -200,12 +208,14 @@ function Wait-BuildResources {
     for ($i = 0; $i -lt 12; $i++) {
         $samples = @(1..3 | ForEach-Object {
             $m = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+            $cpu = Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'"
             Start-Sleep -Seconds 2
-            $m
+            [pscustomobject]@{ AvailableMBytes=$m.AvailableMBytes; PagesPersec=$m.PagesPersec; Cpu=$cpu.PercentProcessorTime }
         })
 
         $unsafe = @($samples | Where-Object {
-            $_.AvailableMBytes -lt 2048 -or
+            $null -eq $_.Cpu -or $_.Cpu -ge 90 -or
+            $null -eq $_.PagesPersec -or $_.AvailableMBytes -lt 2048 -or
             $_.PagesPersec -ge 1000
         })
 
@@ -229,6 +239,7 @@ foreach ($service in 'lab-result-service','patient-service','frontend') {
     Check-Exit
 }
 
+Wait-BuildResources
 docker @argsCompose up -d --no-build --wait --wait-timeout 300
 Check-Exit
 
