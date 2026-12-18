@@ -1,3 +1,5 @@
+> 18 Aralık güncellemesi · [Son kabul matrisi ve gerçek pilotlar](FINAL-KABUL.md) önceki durum kayıtlarının önüne geçer. #61 ve #63–70 birleşti. #71 ayrı aday olarak sınandı. T09 açık. Resmî seri henüz başlamadı.
+
 ﻿# Ekip final teslim kontrolü — 16 Aralık 2026
 
 Hedef: 18 Aralık entegrasyon hazırlığı.

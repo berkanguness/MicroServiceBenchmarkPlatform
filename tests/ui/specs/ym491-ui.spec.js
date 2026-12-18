@@ -63,6 +63,7 @@ async function openPage(page, width = 1440, height = 900) {
 async function openLab(page) {
   await page.locator('aside li').filter({ hasText: 'Laboratuvar Sonuçları' }).first().click();
   await expect(page.getByRole('heading', { name: /LABORATUVAR.*TAHLİL SONUÇLARI/i })).toBeVisible();
+  await expect(page.locator('table tbody tr')).toHaveCount(12);
 }
 
 async function openPerformance(page) {
@@ -145,15 +146,33 @@ test('T03 hasta araması ve durum filtresi eşleşen kayıtları gösterir', asy
 test('T04 performans ekranı seçilen küçük iş yükünü gösterir ve tamamlar', async ({ page, diagnostics }) => {
   await openPage(page);
   await openPerformance(page);
-  await page.locator('select').selectOption('5');
-  await page.getByRole('button', { name: 'Performans Testini Başlat' }).click();
+  const calls = [];
+  page.on('response', response => {
+    const url = new URL(response.url());
+    if (url.pathname.startsWith('/api/bff/')) calls.push({ url, status: response.status() });
+  });
+  await page.locator('select').first().selectOption('hepsi');
+  await page.locator('select').nth(1).selectOption('S9-S1');
+  await page.getByLabel(/Hedef hız/).fill('1');
+  await page.getByLabel(/Süre/).fill('3');
+  const start = page.getByRole('button', { name: 'Performans Testini Başlat' });
+  await start.click();
+  await expect(page.getByRole('button', { name: 'Durdur' })).toBeVisible();
+  await expect(start).toBeVisible({ timeout: 22000 });
   await expect(page.getByText('Servis Bazlı Yanıt Süresi Karşılaştırması')).toBeVisible();
-  await expect(page.getByText('Hasta Özeti (REST)', { exact: true })).toBeVisible();
-  await expect(page.getByText('Tahlil Geçmişi (REST)', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Canlı İstek/)).toHaveCount(2);
-  for (const endpoint of ['summary', 'lab-history']) {
-    expect(diagnostics.network.filter(r => r.route.endsWith('/' + endpoint) && r.status === 200)).toHaveLength(5);
+  await expect(page.getByText(/Canlı İstek/)).toHaveCount(3);
+  await expect(page.getByText(/3 başarılı, 0 hatalı istek \(S1: 3, S2: 0\)/)).toHaveCount(3);
+  await expect(page.getByText(/hedef 1, kaçırılan 0/)).toHaveCount(3);
+  for (const protocol of ['rest', 'graphql', 'grpc']) {
+    const group = calls.filter(({ url }) => url.searchParams.get('protocol') === protocol);
+    expect(group, protocol + ' warmup + measured').toHaveLength(5);
+    for (const { url, status } of group) {
+      expect(url.pathname).toBe('/api/bff/patients/3/lab');
+      expect(url.searchParams.get('scenario')).toBe('S1');
+      expect(status).toBe(200);
+    }
   }
+  expect(calls).toHaveLength(15);
 });
 
 test('T05 UI performans ekranı üç protokol için seçim ve yük ayarı sunar', async ({ page }) => {

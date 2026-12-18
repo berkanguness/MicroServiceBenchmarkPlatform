@@ -1,3 +1,5 @@
+> 18 Aralık güncellemesi · [Son kabul matrisi ve gerçek pilotlar](FINAL-KABUL.md) önceki durum kayıtlarının önüne geçer. #61 ve #63–70 birleşti. #71 ayrı aday olarak sınandı. T09 açık. Resmî seri henüz başlamadı.
+
 # YM491 • QA rapor metni ve jüri provası
 
 ## Giriş

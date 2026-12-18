@@ -1,0 +1,8 @@
+﻿YM491 • temiz Windows bilgisayarı
+
+1. Bu ZIP dosyasını İndirilenler içinde ayrı bir klasöre çıkarın. Masaüstündeki YM491 Otomasyon klasörünü taşımayın. Özel .env, veritabanı veya kişisel erişim bilgisi bu pakette bulunmaz.
+2. Windows, sanallaştırma ve Docker Desktop Linux motoru, WSL2, Git, PowerShell 7 (pwsh), Node 22+, npm, Chrome veya Edge, PATH içinde proje ile uyumlu k6, GitHub ve imaj kayıtlarına internet erişimi gerekir. Özel depoya yalnız yetkili hesapla erişin. Araçlar kendiliğinden kurulmaz.
+3. KUR.cmd çalıştırın. Temiz kurulum onayı KUR. GitHub QA dalı alınır, bağımlılıklar kurulur, ayrı kurulum onayında KUR ile yerel servisler oluşturulur. Docker Desktop yalnız yerel bağlamda kullanılmalıdır. Mevcut başka YM491 kurulumu varsa durur. Başarısızlık durumunda veri silmeyin.
+4. Masaüstü BASLAT.cmd → 13 ile sürüm ve planı kontrol edin. 4 ile checksum ve BFF doğrulayın. 14 yalnız ilgili arayüz checkout'unda anlamlıdır. 6 → YEREL yerel doğrulamadır. KAPAT normal pencere kapatma isteği gönderebilir. 7–9 resmî ölçüm için ayrıca onay ister. Kurulum yük başlatmaz.
+5. GitHub dalı azra/qa-final-acceptance. Backend origin/main. Girişte yeni commit varsa eşdeğerlik yeniden doğrulanır. Otomatik merge yapılmaz. Kayıtları aynı fiziksel bilgisayar, imajlar ve kaynak profiliyle saklayın. Tekrarları başka bilgisayarın verileriyle karıştırmayın.
+6. Kurulumdan sonra tests/k6/results, masaüstündeki state, reports ve logs cihazda kalır. Dışarı sadece gözden geçirilmiş ve hassas bilgi içermeyen kanıtlar çıkarılmalıdır. 16 GB temiz makinedeki ilk gerçek çalıştırma henüz doğrulanmamıştır.
