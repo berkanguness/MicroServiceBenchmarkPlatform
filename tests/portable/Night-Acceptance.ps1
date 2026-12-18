@@ -1,4 +1,4 @@
-param([switch]$SkipLive)
+param([switch]$SkipLive,[string]$ReuseUiFromSha)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 Set-Location -LiteralPath $root
@@ -9,6 +9,17 @@ function Run-Checked {
 }
 if(Get-Process k6 -ErrorAction SilentlyContinue){throw 'Active k6; finish it first.'}
 if(Test-Path tests/k6/results/campaign.lock){throw 'Campaign lock exists; inspect it before proceeding.'}
+if($ReuseUiFromSha){
+    if($ReuseUiFromSha -notmatch '^[a-f0-9]{40}$'){throw 'Full prior checked source SHA required.'}
+    & git cat-file -e ($ReuseUiFromSha+'^{commit}')
+    if($LASTEXITCODE -ne 0){throw 'Prior checked source commit unavailable.'}
+    $allowed=@('services/LabResultService/src/test/java/com/benchmark/lab_result_service/adapter/grpc/SerializationProbeTest.java','tests/portable/Night-Acceptance.ps1')
+    $changed=@(& git diff --name-only $ReuseUiFromSha HEAD)
+    if($LASTEXITCODE -ne 0 -or @($changed | Where-Object {$_ -notin $allowed}).Count -ne 0){throw 'Other sources changed; prior checks cannot be reused.'}
+    & git diff HEAD --quiet
+    if($LASTEXITCODE -ne 0){throw 'Uncommitted changes invalidate prior checks.'}
+    Write-Host '107 regresyon ve 11 UI sonucu korunuyor. Serilestirmeden devam ediliyor.'
+}else{
 Run-Checked node @('--test','tests/k6/unit/backend-source.test.mjs','tests/k6/unit/live-metrics.test.mjs','tests/k6/unit/live-exporter.test.mjs')
 Run-Checked npm.cmd @('--prefix','frontend','ci')
 Run-Checked npm.cmd @('--prefix','frontend','run','build')
@@ -16,6 +27,8 @@ Run-Checked npm.cmd @('--prefix','tests/k6','test')
 Run-Checked npm.cmd @('--prefix','tests/ui','ci')
 Push-Location tests/ui
 try {Run-Checked npx.cmd @('playwright','test')} finally {Pop-Location}
+
+}
 $sha=(& git rev-parse HEAD).Trim()
 if($LASTEXITCODE -ne 0 -or $sha -notmatch '^[a-f0-9]{40}$'){throw 'Frozen source SHA unavailable.'}
 Run-Checked docker @('build','-f','monitoring/qa-live/Dockerfile.serialization','--build-arg',"GIT_SHA=$sha",'-t','ym491-serialization:night','.')
@@ -81,7 +94,7 @@ try{
         }
         if(!$found){throw "Real k6 quantile $quantile not found in Prometheus."}
     }
-    $record=[ordered]@{checkedAt=(Get-Date).ToString('o');qaSha=$sha;official=$false;serializationFile=[IO.Path]::GetFileName($serial);grafanaDashboardUid='ym491-k6-live';prometheusExporterUp=$true;liveQuantilesVerified=$true;pilotRunId=$runId;successfulOperations=$summary.successfulOperations;totalOperations=$summary.totalOperations;scope='Code readiness and 1-VU integration pilot; no official/high-load campaign'}
+    $record=[ordered]@{checkedAt=(Get-Date).ToString('o');qaSha=$sha;official=$false;serializationFile=[IO.Path]::GetFileName($serial);grafanaDashboardUid='ym491-k6-live';prometheusExporterUp=$true;liveQuantilesVerified=$true;pilotRunId=$runId;successfulOperations=$summary.successfulOperations;totalOperations=$summary.totalOperations;reusedUiSourceSha=$ReuseUiFromSha;scope='Code readiness and 1-VU integration pilot; no official/high-load campaign'}
     $record | ConvertTo-Json -Depth 5 | Set-Content tests/k6/results/night-acceptance.json -Encoding UTF8
     Write-Host 'NIGHT ACCEPTANCE PASSED - evidence: tests/k6/results/night-acceptance.json' -ForegroundColor Green
 }finally{

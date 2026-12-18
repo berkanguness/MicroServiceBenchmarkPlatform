@@ -43,7 +43,7 @@ class SerializationProbeTest {
         // Verify encoding and decoding outside the timed section.
         if(payload instanceof MessageLite message){
             try{assertEquals(message,message.getParserForType().parseFrom(expected));}catch(Exception e){throw new AssertionError(e);}
-        }else assertEquals(JSON.valueToTree(payload),JSON.readTree(expected));
+        }else assertEquals(JSON.readTree(JSON.writeValueAsBytes(payload)),JSON.readTree(expected));
         Map<String,Object> row=new LinkedHashMap<>();
         row.put("scenario",scenario);row.put("protocol",protocol);row.put("encodedBytes",expected.length);
         row.put("warmupIterations",warmup);row.put("batches",batches);row.put("iterationsPerBatch",iterations);
