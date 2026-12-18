@@ -35,7 +35,7 @@ const test = base.extend({
 
 async function getApi(request, diagnostics, endpoint) {
   try {
-    const port = process.env.UI_LOCAL_PROFILE === '1' ? 18080 : 8080;
+    const port = process.env.UI_API_PORT || (process.env.UI_LOCAL_PROFILE === '1' ? 18080 : 8080);
     const response = await request.get('http://127.0.0.1:' + port + '/api/v1/patients/1/' + endpoint);
     diagnostics.network.push({ route: endpoint, method: 'GET', status: response.status() });
     if (response.status() >= 500) diagnostics.errors.push(String(response.status()));
@@ -181,7 +181,10 @@ test('T05 UI performans ekranı üç protokol için seçim ve yük ayarı sunar'
   const options = await page.locator('select option').allTextContents();
   expect(options).toEqual(expect.arrayContaining([expect.stringMatching(/REST/i), expect.stringMatching(/GraphQL/i), expect.stringMatching(/gRPC/i)]));
   await expect(page.getByLabel(/VU|sanal kullanıcı/i)).toBeVisible();
-  await expect(page.getByLabel(/süre|duration/i)).toBeVisible();
+  await expect(page.getByRole('spinbutton', { name: 'Süre (saniye)' })).toBeVisible();
+  const pilotDuration = page.getByLabel('Test süresi (sn)', { exact: true });
+  await expect(pilotDuration).toBeVisible();
+  await expect(pilotDuration.locator('option')).toHaveText(['30', '45', '60']);
 });
 
 test('T06 laboratuvar ekranı ilk hastayı API ile aynı gösterir', async ({ page, request, diagnostics }) => {

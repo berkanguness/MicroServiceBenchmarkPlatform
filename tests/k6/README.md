@@ -323,7 +323,7 @@ sayfasına gidin.
 - Protokoller: REST, GraphQL ve gRPC.
 - Sanal kullanıcı seçenekleri: 1, 5 ve 10.
 - Isınma süresi: 6 saniye.
-- Ölçüm süresi: 30 saniye.
+- Ölçüm süresi seçenekleri: 30, 45 ve 60 saniye.
 - Pilot sonuçları resmî benchmark sonuçları değildir.
 - Başarısız veya kaynak koruması tarafından durdurulan koşular geçersizdir.
 - Resmî deneyler geçerli ekip onayı gerektirir.
@@ -353,3 +353,17 @@ Toplam 12 istek korelasyonu doğrulanır.
 
 Performans deneylerinden önce trace modu kapatılmalı ve normal
 backend yapılandırması geri yüklenmelidir.
+
+
+### Arayüzde Veri Boyutu Ölçümleri
+
+Protokol yanıt yükü, REST ve GraphQL için HTTP yanıt gövdesini,
+gRPC için serileştirilmiş Protobuf mesajını ifade eder.
+
+Tarayıcı HTTP transferi, Resource Timing API üzerinden ölçülen
+tarayıcıya gelen HTTP aktarım boyutudur. Ölçüm bulunmadığında
+tahminî bir değer gösterilmez.
+
+Bu iki ölçüm BFF ile LabResultService arasındaki toplam ağ
+trafiğinin yerine kullanılmaz. Resmî ağ karşılaştırmaları
+ayrı deney ve konteyner telemetrisi üzerinden yapılır.

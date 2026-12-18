@@ -67,6 +67,7 @@ export default function K6RunnerPanel({ demoActive, onActive }: {
     const [status, setStatus] = useState<Status | null>(null);
     const [protocol, setProtocol] = useState('rest');
     const [concurrency, setConcurrency] = useState(1);
+    const [durationSeconds, setDurationSeconds] = useState(30);
     const [tier, setTier] = useState('core');
     const [label, setLabel] = useState('S1');
     const [error, setError] = useState('');
@@ -111,14 +112,17 @@ export default function K6RunnerPanel({ demoActive, onActive }: {
         <p>Tarayıcı demosundan ayrıdır. Pilot sonuçları resmî karşılaştırma değildir.</p>
         {!status && <p role="status">Yerel k6 koşucusu bağlı değil (127.0.0.1:5180).</p>}
         <fieldset disabled={busy}>
-            <legend>Güvenli S1 pilotu (30 saniye)</legend>
+            <legend>Güvenli S1 pilotu</legend>
             <label> Protokol <select value={protocol} onChange={e => setProtocol(e.target.value)}>
                 <option value="rest">REST</option><option value="graphql">GraphQL</option><option value="grpc">gRPC</option>
             </select></label>{' '}
             <label> Eşzamanlılık <select value={concurrency} onChange={e => setConcurrency(Number(e.target.value))}>
                 {[1, 5, 10].map(n => <option key={n} value={n}>{n}</option>)}
             </select></label>{' '}
-            <button onClick={() => void start({ mode: 'pilot', protocol, concurrency }, '30 saniyelik güvenli S1 pilotu başlatılsın mı?')}>k6 pilotunu başlat</button>
+            <label> Test süresi (sn) <select aria-label="Test süresi (sn)" value={durationSeconds} onChange={e => setDurationSeconds(Number(e.target.value))}>
+                {[30, 45, 60].map(n => <option key={n} value={n}>{n}</option>)}
+            </select></label>{' '}
+            <button onClick={() => void start({ mode: 'pilot', protocol, concurrency, durationSeconds }, `${durationSeconds} saniyelik güvenli S1 pilotu başlatılsın mı?`)}>k6 pilotunu başlat</button>
         </fieldset>
         {status?.official && <fieldset disabled={busy}>
             <legend>Onaylı resmî kampanya</legend>

@@ -18,7 +18,7 @@ const fail = message => { throw Error(message); };
 export function parseRequest(b, official) {
     if (!b || typeof b !== 'object' || Array.isArray(b)) fail('Invalid request');
     const exact = keys => Object.keys(b).length === keys.length && keys.every(k => Object.hasOwn(b,k));
-    if (b.mode === 'pilot' && exact(['mode','protocol','concurrency']) &&
+    if (b.mode === 'pilot' && (exact(['mode','protocol','concurrency']) || (exact(['mode','protocol','concurrency','durationSeconds']) && [30,45,60].includes(b.durationSeconds))) &&
         ['rest','graphql','grpc'].includes(b.protocol) && [1,5,10].includes(b.concurrency)) return b;
     if (official && TIERS.includes(b.tier)) {
         if (b.mode === 'prepare' && exact(['mode','tier'])) return b;
@@ -27,11 +27,11 @@ export function parseRequest(b, official) {
     fail('Invalid or unauthorized run selection');
 }
 
-export function pilotResult(root,id,protocol,concurrency) {
+export function pilotResult(root,id,protocol,concurrency,durationSeconds=30) {
     const folder=join(root,'results',id+'-load-'+protocol);
     const run=json(join(folder,'run.json')), s=json(join(folder,'summary.json'));
     if (run.runId!==id || s.runId!==id || s.evidence!=='backend' || run.protocol!==protocol || run.exitCode!==0 || run.safetyStop || run.recoveryAlert ||
-        s.config?.official!==false || s.config?.protocol!==protocol || s.config?.scenario!=='S1' || s.config?.profile!=='shakedown' || s.config?.vus!==concurrency || s.config?.seconds!==30 || s.config?.warmup!==6 ||
+        s.config?.official!==false || s.config?.protocol!==protocol || s.config?.scenario!=='S1' || s.config?.profile!=='shakedown' || s.config?.vus!==concurrency || s.config?.seconds!==durationSeconds || s.config?.warmup!==6 ||
         s.status!=='completed' || s.thresholdsPassed!==true || !Number.isSafeInteger(s.totalOperations) ||
         s.totalOperations<=0 || s.successfulOperations!==s.totalOperations || s.incompleteOperations!==0 ||
         s.droppedIterations>0) fail('Pilot records did not pass validation');
@@ -83,11 +83,11 @@ export async function execute(spec,job,{root=ROOT,approval=null}={}) {
         if(spec.mode==='pilot') {
             await run(process.execPath,['verify-deployment.mjs','--bff']);
             Object.assign(env,{PROFILE:'shakedown',WORKLOAD:'S1',VUS:String(spec.concurrency),
-                WARMUP_SECONDS:'6',DURATION_SECONDS:'30',THINK_TIME_SECONDS:'0.25',REQUEST_TIMEOUT:'5s'});
+                WARMUP_SECONDS:'6',DURATION_SECONDS:String(spec.durationSeconds ?? 30),THINK_TIME_SECONDS:'0.25',REQUEST_TIMEOUT:'5s'});
             const id=randomUUID().replaceAll('-',''); job.runs=[{id,state:'running'}];
             try {
                 await run('pwsh',['-NoProfile','-File','run.ps1','-Mode','load','-Protocol',spec.protocol,'-TrialId',id,'-K6','k6']);
-                job.runs=[pilotResult(root,id,spec.protocol,spec.concurrency)];
+                job.runs=[pilotResult(root,id,spec.protocol,spec.concurrency,spec.durationSeconds ?? 30)];
             } catch(e) { job.runs=[{id,state:'invalid / review required'}]; throw e; }
         } else {
             if(!approval) fail('Team approval required');

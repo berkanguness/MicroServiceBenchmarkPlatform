@@ -47,6 +47,7 @@ export interface BffSonucu {
     veri: BffCevabi;
     /** Tarayıcıdan ölçülen gidiş-dönüş süresi (ms): BFF + LabResultService + ağ + JSON çözme. */
     tarayiciMs: number;
+    tarayiciTransferBytes?: number | null;
     /** S11: BFF'in döndürdüğü iz kimliği (X-Request-Id). */
     istekKimligi: string | null;
 }
@@ -79,7 +80,14 @@ export async function labGetir(
                 : `HTTP ${cevap.status}`;
         throw new BffHatasi(cevap.status, detay);
     }
-    return { veri: govde as BffCevabi, tarayiciMs, istekKimligi: cevap.headers.get('X-Request-Id') };
+    const mutlakAdres = new URL(adres, window.location.origin).href;
+    const kaynaklar = performance.getEntriesByName(mutlakAdres, 'resource') as PerformanceResourceTiming[];
+    const eslesen = kaynaklar.filter(k => k.startTime >= baslangic && k.responseEnd <= performance.now());
+    const transfer = eslesen.length === 1 ? eslesen[0].transferSize : null;
+    const tarayiciTransferBytes = typeof transfer === 'number' && Number.isFinite(transfer) && transfer > 0
+        ? transfer : null;
+
+    return { veri: govde as BffCevabi, tarayiciMs, tarayiciTransferBytes, istekKimligi: cevap.headers.get('X-Request-Id') };
 }
 
 export function hataMetni(e: unknown): string {

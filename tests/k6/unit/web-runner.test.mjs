@@ -58,9 +58,32 @@ test('pilot result needs real run identity, success count, telemetry and recover
     try{
         write('run.json',run);write('summary.json',summary);write('resource-monitor.json',samples);
         assert.equal(pilotResult(root,id,'rest',1).successful,30);
+        assert.throws(()=>pilotResult(root,id,'rest',1,60));
         assert.throws(()=>pilotResult(root,id,'rest',5));
         write('run.json',{...run,recoveryAlert:'paging'});assert.throws(()=>pilotResult(root,id,'rest',1));
         write('run.json',run);write('resource-monitor.json',samples.slice(0,3));assert.throws(()=>pilotResult(root,id,'rest',1));
         write('resource-monitor.json',samples);write('summary.json',{...summary,successfulOperations:29});assert.throws(()=>pilotResult(root,id,'rest',1));
     }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+
+test('pilot duration selection remains bounded', () => {
+    for (const durationSeconds of [30,45,60]) {
+        const request = {mode:'pilot',protocol:'rest',concurrency:5,durationSeconds};
+        assert.deepEqual(parseRequest(request,false),request);
+    }
+
+    for (const durationSeconds of [0,15,31,61,120,500,-1,'60',null]) {
+        assert.throws(() => parseRequest({
+            mode:'pilot',protocol:'rest',concurrency:5,durationSeconds
+        },false));
+    }
+
+    assert.throws(() => parseRequest({
+        mode:'pilot',protocol:'rest',concurrency:50,durationSeconds:60
+    },false));
+
+    assert.throws(() => parseRequest({
+        mode:'official',tier:'core',label:'S1',durationSeconds:60
+    },true));
 });

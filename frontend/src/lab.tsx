@@ -65,7 +65,12 @@ function OlcumBilgisi({ olcum }: { olcum: BffSonucu }) {
     return (
         <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 8, lineHeight: 1.5 }}>
             {protokolAdi(v.protocol)} • {v.scenario} • BFF→Lab {v.hopLatencyMs.toFixed(1)} ms • tarayıcı{' '}
-            {olcum.tarayiciMs.toFixed(1)} ms • {v.payloadBytes.toLocaleString('tr-TR')} B ({v.payloadMeasure})
+            {olcum.tarayiciMs.toFixed(1)} ms • Protokol yanıt yükü: {(v.payloadBytes / 1000).toFixed(3)} KB ({v.payloadMeasure})
+            {' • Tarayıcı HTTP transferi: '}
+            {olcum.tarayiciTransferBytes != null
+                ? `${(olcum.tarayiciTransferBytes / 1000).toFixed(3)} KB`
+                : 'Ölçüm mevcut değil'}
+            {' • BFF–Lab ağ trafiği bu değere dahil değildir.'}
             {olcum.istekKimligi ? ` • iz: ${olcum.istekKimligi.slice(0, 8)}` : ''}
         </div>
     );
