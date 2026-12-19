@@ -67,13 +67,13 @@ export default function () {
   if (measured) {
     const result = decodeGrpc(response, workload);
     timeouts.add(result.reason === 'grpc_status_4', tags);
-    const ok = result.ok && validate(result.value, workload);
+    const contentValid = result.ok && validate(result.value, workload); const ok = contentValid;
     const workloadTags = { ...queryTypeTags(workload), ...tags };
     operations.add(1, workloadTags);
     successes.add(ok ? 1 : 0, workloadTags);
     failures.add(!ok, workloadTags);
     latency.add(elapsed, workloadTags);
-    const invalidData = result.ok && !validate(result.value, workload);
+    const invalidData = result.ok && !contentValid;
     if (c.s8) dataIntegrityErrors.add(invalidData ? 1 : 0, workloadTags);
     if (!ok) reasons.add(1, { ...workloadTags, reason: result.ok ? 'invalid_content' : result.reason });
   }

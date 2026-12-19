@@ -54,10 +54,10 @@ export default function () {
     const result = decode(c.protocol, response.status, response.body, workload);
     const contentTypeOK = validateContentType(response.headers, c.protocol);
     timeouts.add(response.error_code === 1050, tags);
-    const ok = result.ok && contentTypeOK && validate(result.value, workload);
+    const contentValid = result.ok && validate(result.value, workload); const ok = contentTypeOK && contentValid;
     const workloadTags = { ...queryTypeTags(workload), ...tags };
     operations.add(1, workloadTags); successes.add(ok ? 1 : 0, workloadTags); failures.add(!ok, workloadTags); latency.add(elapsed, workloadTags);
-    const invalidData = result.ok && !validate(result.value, workload);
+    const invalidData = result.ok && !contentValid;
     if (c.s8) dataIntegrityErrors.add(invalidData ? 1 : 0, workloadTags);
     if (!ok) reasons.add(1, { ...workloadTags, reason: !contentTypeOK ? 'incorrect_content_type' : result.ok ? 'invalid_content' : result.reason });
     if (ok && typeof response.body === 'string') bytes.add(utf8Bytes(response.body), workloadTags);
