@@ -259,7 +259,7 @@ if ($official) {
 
   try {
     $ready = Invoke-WebRequest -UseBasicParsing "$($ManagementUrl.TrimEnd('/'))/actuator/health/readiness" -TimeoutSec 10
-    if (($ready.Content | ConvertFrom-Json).status -ne 'UP') { throw 'Readiness durumu UP değil.' }
+    if (($(if ($ready.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($ready.Content) } else { [string]$ready.Content }) | ConvertFrom-Json).status -ne 'UP') { throw 'Readiness durumu UP değil.' }
     if ($ready.StatusCode -lt 200 -or $ready.StatusCode -ge 300) { throw "Readiness status=$($ready.StatusCode)" }
   } catch { throw "Readiness ön kontrolü başarısız: $($_.Exception.Message)" }
 
