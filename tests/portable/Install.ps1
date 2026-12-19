@@ -9,7 +9,7 @@ foreach($exe in 'git','node','npm.cmd','docker','pwsh'){
 }
 $k6=Resolve-K6Executable
 if([int](& node -p "process.versions.node.split('.')[0]") -lt 22){throw 'Node 22+ required.'}
-if((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB -lt 14){throw 'Use the planned 16 GB computer for this clean installation.'}
+if((Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum/1GB -lt 16){throw 'Use the planned 16 GB computer for this clean installation.'}
 if($env:DOCKER_HOST -or $env:DOCKER_CONTEXT){throw 'Local Docker Desktop context required.'}
 $endpoint=& docker context inspect --format '{{.Endpoints.docker.Host}}'
 if($LASTEXITCODE -ne 0 -or $endpoint -notlike 'npipe://*'){throw 'Start local Docker Desktop with Linux containers.'}
