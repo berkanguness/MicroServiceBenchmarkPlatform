@@ -1,0 +1,8 @@
+PostgreSQL 17.12 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+256MB
+100
+dataset_meta|1||
+flyway_schema_history|1||
+lab_report|10080|2026-12-18 13:41:05.565515+00|2026-12-18 13:41:23.898212+00
+lab_test_item|100800|2026-12-18 13:41:05.606388+00|2026-12-18 13:41:24.022538+00
+patient|1000|2026-12-18 13:41:05.557016+00|2026-12-18 13:41:23.867217+00

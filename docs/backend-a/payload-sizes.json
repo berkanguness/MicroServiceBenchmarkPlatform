@@ -1,0 +1,68 @@
+{
+  "schemaVersion" : 1,
+  "generatedBy" : "ProtocolEquivalenceIT",
+  "gitSha" : "70fffc00ba9b3e1b67945182cd56a04e6f3238c2",
+  "dataset" : {
+    "name" : "ym491",
+    "generatorVersion" : 1,
+    "seed" : 4912026,
+    "checksumSha256" : "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d"
+  },
+  "entries" : [ {
+    "scenario" : "S1",
+    "protocol" : "REST",
+    "operation" : "GET /api/v1/patients/3/summary",
+    "patientId" : 3,
+    "requestBodyBytes" : 0,
+    "responseBodyBytes" : 1341,
+    "measure" : "utf8-http-body"
+  }, {
+    "scenario" : "S1",
+    "protocol" : "GRAPHQL",
+    "operation" : "POST /graphql S1",
+    "patientId" : 3,
+    "requestBodyBytes" : 297,
+    "responseBodyBytes" : 1393,
+    "measure" : "utf8-http-body"
+  }, {
+    "scenario" : "S1",
+    "protocol" : "GRPC",
+    "operation" : "LabService/GetPatientSummary",
+    "patientId" : 3,
+    "requestBodyBytes" : 2,
+    "responseBodyBytes" : 516,
+    "measure" : "protobuf-serialized-size"
+  }, {
+    "scenario" : "S2",
+    "protocol" : "REST",
+    "operation" : "GET /api/v1/patients/1/lab-history",
+    "patientId" : 1,
+    "requestBodyBytes" : 0,
+    "responseBodyBytes" : 118970,
+    "measure" : "utf8-http-body"
+  }, {
+    "scenario" : "S2",
+    "protocol" : "GRAPHQL",
+    "operation" : "POST /graphql S2",
+    "patientId" : 1,
+    "requestBodyBytes" : 295,
+    "responseBodyBytes" : 121203,
+    "measure" : "utf8-http-body"
+  }, {
+    "scenario" : "S2",
+    "protocol" : "GRPC",
+    "operation" : "LabService/GetPatientLabHistory",
+    "patientId" : 1,
+    "requestBodyBytes" : 2,
+    "responseBodyBytes" : 45181,
+    "measure" : "protobuf-serialized-size"
+  }, {
+    "scenario" : "S2b",
+    "protocol" : "GRAPHQL",
+    "operation" : "POST /graphql S2b",
+    "patientId" : 1,
+    "requestBodyBytes" : 165,
+    "responseBodyBytes" : 49700,
+    "measure" : "utf8-http-body"
+  } ]
+}
