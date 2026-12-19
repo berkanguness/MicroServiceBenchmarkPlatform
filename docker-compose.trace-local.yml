@@ -1,0 +1,5 @@
+# Optional diagnostic override only. Never use in normal performance campaigns.
+services:
+  lab-result-service:
+    environment:
+      APP_TRACE_ENABLED: "true"

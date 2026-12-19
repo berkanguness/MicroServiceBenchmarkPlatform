@@ -1,6 +1,6 @@
-import { useState, type ComponentType, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import MacbookAir from '../dashboard';
-import * as HastaKayitModulu from './hastakayıt';
+import { HastaKayit as HastaKayitBileseni } from './hastakayıt';
 import Randevular from './randevular';
 import LaboratuvarSonuclari from './lab';
 import AyarlarEkrani from './ayarlar';
@@ -23,10 +23,7 @@ const MENU: { sayfa: SayfaTipi; etiket: string }[] = [
     { sayfa: 'ayarlar', etiket: '⚙️ Ayarlar' },
 ];
 
-const HastaKayitBileseni =
-    (HastaKayitModulu as { default?: ComponentType; HastaKayit?: ComponentType }).default ||
-    (HastaKayitModulu as { HastaKayit?: ComponentType }).HastaKayit ||
-    (() => <div style={{ padding: 24 }}>Hasta Kayıt bileşeni bulunamadı.</div>);
+
 
 export default function App() {
     const [aktifSayfa, setAktifSayfa] = useState<SayfaTipi>('ana-sayfa');

@@ -1,3 +1,4 @@
+import K6RunnerPanel from './K6RunnerPanel';
 import { useRef, useState, type CSSProperties } from 'react';
 import { labGetir, PROTOKOLLER, type Protokol, type Senaryo } from './api';
 import { GecikmeZamanGrafigi, KarsilastirmaGrafigi, PROTOKOL_RENGI, type ZamanNoktasi } from './grafikler';
@@ -202,6 +203,7 @@ export default function PerformansTesti() {
     const [hiz, setHiz] = useState(5);
     const [sureSn, setSureSn] = useState(10);
     const [calisiyor, setCalisiyor] = useState(false);
+    const [k6Active, setK6Active] = useState(false);
     const [ilerleme, setIlerleme] = useState('');
     const [sonuclar, setSonuclar] = useState<TestSonucu[]>([]);
     const iptalRef = useRef<AbortController | null>(null);
@@ -210,6 +212,7 @@ export default function PerformansTesti() {
     const sabitHiz = senaryo.sabitHizIslemi !== undefined;
 
     const testiCalistir = async () => {
+        if (k6Active) return;
         const iptal = new AbortController();
         iptalRef.current = iptal;
         setCalisiyor(true);
@@ -323,6 +326,7 @@ export default function PerformansTesti() {
                 <button
                     type="button"
                     onClick={calisiyor ? durdur : testiCalistir}
+                    disabled={k6Active && !calisiyor}
                     style={{
                         backgroundColor: calisiyor ? '#b91c1c' : '#2563eb',
                         color: '#ffffff',
@@ -489,6 +493,7 @@ export default function PerformansTesti() {
                     soak) yalnız k6 ile koşulur. Resmi sonuçlar k6 ile ölçülür.
                 </p>
             </div>
+            <K6RunnerPanel demoActive={calisiyor} onActive={setK6Active} />
         </div>
     );
 }
