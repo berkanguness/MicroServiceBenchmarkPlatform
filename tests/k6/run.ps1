@@ -15,6 +15,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'resource-guard.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot 'controller-heartbeat.psm1') -Force
 if ($Mode -eq 'load' -and $Protocol -in @('both','all')) { throw 'Yük testi tek protokolle çalışır: rest, graphql veya grpc.' }
 if ($Generator -eq 'remote' -and $PSVersionTable.PSVersion.Major -lt 7) { throw 'Remote generator execution requires PowerShell 7 or later.' }
 $profile = if ($env:PROFILE) { $env:PROFILE } else { 'shakedown' }
@@ -59,29 +60,35 @@ function ConvertTo-EncodedPowerShell([string]$Script) {
   return [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Script))
 }
 
-function Get-RemoteSshArguments([string]$Command) {
+function Get-RemoteSshArgumentPrefix {
   $key = Join-Path $HOME '.ssh\ym491_ed25519'
   if (!(Test-Path -LiteralPath $key -PathType Leaf)) { throw "SSH identity key is missing: $key" }
   return @('-i',$key,'-o','BatchMode=yes','-o','ConnectTimeout=8','-o','ServerAliveInterval=5',
     '-o','ServerAliveCountMax=3','-o','StrictHostKeyChecking=yes','-l',
-    [string]$executionTopology.generator.user,[string]$executionTopology.generator.address,$Command)
+    [string]$executionTopology.generator.user,[string]$executionTopology.generator.address)
 }
 
-function Invoke-RemoteSignal([ValidateSet('heartbeat','cancel')][string]$Action) {
+function Get-RemoteSshArguments([string]$Command) {
+  return @(Get-RemoteSshArgumentPrefix) + $Command
+}
+
+$remoteCommandPrefix = 'pwsh.exe -NoLogo -NoProfile -EncodedCommand '
+
+# {{TIMESTAMP}} is replaced by the heartbeat worker on every call.
+function Get-RemoteSignalScript([ValidateSet('heartbeat','cancel')][string]$Action) {
   $remoteRunPath = "Join-Path (Join-Path `$env:LOCALAPPDATA 'YM491\Remote-Runs') '$runId'"
   if ($Action -eq 'heartbeat') {
-    $controllerTimestamp = [DateTimeOffset]::UtcNow.ToString('o')
-    $scriptText = "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.heartbeat'),'$controllerTimestamp'); `$ready=Join-Path `$dir 'generator.ready'; `$start=Join-Path `$dir 'controller.start'; if (!(Test-Path -LiteralPath (Join-Path `$dir 'controller.cancel')) -and (Test-Path -LiteralPath `$ready) -and !(Test-Path -LiteralPath `$start)) { [IO.File]::WriteAllText(`$start,'$controllerTimestamp') }; if (Test-Path -LiteralPath `$start) { Write-Output 'YM491_K6_START_ACK' }"
-  } else {
-    $scriptText = "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.cancel'),'controller-requested-cancellation')"
+    return "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.heartbeat'),'{{TIMESTAMP}}'); `$ready=Join-Path `$dir 'generator.ready'; `$start=Join-Path `$dir 'controller.start'; if (!(Test-Path -LiteralPath (Join-Path `$dir 'controller.cancel')) -and (Test-Path -LiteralPath `$ready) -and !(Test-Path -LiteralPath `$start)) { [IO.File]::WriteAllText(`$start,'{{TIMESTAMP}}') }; if (Test-Path -LiteralPath `$start) { Write-Output 'YM491_K6_START_ACK' }"
   }
-  $commandText = 'pwsh.exe -NoLogo -NoProfile -EncodedCommand ' + (ConvertTo-EncodedPowerShell $scriptText)
-  $sshArgs = Get-RemoteSshArguments $commandText
-  $output = & ssh.exe @sshArgs 2>&1
-  if ($LASTEXITCODE -ne 0) { throw "Remote $Action failed: $($output | Out-String)" }
-  if ($Action -eq 'heartbeat' -and (($output | Out-String) -match 'YM491_K6_START_ACK') -and !$script:RemoteK6StartConfirmedAt) {
-    $script:RemoteK6StartConfirmedAt = Get-Date
-  }
+  return "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.cancel'),'controller-requested-cancellation')"
+}
+
+# Explicit cancellation has a hard timeout; the 25 s remote watchdog remains the fallback.
+function Invoke-RemoteCancel {
+  $sshExecutable = (Get-Command 'ssh.exe' -ErrorAction Stop).Source
+  $command = ConvertTo-RemoteCommand $remoteCommandPrefix (Get-RemoteSignalScript 'cancel')
+  $result = Invoke-BoundedProcess -FilePath $sshExecutable -ArgumentList (Get-RemoteSshArguments $command) -TimeoutSeconds 12
+  if (!$result.ok) { throw "Remote cancel failed: $($result.error)" }
 }
 
 function Receive-RemoteArtifacts {
@@ -438,6 +445,8 @@ $script = if ($Mode -eq 'load' -and $Protocol -eq 'grpc') { 'load-grpc.js' } els
 $arguments += (Join-Path $PSScriptRoot $script)
 $exit = 1
 $safetyStop = $null
+$controllerSafetyStop = $null
+$generatorSafetyStop = $null
 $resourceSamples = @()
 $recoveryAlert = $null
 $k6StartedAt = $null
@@ -524,7 +533,7 @@ try {
     $workerPath = "Join-Path `$env:LOCALAPPDATA 'YM491\remote-k6.ps1'"
     $workerHash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'remote-k6.ps1') -Algorithm SHA256).Hash.ToLowerInvariant()
     $launchScript = "`$worker=$workerPath; `$actual=(Get-FileHash -LiteralPath `$worker -Algorithm SHA256).Hash.ToLowerInvariant(); if (`$actual -ne '$workerHash') { throw 'Remote worker hash mismatch.' }; & `$worker -RequestBase64 '$requestBase64'"
-    $remoteCommand = 'pwsh.exe -NoLogo -NoProfile -EncodedCommand ' + (ConvertTo-EncodedPowerShell $launchScript)
+    $remoteCommand = $remoteCommandPrefix + (ConvertTo-EncodedPowerShell $launchScript)
     $sshPath = (Get-Command 'ssh.exe' -ErrorAction Stop).Source
     $sshArgs = Get-RemoteSshArguments $remoteCommand
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
@@ -541,48 +550,75 @@ try {
     if (!$sshProcess.Start()) { throw 'SSH generator process could not be started.' }
     $sshStdoutTask = $sshProcess.StandardOutput.ReadToEndAsync()
     $sshStderrTask = $sshProcess.StandardError.ReadToEndAsync()
-    $heartbeatLost = $false
     $cancelRequested = $false
     $heartbeatSimulationActive = $false
+    $heartbeat = $null
     try {
+      # Heartbeats run in their own runspace with hard per-call timeouts, so slow resource
+      # sampling, JSON writes or SSH calls here can no longer starve the remote watchdog.
+      $heartbeat = Start-ControllerHeartbeat -SshPath $sshPath -SshArgumentPrefix @(Get-RemoteSshArgumentPrefix) `
+        -CommandPrefix $remoteCommandPrefix -HeartbeatScriptTemplate (Get-RemoteSignalScript 'heartbeat') `
+        -CancelScript (Get-RemoteSignalScript 'cancel') -SimulateLossAfterSeconds $SimulateHeartbeatLossAfterSeconds
       while (!$sshProcess.WaitForExit(5000)) {
+        Set-ControllerMonitorProgress $heartbeat
         $samplePhase = if ($Mode -eq 'load') { 'load' } else { 'smoke' }
         $resourceSamples += Get-ResourceSample $samplePhase $containerNames $baseline $null $ManagementUrl $PrometheusUrl
         Save-Json $resourcePath $resourceSamples
         $decision = Get-ResourceSafetyDecision -Samples $resourceSamples
+        Set-ControllerMonitorProgress $heartbeat
         if ($decision -and !$cancelRequested) {
           $safetyStop = $decision
+          $controllerSafetyStop = $decision
           $cancelRequested = $true
           Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase=$samplePhase; decision=$decision; samples=$resourceSamples; limits=(Get-ResourceGuardLimits) }
-          try { Invoke-RemoteSignal 'cancel' } catch {
-            $heartbeatLost = $true
+          Stop-ControllerHeartbeat $heartbeat
+          try { Invoke-RemoteCancel } catch {
             $remoteTransferError = "Explicit cancellation failed; watchdog fallback will stop k6: $($_.Exception.Message)"
           }
         }
 
-        if (!$heartbeatLost -and !$heartbeatSimulationActive -and !$cancelRequested) {
-          if ($SimulateHeartbeatLossAfterSeconds -gt 0 -and $script:RemoteK6StartConfirmedAt -and
-              ((Get-Date) - $script:RemoteK6StartConfirmedAt).TotalSeconds -ge $SimulateHeartbeatLossAfterSeconds) {
-            $heartbeatSimulationActive = $true
-            Write-Host 'Heartbeat-loss test active: controller updates stopped; remote watchdog remains enabled.'
-          } else {
-            try { Invoke-RemoteSignal 'heartbeat' }
-            catch {
-              $heartbeatLost = $true
-              if (!$safetyStop) {
-                $safetyStop = [pscustomobject]@{ stop=$true; code='controller-heartbeat-failed'; reason=$_.Exception.Message }
-              }
-            }
+        $heartbeatFailure = Get-ControllerHeartbeatFailure $heartbeat
+        if ($heartbeatFailure -and !$cancelRequested) {
+          # Controller-side cause is kept; the remote watchdog code is stored separately.
+          $cancelRequested = $true
+          if (!$controllerSafetyStop) { $controllerSafetyStop = $heartbeatFailure }
+          if (!$safetyStop) { $safetyStop = $controllerSafetyStop }
+          Stop-ControllerHeartbeat $heartbeat
+          try { Invoke-RemoteCancel } catch {
+            $remoteTransferError = "Explicit cancellation failed; watchdog fallback will stop k6: $($_.Exception.Message)"
           }
+        }
+        if ($heartbeat.State.startAckUtc -and !$script:RemoteK6StartConfirmedAt) {
+          $script:RemoteK6StartConfirmedAt = $heartbeat.State.startAckUtc
+        }
+        if ($heartbeat.State.simulationActive -and !$heartbeatSimulationActive) {
+          $heartbeatSimulationActive = $true
+          Write-Host 'Heartbeat-loss test active: controller updates stopped; remote watchdog remains enabled.'
         }
       }
     } catch {
-      try { Invoke-RemoteSignal 'cancel' } catch {
+      if ($heartbeat) { Stop-ControllerHeartbeat $heartbeat }
+      try { Invoke-RemoteCancel } catch {
         $remoteTransferError = "Explicit cancellation failed; watchdog fallback will stop k6: $($_.Exception.Message)"
       }
-      if (!$sshProcess.HasExited) { $sshProcess.WaitForExit() }
+      # Heartbeats are stopped and cancel is requested; the worker stops k6 itself. Bound the wait.
+      if (!$sshProcess.WaitForExit(180000)) {
+        try { $sshProcess.Kill($true) } catch { }
+        $remoteTransferError = "Generator SSH session did not end within 180 s after cancellation and was terminated; remote watchdog is the fallback. $remoteTransferError"
+      }
       throw
     } finally {
+      if ($heartbeat) {
+        Stop-ControllerHeartbeat $heartbeat
+        $heartbeatReport = Get-ControllerHeartbeatReport $heartbeat
+        if ($heartbeatReport.failure -and !$controllerSafetyStop) {
+          $controllerSafetyStop = $heartbeatReport.failure
+          if (!$safetyStop) { $safetyStop = $controllerSafetyStop }
+        }
+        if ($heartbeat.State.startAckUtc -and !$script:RemoteK6StartConfirmedAt) { $script:RemoteK6StartConfirmedAt = $heartbeat.State.startAckUtc }
+        if ($heartbeat.State.simulationActive) { $heartbeatSimulationActive = $true }
+        Save-Json (Join-Path $out 'controller-heartbeat.json') $heartbeatReport
+      }
       $sshProcess.WaitForExit()
     }
     $remoteCompletedAt = Get-Date
@@ -637,9 +673,11 @@ try {
       throw 'Remote k6 timestamps are out of order.'
     }
     $version = [string]$remoteRunRecord.k6Version
-    if ($remoteRunRecord.safetyStop) { $safetyStop = $remoteRunRecord.safetyStop }
+    # Keep the controller-side first cause; the generator's own decision is stored separately.
+    $generatorSafetyStop = $remoteRunRecord.safetyStop
+    if ($generatorSafetyStop -and !$safetyStop) { $safetyStop = $generatorSafetyStop }
     if ($remoteRunRecord.recoveryAlert) { $recoveryAlert = $remoteRunRecord.recoveryAlert }
-    if ($heartbeatSimulationActive -and $remoteRunRecord.safetyStop.code -ne 'controller-heartbeat-lost') {
+    if ($heartbeatSimulationActive -and $generatorSafetyStop.code -ne 'controller-heartbeat-lost') {
       throw 'Heartbeat-loss pilot did not stop through the remote watchdog.'
     }
     if ($official -and $Protocol -eq 'grpc') {
@@ -828,6 +866,8 @@ try {
     profile=$env:PROFILE
     evidence=$Evidence
     safetyStop=$safetyStop
+    controllerSafetyStop=$controllerSafetyStop
+    generatorSafetyStop=$generatorSafetyStop
     recoveryAlert=$recoveryAlert
     resourceGuardLimits=(Get-ResourceGuardLimits)
     resourceMonitorSamples=$resourceSamples.Count
