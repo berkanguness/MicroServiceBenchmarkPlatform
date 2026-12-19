@@ -7,7 +7,7 @@ export function createGrpcInspector() {
     const status = grpcStatus(response);
     const serialized = status === 0 && response.message
       && typeof response.message === 'object'
-      ? JSON.stringify(response.message) : null;
+      ? JSON.stringify(response.message, ['patient','latestReport','reports','id','tcNo','fullName','birthDate','bloodType','doctorName','sampleType','createdAt','items','testCode','testName','resultValue','unit','isCritical']) : null;
 
     if (serialized !== null && previous
         && previous.workload === workload
