@@ -6,6 +6,12 @@ import { readFileSync,writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+export function validHop(headers, id, protocol, ms) {
+  const match=/^hop;dur=(\d+\.\d{3});desc="(rest|graphql|grpc)"$/.exec(headers.get('server-timing'));
+  return Boolean(match && headers.get('x-request-id')===id && match[2]===protocol &&
+    Number.isFinite(ms) && ms>=0 && Math.abs(Number(match[1])-ms)<=0.000500001);
+}
+
 export function equivalentBff(direct, bff, scenario, protocol) {
   if (!validate(direct,scenario) || bff?.protocol !== protocol || bff.scenario !== scenario ||
       !Number.isFinite(bff.hopLatencyMs) || bff.hopLatencyMs < 0 ||
@@ -63,11 +69,23 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if(grafana?.database!=='ok') result.issues.push('grafana');
   result.readyForSmoke=result.issues.length===0;
   if (result.readyForSmoke && process.argv.includes('--bff')) {
+    result.bffHops=[];
     for (const scenario of ['S1','S2']) {
       const id=patientId(scenario);
       const direct=await get('8080/api/v1/patients/'+id+'/'+(scenario==='S1'?'summary':'lab-history'));
       for(const protocol of ['rest','graphql','grpc']){
-        const data=await get('8085/api/bff/patients/'+id+'/lab?scenario='+scenario+'&protocol='+protocol);
+        const requestId=crypto.randomUUID();
+        const path='http://127.0.0.1:8085/api/bff/patients/'+id+'/lab?scenario='+scenario+'&protocol='+protocol;
+        let data;
+        try {
+          const response=await fetch(path,{headers:{'X-Request-Id':requestId},redirect:'error',signal:AbortSignal.timeout(5000)});
+          if(response.status!==200) throw Error('BFF HTTP '+response.status);
+          data=await response.json();
+          if(!validHop(response.headers,requestId,protocol,data?.hopLatencyMs)) throw Error('BFF header mismatch');
+          result.bffHops.push({scenario,protocol,requestId,hopLatencyMs:data.hopLatencyMs});
+        } catch {
+          result.issues.push('bff-hop-'+scenario+'-'+protocol);
+        }
         if(!equivalentBff(direct,data,scenario,protocol)) result.issues.push('bff-'+scenario+'-'+protocol);
       }
     }
