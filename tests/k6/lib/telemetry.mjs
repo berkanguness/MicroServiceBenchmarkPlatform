@@ -1,7 +1,7 @@
 ﻿import assert from 'node:assert/strict';
 
 export function measurementWindow(run, config) {
-  const start = Date.parse(run.k6StartedAt) + config.warmup * 1000;
+  const start = Date.parse(run.controllerK6StartedAt ?? run.k6StartedAt) + config.warmup * 1000;
   let duration = config.seconds;
   if (config.profile === 's8') {
     const s = config.s8;

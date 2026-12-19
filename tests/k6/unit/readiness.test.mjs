@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { services, inventoryIssues, telemetryIssues } from '../lib/deployment.mjs';
 import { checkPreparation, checkApproval } from '../lib/readiness.mjs';
+import { twoMachineTopology } from '../lib/execution-topology.mjs';
 
 const approval={qaSha:'a'.repeat(40),backendSha:'b'.repeat(40),dataset:'c'.repeat(64),
   approved:true,approvedBy:'fixture',approvedAt:'2020-01-01',approvalRef:'fixture',allowed:['S1'],
@@ -12,6 +13,7 @@ const approval={qaSha:'a'.repeat(40),backendSha:'b'.repeat(40),dataset:'c'.repea
 
 test('approval and deployment checks reject wrong limits, stale measurements and credentials',()=>{
   checkApproval(approval,approval.qaSha);
+  assert.throws(()=>checkApproval({...approval,executionTopology:{...twoMachineTopology,generator:{...twoMachineTopology.generator,address:'192.168.1.99'}}},approval.qaSha));
   assert.throws(()=>checkApproval({...approval,allowed:'S10'},approval.qaSha));
   assert.throws(()=>checkApproval({...approval,nested:{token:'fixture'}},approval.qaSha));
   const inventory={}, a={resourceLimits:{},imageDigests:{}};

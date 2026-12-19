@@ -1,6 +1,7 @@
 param(
   [ValidateSet('smoke','load')][string]$Mode = 'smoke',
   [ValidateSet('rest','graphql','grpc','both','all')][string]$Protocol = 'rest',
+  [ValidateSet('local','remote')][string]$Generator = 'local',
   [string]$BaseUrl = 'http://127.0.0.1:8080',
   [string]$ManagementUrl = 'http://127.0.0.1:8081',
   [string]$PrometheusUrl = 'http://127.0.0.1:9090',
@@ -9,18 +10,111 @@ param(
   [ValidateSet('backend','mock-only')][string]$Evidence = 'backend',
   [ValidatePattern('^[0-9a-f]{32}$')][string]$TrialId,
   [switch]$Pilot,
-  [string]$EnvironmentRecord
+  [string]$EnvironmentRecord,
+  [ValidateRange(1,60)][int]$SimulateHeartbeatLossAfterSeconds = 0
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'resource-guard.psm1') -Force
 if ($Mode -eq 'load' -and $Protocol -in @('both','all')) { throw 'Yük testi tek protokolle çalışır: rest, graphql veya grpc.' }
+if ($Generator -eq 'remote' -and $PSVersionTable.PSVersion.Major -lt 7) { throw 'Remote generator execution requires PowerShell 7 or later.' }
 $profile = if ($env:PROFILE) { $env:PROFILE } else { 'shakedown' }
-$runId = if ($TrialId) { $TrialId } else { Get-Date -Format 'yyyyMMdd-HHmmss-fff' }
+$runId = if ($TrialId) { $TrialId } elseif ($Generator -eq 'remote') { [Guid]::NewGuid().ToString('N') } else { Get-Date -Format 'yyyyMMdd-HHmmss-fff' }
 $startedAt = (Get-Date).ToString('o')
 $out = Join-Path $PSScriptRoot "results/$runId-$Mode-$Protocol"
 New-Item -ItemType Directory -Path $out | Out-Null
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Save-Json($path, $value) { [IO.File]::WriteAllText($path, ($value | ConvertTo-Json -Depth 50), $utf8) }
+function Get-JsonStringField([string]$Json, [string]$Name) {
+  $pattern = '"' + [regex]::Escape($Name) + '"\s*:\s*"((?:\\.|[^"\\])*)"'
+  $match = [regex]::Match($Json, $pattern)
+  if (!$match.Success) { return $null }
+  return $match.Groups[1].Value
+}
+$executionTopology = [ordered]@{ mode='single-machine' }
+if ($Generator -eq 'remote') {
+  $executionTopology = [ordered]@{
+    mode='two-machine'
+    controller=[ordered]@{ name='Merve'; address='192.168.1.48' }
+    generator=[ordered]@{ name='Acer'; address='192.168.1.36'; user='Mert Tunçsezen' }
+    paths=[ordered]@{
+      repository='%LOCALAPPDATA%\YM491\Remote-Generator-fa1416f'
+      worker='%LOCALAPPDATA%\YM491\remote-k6.ps1'
+      results='%LOCALAPPDATA%\YM491\Remote-Runs'
+    }
+  }
+  if ($BaseUrl -eq 'http://127.0.0.1:8080') { $BaseUrl = "http://$($executionTopology.controller.address):8080" }
+  if ($GrpcUrl -eq '127.0.0.1:9091') { $GrpcUrl = "$($executionTopology.controller.address):9091" }
+}
+$remoteRunRecord = $null
+$remoteStartedAt = $null
+$remoteCompletedAt = $null
+$controllerK6StartedAt = $null
+$remoteK6StartedAt = $null
+$remoteK6EndedAt = $null
+$generatorRunSha256 = $null
+$script:RemoteK6StartConfirmedAt = $null
+$remoteTransferError = $null
+
+function ConvertTo-EncodedPowerShell([string]$Script) {
+  return [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Script))
+}
+
+function Get-RemoteSshArguments([string]$Command) {
+  $key = Join-Path $HOME '.ssh\ym491_ed25519'
+  if (!(Test-Path -LiteralPath $key -PathType Leaf)) { throw "SSH identity key is missing: $key" }
+  return @('-i',$key,'-o','BatchMode=yes','-o','ConnectTimeout=8','-o','ServerAliveInterval=5',
+    '-o','ServerAliveCountMax=3','-o','StrictHostKeyChecking=yes','-l',
+    [string]$executionTopology.generator.user,[string]$executionTopology.generator.address,$Command)
+}
+
+function Invoke-RemoteSignal([ValidateSet('heartbeat','cancel')][string]$Action) {
+  $remoteRunPath = "Join-Path (Join-Path `$env:LOCALAPPDATA 'YM491\Remote-Runs') '$runId'"
+  if ($Action -eq 'heartbeat') {
+    $controllerTimestamp = [DateTimeOffset]::UtcNow.ToString('o')
+    $scriptText = "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.heartbeat'),'$controllerTimestamp'); `$ready=Join-Path `$dir 'generator.ready'; `$start=Join-Path `$dir 'controller.start'; if (!(Test-Path -LiteralPath (Join-Path `$dir 'controller.cancel')) -and (Test-Path -LiteralPath `$ready) -and !(Test-Path -LiteralPath `$start)) { [IO.File]::WriteAllText(`$start,'$controllerTimestamp') }; if (Test-Path -LiteralPath `$start) { Write-Output 'YM491_K6_START_ACK' }"
+  } else {
+    $scriptText = "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.cancel'),'controller-requested-cancellation')"
+  }
+  $commandText = 'pwsh.exe -NoLogo -NoProfile -EncodedCommand ' + (ConvertTo-EncodedPowerShell $scriptText)
+  $sshArgs = Get-RemoteSshArguments $commandText
+  $output = & ssh.exe @sshArgs 2>&1
+  if ($LASTEXITCODE -ne 0) { throw "Remote $Action failed: $($output | Out-String)" }
+  if ($Action -eq 'heartbeat' -and (($output | Out-String) -match 'YM491_K6_START_ACK') -and !$script:RemoteK6StartConfirmedAt) {
+    $script:RemoteK6StartConfirmedAt = Get-Date
+  }
+}
+
+function Receive-RemoteArtifacts {
+  $remoteUser = [string]$executionTopology.generator.user
+  $remoteRunPath = "C:/Users/$remoteUser/AppData/Local/YM491/Remote-Runs/$runId"
+  $localRunPath = (Resolve-Path -LiteralPath $out).Path.Replace('\','/')
+  $quote = { param([string]$Path) '"' + $Path.Replace('"','\"') + '"' }
+  $files = @(
+    @('run.json','generator-run.json'),
+    @('generator-resource-monitor.json','generator-resource-monitor.json'),
+    @('console.stdout.log','generator-console.stdout.log'),
+    @('console.stderr.log','generator-console.stderr.log'),
+    @('safety-stop.json','generator-safety-stop.json')
+  )
+  $commands = foreach ($file in $files) {
+    'get {0} {1}' -f (& $quote "$remoteRunPath/$($file[0])"),(& $quote "$localRunPath/$($file[1])")
+  }
+  $optional = @(
+    @('raw.json','raw.json'),
+    @('summary.json','summary.json'),
+    @('preflight-grpc-summary.json','preflight-grpc-summary.json'),
+    @('preflight-grpc.log','preflight-grpc.log')
+  )
+  foreach ($file in $optional) {
+    $commands += '-get {0} {1}' -f (& $quote "$remoteRunPath/$($file[0])"),(& $quote "$localRunPath/$($file[1])")
+  }
+  $batch = ($commands -join "`n") + "`n"
+  $target = "$remoteUser@$($executionTopology.generator.address)"
+  $sftpArgs = @('-i',(Join-Path $HOME '.ssh\ym491_ed25519'),'-o','BatchMode=yes',
+    '-o','ConnectTimeout=8','-o','StrictHostKeyChecking=yes','-b','-',$target)
+  $output = $batch | & sftp.exe @sftpArgs 2>&1
+  if ($LASTEXITCODE -ne 0) { throw "Remote artifact transfer failed: $($output | Out-String)" }
+}
 function Get-DockerNames {
   try {
     $names = @(& docker ps --format '{{.Names}}' 2>$null)
@@ -198,6 +292,10 @@ Assert-AbsoluteEndpoint 'ManagementUrl' $ManagementUrl
 if ($Protocol -in @('grpc','all')) { Assert-GrpcTarget $GrpcUrl }
 
 if ($Pilot -and ($Mode -ne 'load' -or $profile -notin @('arrival-rate','connection') -or $BaseUrl -ne 'http://127.0.0.1:8080' -or $GrpcUrl -ne '127.0.0.1:9091')) { throw 'Only local S9/S10 pilots allowed' }
+if ($SimulateHeartbeatLossAfterSeconds -gt 0 -and
+    ($Generator -ne 'remote' -or $Mode -ne 'load' -or $profile -ne 'shakedown' -or [int]$env:VUS -ne 1)) {
+  throw 'Heartbeat-loss simulation is restricted to a remote 1 VU shakedown.'
+}
 $official = !$Pilot -and $Mode -eq 'load' -and $profile -ne 'shakedown'
 $info = $null
 $environmentHash = $null
@@ -225,6 +323,21 @@ if ($official) {
   }
   if (!$EnvironmentRecord) { throw 'Doruk ile hazırlanan ortam kaydını -EnvironmentRecord ile verin.' }
   $environment = Get-Content -LiteralPath $EnvironmentRecord -Raw -Encoding UTF8 | ConvertFrom-Json
+  if ($Generator -eq 'remote') {
+    $topology = $environment.executionTopology
+    if ($topology.mode -ne 'two-machine' -or
+        $topology.controller.name -ne 'Merve' -or $topology.controller.address -ne '192.168.1.48' -or
+        $topology.generator.name -ne 'Acer' -or $topology.generator.address -ne '192.168.1.36' -or !$topology.generator.user -or
+        $topology.paths.repository -ne '%LOCALAPPDATA%\YM491\Remote-Generator-fa1416f' -or
+        $topology.paths.worker -ne '%LOCALAPPDATA%\YM491\remote-k6.ps1' -or
+        $topology.paths.results -ne '%LOCALAPPDATA%\YM491\Remote-Runs') {
+      throw 'Approval topology does not match the configured two-machine generator.'
+    }
+    if ($topology.generator.user -ne 'Mert Tunçsezen') { throw 'Approval generator account mismatch.' }
+    $executionTopology = $topology
+  } elseif ($environment.executionTopology.mode -eq 'two-machine') {
+    throw 'The approval requires the remote generator; use -Generator remote.'
+  }
   foreach ($key in @('resourceLimits','imageDigests','cachePolicy','protocolOrder','repetition','monitoringMode','equivalenceEvidence','fullVerificationEvidence')) {
     if (!$environment.$key) { throw "Ortam kaydında eksik: $key" }
   }
@@ -286,9 +399,12 @@ if ($official) {
   } catch { throw "Uç nokta ön kontrolü başarısız: $($_.Exception.Message)" }
 }
 . (Join-Path $PSScriptRoot '../portable/Resolve-K6.ps1')
-$K6 = Resolve-K6Executable -Requested $K6
-$version = (& $K6 version | Out-String).Trim()
-if ($LASTEXITCODE -ne 0) { throw 'k6 version komutu başarısız.' }
+$version = 'remote'
+if ($Generator -eq 'local') {
+  $K6 = Resolve-K6Executable -Requested $K6
+  $version = (& $K6 version | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0) { throw 'k6 version komutu başarısız.' }
+}
 $protoDir = (Resolve-Path (Join-Path $PSScriptRoot '..\..\services\CommonProto\src\main\proto')).Path
 if ($official) {
   if ($environment.approved -isnot [bool] -or !$environment.approved -or !$environment.approvalRef -or !$environment.approvedBy -or !$environment.approvedAt) {
@@ -299,7 +415,7 @@ if ($official) {
   if ($profile -in @('high','spike') -and ($environment.highLoadApproved -isnot [bool] -or !$environment.highLoadApproved -or !$environment.generatorCapacityEvidence)) { throw 'High load not approved' }
   if (!$TrialId) { throw 'Official measurements require campaign.mjs and verified preparation' }
 }
-if ($official -and $Protocol -eq 'grpc') {
+if ($official -and $Protocol -eq 'grpc' -and $Generator -eq 'local') {
   $preflightSummary = Join-Path $out 'preflight-grpc-summary.json'
   $preflightArgs = @('run','-e','PROTOCOL=grpc','-e','PREFLIGHT_ONLY=yes','-e',"GRPC_URL=$GrpcUrl",
     '-e',"PROTO_DIR=$protoDir",'-e',"SUMMARY_PATH=$preflightSummary",(Join-Path $PSScriptRoot 'smoke.js'))
@@ -336,7 +452,217 @@ try {
     }
     if (!(Test-ResourceStabilityWindow -Samples $checks)) { throw 'Unsafe preparation window' }
   }
-  if ($Mode -eq 'load') {
+  if ($Generator -eq 'remote') {
+    $containerNames = @()
+    $baseline = @{}
+    if ($Mode -eq 'load') {
+      $containerNames = @(Get-DockerNames)
+      if ($Evidence -eq 'backend' -and $containerNames -notcontains 'lab-result-service') { throw 'Missing lab-result-service resource telemetry' }
+      if ($containerNames.Count) {
+        foreach ($container in @(Get-DockerSnapshot $containerNames)) {
+          $baseline[$container.Name.TrimStart('/')] = [pscustomobject]@{
+            restartCount = [int]$container.RestartCount
+            id = $container.Id
+          }
+        }
+      }
+      $resourcePath = Join-Path $out 'resource-monitor.json'
+      $guardLimits = Get-ResourceGuardLimits
+      $preflightStable = $false
+      for ($sampleNumber = 1; $sampleNumber -le 12; $sampleNumber++) {
+        $resourceSamples += Get-ResourceSample 'preflight' $containerNames $baseline $null $ManagementUrl $PrometheusUrl
+        Save-Json $resourcePath $resourceSamples
+        $decision = Get-ResourceSafetyDecision -Samples $resourceSamples
+        if ($decision) {
+          $safetyStop = $decision
+          Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='preflight'; decision=$decision; samples=$resourceSamples; limits=$guardLimits }
+          throw "Kaynak güvenlik kapısı testi başlatmadı: $($decision.reason)"
+        }
+        if (Test-ResourceStabilityWindow -Samples $resourceSamples) { $preflightStable = $true; break }
+        if ($sampleNumber -lt 12) { Start-Sleep -Seconds 5 }
+      }
+      if (!$preflightStable) {
+        $safetyStop = [pscustomobject]@{ stop=$true; code='no-stable-window'; reason='No three consecutive host samples met the preflight stability limits within 12 attempts.' }
+        Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase='preflight'; decision=$safetyStop; samples=$resourceSamples; limits=$guardLimits }
+        throw "Kaynak güvenlik kapısı testi başlatmadı: $($safetyStop.reason)"
+      }
+    } else {
+      $resourcePath = Join-Path $out 'resource-monitor.json'
+      if ($checks) { $resourceSamples += $checks }
+      Save-Json $resourcePath $resourceSamples
+    }
+
+    $remoteRepo = "C:\Users\$($executionTopology.generator.user)\AppData\Local\YM491\Remote-Generator-fa1416f"
+    $remoteRunPath = "C:\Users\$($executionTopology.generator.user)\AppData\Local\YM491\Remote-Runs\$runId"
+    $remoteProtoDir = Join-Path $remoteRepo 'services\CommonProto\src\main\proto'
+    $remoteScript = Join-Path $remoteRepo "tests\k6\$script"
+    $remoteArguments = @($arguments | ForEach-Object { [string]$_ })
+    for ($index = 0; $index -lt $remoteArguments.Count; $index++) {
+      if ($remoteArguments[$index] -like 'json=*raw.json') { $remoteArguments[$index] = "json=$remoteRunPath\raw.json" }
+      if ($remoteArguments[$index] -like 'SUMMARY_PATH=*') { $remoteArguments[$index] = "SUMMARY_PATH=$remoteRunPath\summary.json" }
+      if ($remoteArguments[$index] -like 'PROTO_DIR=*') { $remoteArguments[$index] = "PROTO_DIR=$remoteProtoDir" }
+      if ($remoteArguments[$index] -eq (Join-Path $PSScriptRoot $script)) { $remoteArguments[$index] = $remoteScript }
+    }
+    $remotePreflightArguments = @()
+    if ($official -and $Protocol -eq 'grpc') {
+      $remotePreflightArguments = @('run','-e','PROTOCOL=grpc','-e','PREFLIGHT_ONLY=yes','-e',"GRPC_URL=$GrpcUrl",
+        '-e',"PROTO_DIR=$remoteProtoDir",'-e',"SUMMARY_PATH=$remoteRunPath\preflight-grpc-summary.json",
+        (Join-Path $remoteRepo 'tests\k6\smoke.js'))
+    }
+    $qaSha = (& git rev-parse HEAD 2>$null | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or $qaSha -notmatch '^[0-9a-f]{40}$') { throw 'Controller Git SHA could not be verified for remote execution.' }
+    $request = [ordered]@{
+      runId = $runId
+      mode = $Mode
+      protocol = $Protocol
+      qaSha = $qaSha
+      executionTopology = $executionTopology
+      arguments = $remoteArguments
+      preflightArguments = $remotePreflightArguments
+    }
+    $requestBase64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($request | ConvertTo-Json -Depth 20 -Compress)))
+    $workerPath = "Join-Path `$env:LOCALAPPDATA 'YM491\remote-k6.ps1'"
+    $workerHash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'remote-k6.ps1') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $launchScript = "`$worker=$workerPath; `$actual=(Get-FileHash -LiteralPath `$worker -Algorithm SHA256).Hash.ToLowerInvariant(); if (`$actual -ne '$workerHash') { throw 'Remote worker hash mismatch.' }; & `$worker -RequestBase64 '$requestBase64'"
+    $remoteCommand = 'pwsh.exe -NoLogo -NoProfile -EncodedCommand ' + (ConvertTo-EncodedPowerShell $launchScript)
+    $sshPath = (Get-Command 'ssh.exe' -ErrorAction Stop).Source
+    $sshArgs = Get-RemoteSshArguments $remoteCommand
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $sshPath
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.StandardOutputEncoding = [Text.Encoding]::UTF8
+    $startInfo.StandardErrorEncoding = [Text.Encoding]::UTF8
+    foreach ($argument in $sshArgs) { [void]$startInfo.ArgumentList.Add([string]$argument) }
+    $sshProcess = New-Object System.Diagnostics.Process
+    $sshProcess.StartInfo = $startInfo
+    $remoteStartedAt = Get-Date
+    if (!$sshProcess.Start()) { throw 'SSH generator process could not be started.' }
+    $sshStdoutTask = $sshProcess.StandardOutput.ReadToEndAsync()
+    $sshStderrTask = $sshProcess.StandardError.ReadToEndAsync()
+    $heartbeatLost = $false
+    $cancelRequested = $false
+    $heartbeatSimulationActive = $false
+    try {
+      while (!$sshProcess.WaitForExit(5000)) {
+        $samplePhase = if ($Mode -eq 'load') { 'load' } else { 'smoke' }
+        $resourceSamples += Get-ResourceSample $samplePhase $containerNames $baseline $null $ManagementUrl $PrometheusUrl
+        Save-Json $resourcePath $resourceSamples
+        $decision = Get-ResourceSafetyDecision -Samples $resourceSamples
+        if ($decision -and !$cancelRequested) {
+          $safetyStop = $decision
+          $cancelRequested = $true
+          Save-Json (Join-Path $out 'safety-stop.json') @{ runId=$runId; phase=$samplePhase; decision=$decision; samples=$resourceSamples; limits=(Get-ResourceGuardLimits) }
+          try { Invoke-RemoteSignal 'cancel' } catch {
+            $heartbeatLost = $true
+            $remoteTransferError = "Explicit cancellation failed; watchdog fallback will stop k6: $($_.Exception.Message)"
+          }
+        }
+
+        if (!$heartbeatLost -and !$heartbeatSimulationActive -and !$cancelRequested) {
+          if ($SimulateHeartbeatLossAfterSeconds -gt 0 -and $script:RemoteK6StartConfirmedAt -and
+              ((Get-Date) - $script:RemoteK6StartConfirmedAt).TotalSeconds -ge $SimulateHeartbeatLossAfterSeconds) {
+            $heartbeatSimulationActive = $true
+            Write-Host 'Heartbeat-loss test active: controller updates stopped; remote watchdog remains enabled.'
+          } else {
+            try { Invoke-RemoteSignal 'heartbeat' }
+            catch {
+              $heartbeatLost = $true
+              if (!$safetyStop) {
+                $safetyStop = [pscustomobject]@{ stop=$true; code='controller-heartbeat-failed'; reason=$_.Exception.Message }
+              }
+            }
+          }
+        }
+      }
+    } catch {
+      try { Invoke-RemoteSignal 'cancel' } catch {
+        $remoteTransferError = "Explicit cancellation failed; watchdog fallback will stop k6: $($_.Exception.Message)"
+      }
+      if (!$sshProcess.HasExited) { $sshProcess.WaitForExit() }
+      throw
+    } finally {
+      $sshProcess.WaitForExit()
+    }
+    $remoteCompletedAt = Get-Date
+    $sshStdout = $sshStdoutTask.GetAwaiter().GetResult()
+    $sshStderr = $sshStderrTask.GetAwaiter().GetResult()
+    [IO.File]::WriteAllText((Join-Path $out 'controller-ssh.stdout.log'), $sshStdout, $utf8)
+    [IO.File]::WriteAllText((Join-Path $out 'controller-ssh.stderr.log'), $sshStderr, $utf8)
+    $exit = [int]$sshProcess.ExitCode
+    $sshProcess.Dispose()
+    try {
+      Receive-RemoteArtifacts
+      $remoteRunJson = Get-Content -LiteralPath (Join-Path $out 'generator-run.json') -Raw -Encoding UTF8
+      $remoteRunRecord = $remoteRunJson | ConvertFrom-Json
+      $remoteK6StartedAt = Get-JsonStringField $remoteRunJson 'k6StartedAt'
+      $remoteK6EndedAt = Get-JsonStringField $remoteRunJson 'k6EndedAt'
+      $controllerK6StartedAt = Get-JsonStringField $remoteRunJson 'controllerK6StartedAt'
+      $generatorRunSha256 = (Get-FileHash -LiteralPath (Join-Path $out 'generator-run.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+      if (Test-Path -LiteralPath (Join-Path $out 'summary.json') -PathType Leaf) {
+        Copy-Item -LiteralPath (Join-Path $out 'summary.json') -Destination (Join-Path $out 'generator-summary.json')
+      }
+    } catch {
+      $remoteTransferError = $_.Exception.Message
+      throw
+    }
+    if ($remoteRunRecord.runId -ne $runId -or $remoteRunRecord.exitCode -ne $exit) {
+      throw 'Remote exit-code or run identity mismatch.'
+    }
+    if ($remoteRunRecord.executionTopology.mode -ne $executionTopology.mode -or
+        $remoteRunRecord.executionTopology.generator.address -ne $executionTopology.generator.address) {
+      throw 'Remote topology evidence mismatch.'
+    }
+    foreach ($artifact in @(
+      @{ name='raw.json'; hash=$remoteRunRecord.rawSha256 },
+      @{ name='summary.json'; hash=$remoteRunRecord.summarySha256 },
+      @{ name='generator-resource-monitor.json'; hash=$remoteRunRecord.generatorTelemetrySha256 },
+      @{ name='generator-console.stdout.log'; hash=$remoteRunRecord.stdoutSha256 },
+      @{ name='generator-console.stderr.log'; hash=$remoteRunRecord.stderrSha256 }
+    )) {
+      $artifactPath = Join-Path $out $artifact.name
+      if ($artifact.hash) {
+        if (!(Test-Path -LiteralPath $artifactPath -PathType Leaf)) { throw "Remote artifact missing after transfer: $($artifact.name)" }
+        $localHash = (Get-FileHash -LiteralPath $artifactPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($localHash -ne $artifact.hash) { throw "Remote artifact integrity check failed: $($artifact.name)" }
+      } elseif (Test-Path -LiteralPath $artifactPath -PathType Leaf) {
+        throw "Unexpected unverified remote artifact: $($artifact.name)"
+      }
+    }
+    if ($exit -eq 0 -and (!$remoteK6StartedAt -or !$remoteK6EndedAt -or !$controllerK6StartedAt)) { throw 'Remote k6 timestamps are missing.' }
+    if ($remoteK6StartedAt -and $remoteK6EndedAt -and
+        [DateTimeOffset]::Parse($remoteK6StartedAt,[Globalization.CultureInfo]::InvariantCulture) -gt
+        [DateTimeOffset]::Parse($remoteK6EndedAt,[Globalization.CultureInfo]::InvariantCulture)) {
+      throw 'Remote k6 timestamps are out of order.'
+    }
+    $version = [string]$remoteRunRecord.k6Version
+    if ($remoteRunRecord.safetyStop) { $safetyStop = $remoteRunRecord.safetyStop }
+    if ($remoteRunRecord.recoveryAlert) { $recoveryAlert = $remoteRunRecord.recoveryAlert }
+    if ($heartbeatSimulationActive -and $remoteRunRecord.safetyStop.code -ne 'controller-heartbeat-lost') {
+      throw 'Heartbeat-loss pilot did not stop through the remote watchdog.'
+    }
+    if ($official -and $Protocol -eq 'grpc') {
+      $preflight = Get-Content -LiteralPath (Join-Path $out 'preflight-grpc-summary.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($preflight.data.metrics.checks.values.rate -ne 1) { throw 'Remote gRPC S1 contract preflight did not pass.' }
+    }
+
+    if ($Mode -eq 'load') {
+      for ($sampleNumber = 1; $sampleNumber -le 9; $sampleNumber++) {
+        if ($sampleNumber -gt 6 -and ($recoveryAlert -or (Test-ResourceStabilityWindow -Samples $resourceSamples))) { break }
+        Start-Sleep -Seconds 5
+        $resourceSamples += Get-ResourceSample 'recovery' $containerNames $baseline $null $ManagementUrl $PrometheusUrl
+        Save-Json $resourcePath $resourceSamples
+        $recoveryDecision = Get-ResourceSafetyDecision -Samples @($resourceSamples | Select-Object -Last 4)
+        if ($recoveryDecision) { $recoveryAlert = $recoveryDecision }
+      }
+      if (!(Test-ResourceStabilityWindow -Samples $resourceSamples) -and !$recoveryAlert) {
+        $recoveryAlert = @{code='unstable-recovery';reason='Final three controller samples not stable'}
+      }
+      if ($safetyStop -or $recoveryAlert) { $exit = 1 }
+    }
+  }
+  if ($Generator -eq 'local' -and $Mode -eq 'load') {
     $containerNames = @(Get-DockerNames)
     $baseline = @{}
     if ($Evidence -eq 'backend' -and $containerNames -notcontains 'lab-result-service') { throw 'Missing lab-result-service resource telemetry' }
@@ -464,7 +790,7 @@ try {
     if ($stderrText) { $consoleText += "`r`n--- stderr ---`r`n$stderrText" }
     [IO.File]::WriteAllText((Join-Path $out 'console.log'), $consoleText, $utf8)
     if ($consoleText) { Get-Content -LiteralPath (Join-Path $out 'console.log') -Tail 35 | Write-Host }
-  } else {
+  } elseif ($Generator -eq 'local') {
     & $K6 @arguments 2>&1 | Tee-Object -FilePath (Join-Path $out 'console.log')
     $exit = $LASTEXITCODE
   }
@@ -478,7 +804,36 @@ try {
     }
   }
 } finally {
-  Save-Json (Join-Path $out 'run.json') @{ runId=$runId; mode=$Mode; protocol=$Protocol; baseUrl=$BaseUrl; managementUrl=$ManagementUrl; prometheusUrl=$PrometheusUrl; grpcUrl=$GrpcUrl; environmentRecordSha256=$environmentHash; exitCode=$exit; startedAt=$startedAt; k6StartedAt=$(if($k6StartedAt){$k6StartedAt.ToString('o')}else{$null}); k6EndedAt=$(if($k6EndedAt){$k6EndedAt.ToString('o')}else{$null}); completedAt=(Get-Date).ToString('o'); k6Version=$version; profile=$env:PROFILE; evidence=$Evidence; safetyStop=$safetyStop; recoveryAlert=$recoveryAlert; resourceGuardLimits=(Get-ResourceGuardLimits); resourceMonitorSamples=$resourceSamples.Count; resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($recoveryAlert) { 'recovery-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' }); note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.' }
+  Save-Json (Join-Path $out 'run.json') @{
+    runId=$runId
+    mode=$Mode
+    protocol=$Protocol
+    baseUrl=$BaseUrl
+    managementUrl=$ManagementUrl
+    prometheusUrl=$PrometheusUrl
+    grpcUrl=$GrpcUrl
+    environmentRecordSha256=$environmentHash
+    executionTopology=$executionTopology
+    generatorRunSha256=$generatorRunSha256
+    controllerStartedAt=$(if($remoteStartedAt){$remoteStartedAt.ToString('o')}else{$null})
+    controllerCompletedAt=$(if($remoteCompletedAt){$remoteCompletedAt.ToString('o')}else{$null})
+    controllerK6StartedAt=$controllerK6StartedAt
+    remoteTransferError=$remoteTransferError
+    exitCode=$exit
+    startedAt=$startedAt
+    k6StartedAt=$(if($Generator -eq 'remote'){$remoteK6StartedAt}elseif($k6StartedAt){$k6StartedAt.ToString('o')}else{$null})
+    k6EndedAt=$(if($Generator -eq 'remote'){$remoteK6EndedAt}elseif($k6EndedAt){$k6EndedAt.ToString('o')}else{$null})
+    completedAt=(Get-Date).ToString('o')
+    k6Version=$version
+    profile=$env:PROFILE
+    evidence=$Evidence
+    safetyStop=$safetyStop
+    recoveryAlert=$recoveryAlert
+    resourceGuardLimits=(Get-ResourceGuardLimits)
+    resourceMonitorSamples=$resourceSamples.Count
+    resultStatus=$(if ($safetyStop) { 'safety-stopped-invalid' } elseif ($recoveryAlert) { 'recovery-invalid' } elseif ($exit -eq 0) { 'completed-review-required' } else { 'failed-review-required' })
+    note='Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.'
+  }
 }
 if ($Mode -eq 'load' -and $profile -eq 's8' -and (Test-Path -LiteralPath (Join-Path $out 'summary.json'))) {
   $evaluationPath = Join-Path $out 's8-evaluation.json'
