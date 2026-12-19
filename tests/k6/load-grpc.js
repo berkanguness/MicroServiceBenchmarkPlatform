@@ -4,12 +4,13 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 import { config, k6Scenario } from './lib/config.mjs';
 import { getS8Phase, summarizeS8PhaseMetrics, phaseThresholds } from './lib/s8-recovery.mjs';
 import { patientId, validate } from './lib/contract.mjs';
-import { decodeGrpc } from './lib/grpc-contract.mjs';
+import { createGrpcInspector } from './lib/grpc-inspection.mjs';
 import { connectGrpc, disconnectGrpc, loadGrpcSchema, requestGrpc } from './lib/grpc-client.js';
 import { operationScenario } from './lib/workload.mjs';
 
 loadGrpcSchema();
 const c = config({ ...__ENV, PROTOCOL: 'grpc' });
+const inspectGrpc = createGrpcInspector();
 const started = new Counter('qa_started');
 const operations = new Counter('qa_operations');
 const successes = new Counter('qa_successes');
@@ -65,9 +66,9 @@ export default function () {
   const elapsed = Date.now() - start;
   if (c.scenario === 'S10' && c.connectionMode === 'fresh') disconnectGrpc();
   if (measured) {
-    const result = decodeGrpc(response, workload);
+    const { result, contentValid } = inspectGrpc(response, workload);
     timeouts.add(result.reason === 'grpc_status_4', tags);
-    const contentValid = result.ok && validate(result.value, workload); const ok = contentValid;
+    const ok = contentValid;
     const workloadTags = { ...queryTypeTags(workload), ...tags };
     operations.add(1, workloadTags);
     successes.add(ok ? 1 : 0, workloadTags);
