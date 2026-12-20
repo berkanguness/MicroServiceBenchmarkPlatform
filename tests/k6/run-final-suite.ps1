@@ -90,6 +90,7 @@ for ($repetition = 1; $repetition -le [int]$manifest.repetitions; $repetition++)
           workload = [string]$definition.scenario
           profile = [string]$definition.profile
           vus = [int]$definition.vus
+          thinkTimeSeconds = if ($null -ne $definition.thinkTimeSeconds) { [double]$definition.thinkTimeSeconds } else { [double]$manifest.thinkTimeSeconds }
           seconds = [int]$definition.seconds
           mix = ''
           spikeStages = $stagesJson
