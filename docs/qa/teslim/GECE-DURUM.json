@@ -67,9 +67,10 @@
     }
   ],
   "automation": {
-    "how": "tests/k6/night-chain.ps1 (commit 9fe7ba8) started detached with Start-Process at 01:28:11, PID 1644; waits for ON/OFF re-run host PID 15476 to exit, then ON/OFF analysis -> client cancel -> S8b -> S8b single re-run -> normal-state check. Independent of the Claude session.",
-    "evidence": "scratchpad/night-chain.log and night-chain-status.json (heartbeat every 20 s while waiting); verified alive at 01:28:19",
-    "limits": "no new load after 09:30 (run-s8b -NotAfter = min(09:30, S8b start + 150 min)); hard stop 10:30"
+    "how": "tests/k6/night-chain.ps1 v2 (commit c2d20b7), detached PID 4504 started 01:36:48; v1 (PID 1644, only waiting) stopped 01:36:47. Waits for ON/OFF re-run host PID 15476, then: ON/OFF analysis, cancel (<=30 min), S8b (<=150 min incl. single re-run), rounds 2-3 for unstarted work, close-environment, make-night-report.mjs (GECE-RAPORU.md, SHA-ENVANTERI-GECE.md, KAPSAM night section), Git commit/push + draft PR after Azra identity and push-account verification.",
+    "evidence": "scratchpad/night-chain.log and night-chain-status.json (heartbeat every 5-20 s); verified alive at 01:37:08",
+    "tested": "stub runners, no load (01:34-01:36): failing task recorded and chain continued; S8b stub killed at deadline with Stop-AcerK6 hook; past-09:30 path skips load and still closes; identity check returned ok; report generator exit 0 (test outputs removed)",
+    "limits": "no new load after 09:30; child deadlines never pass 09:45 (HardStop 10:30 minus 45 min)"
   },
-  "updatedAt": "2026-12-21T01:29+03:00"
+  "updatedAt": "2026-12-21T01:38+03:00"
 }

@@ -44,8 +44,11 @@ const cancel = tryRead(join(res, 'istemci-iptali', 'results.json'));
 const s8b = tryRead(join(res, 's8b', 'analysis.json'));
 
 // Requirement outcome per task, in the night plan's words.
+// Pre-registered (PROTOKOL.md): met only if all three protocols are met. So one protocol with a valid five-pair result
+// above 3% means NOT met, even if another protocol is undecided; analyze.mjs's overall text reports the undecided part.
+const onoffAny = (x) => onoff && Object.values(onoff.verdicts).some((v) => v.result.startsWith(x));
 const onoffResult = !onoff ? 'KARAR VERİLEMEDİ (analiz yok)'
-  : onoff.overall.startsWith('gereksinim sağlandı') ? 'SAĞLANDI' : onoff.overall.startsWith('gereksinim sağlanmadı') ? 'SAĞLANMADI' : 'KARAR VERİLEMEDİ';
+  : onoffAny('>') ? 'SAĞLANMADI' : onoff.overall.startsWith('gereksinim sağlandı') ? 'SAĞLANDI' : 'KARAR VERİLEMEDİ';
 const cancelBy = (p) => (cancel?.results ?? []).filter((r) => r.protocol === p);
 const cancelProto = (p) => { const r = cancelBy(p); if (r.length < 3) return `KARAR VERİLEMEDİ (${r.length}/3 deneme)`;
   if (r.some((x) => !x.pass)) return 'SAĞLANMADI'; if (r.every((x) => x.sourceRulePass)) return 'SAĞLANDI';
@@ -65,8 +68,13 @@ md += `| 3. S8b yük altında DB kesintisi | ${st(parts.s8b)} | **${s8bResult}**
 md += `| 4. S2 ağ/bayt tablosu | mevcut veriden üretildi | ölçüm değil (tablo) | 01:18 → 01:20 | \`sonuclar/ag-bayt/AG-BAYT.md\` |\n\n`;
 md += `Testin çalışmış olması gereksinimin sağlandığı anlamına gelmez; sonuç sütunu önceden kayıtlı kurallardan gelir. S8b ve istemci iptali resmî kampanya S8 sonucu değildir.\n\n`;
 md += `## 1. İzleme ON/OFF\n\nKapsam: yalnız uygulama içi izleme (Spring Actuator Prometheus uç noktası ve Micrometer kaydı, \`bench-nomon\` profili). Prometheus sunucusu, Grafana ve cAdvisor gibi dış bileşenler iki kolda da aynı durumdaydı; sonuç bütün izleme sisteminin ek yükü değildir.\n\n`;
-md += onoff ? `| Protokol | Geçerli çift | p95 Δ% medyan | CPU-s Δ% medyan | Sonuç |\n|---|---|---|---|---|\n` + Object.entries(onoff.verdicts).map(([p, v]) => `| ${p} | ${v.validPairs}/${v.requiredPairs ?? 5} | ${f(v.p95Pct?.median)} | ${f(v.cpuPct?.median)} | ${v.result} |`).join('\n') + `\n\n**Genel:** ${onoff.overall}\n\n` : 'Analiz bulunamadı.\n\n';
+md += onoff ? `| Protokol | Geçerli çift | p95 Δ% medyan | CPU-s Δ% medyan | Sonuç |\n|---|---|---|---|---|\n` + Object.entries(onoff.verdicts).map(([p, v]) => `| ${p} | ${v.validPairs}/${v.requiredPairs ?? 5} | ${f(v.p95Pct?.median)} | ${f(v.cpuPct?.median)} | ${v.result} |`).join('\n') + `\n\n**Analiz çıktısı:** ${onoff.overall}. **Gereksinim sonucu:** ${onoffResult} (ön kayıt: gereksinim yalnız üç protokolde de sağlanırsa karşılanır).\n\n` : 'Analiz bulunamadı.\n\n';
 if (onoff) {
+  const vp = (onoff.pairs ?? []).filter((p) => p.valid);
+  md += 'Geçerli çiftlerde yayılım ve kol sırası (sonucu değiştirmez; yorum için):\n\n| Protokol | CPU-s Δ% min…maks | p95 Δ% min…maks | İlk koşan kol (OFF/ON sayısı) |\n|---|---|---|---|\n'
+    + ['rest', 'graphql', 'grpc'].map((p) => { const x = vp.filter((q) => q.protocol === p); if (!x.length) return ''; const c = x.map((q) => q.cpuPct), l = x.map((q) => q.p95Pct);
+      return `| ${p} | ${f(Math.min(...c), 1)}…${f(Math.max(...c), 1)} | ${f(Math.min(...l), 1)}…${f(Math.max(...l), 1)} | ${x.filter((q) => q.firstMode === 'OFF').length}/${x.filter((q) => q.firstMode === 'ON').length} |`; }).filter(Boolean).join('\n')
+    + '\n\nÇift içi farklar geniş bir aralığa yayılıyor. REST çiftlerinin hepsinde rastgele sıra OFF kolunu önce koşturdu; sıra etkisi bu deneyde ayrıştırılamaz (hipotez, kanıtlanmadı). Sonuç önceden kayıtlı kurala göre verilmiştir; sonuç sınır altına düşene kadar yeniden koşulmadı.\n\n';
   const bad = (onoff.trials ?? []).filter((t) => !t.valid);
   md += `Geçersiz denemeler (silinmedi): ${bad.length ? bad.map((t) => `p${t.pair} ${t.protocol} ${t.mode} a${t.attempt}`).join('; ') : 'yok'}. Geçersizlik gerekçesi önceden kayıtlı kuraldır (başlayan işlem tam 24.000, düşen 0). Kök neden: 1/gRPC OFF ve 5/gRPC OFF'ta aynı anda kaynak olayları kayıtlı (Merve paging sıçraması; Acer'da Windows bileşen hizmeti); 23.999 durumları ve 3/gRPC'deki birkaç iterasyonluk düşüş için **NEDEN BİLİNMİYOR** (hipotez: k6 sahne kapanışında son isteğin zamanlaması; doğrudan kanıt yok).\n\n`;
 }
