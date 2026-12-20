@@ -16,6 +16,7 @@ Bu paket QA dalındaki teslim belgelerini, doğrulanmış kanıtları ve açık 
 
 | Dosya | Amaç |
 |---|---|
+| [RESMI-KOSU-ONCESI-UYUMLULUK.md](RESMI-KOSU-ONCESI-UYUMLULUK.md) | İki makine sürüm uyumu ve onay kapıları kontrol listesi |
 | [RAPOR-ISKELETI.md](RAPOR-ISKELETI.md) | Final raporun 16 bölümü, kaynak metinleri, durumları ve eksikleri |
 | [KANIT-KABUL-TABLOSU.md](KANIT-KABUL-TABLOSU.md) | 69 koşunun kararı ve dışlama gerekçeleri |
 | [kanit/results-sha256-20261220.txt](kanit/results-sha256-20261220.txt) | Denetleyicideki 782 sonuç dosyasının SHA-256 envanteri (1,4 GB ham veri repo dışında kalır) |

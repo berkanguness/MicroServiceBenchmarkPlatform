@@ -21,6 +21,7 @@
 | 13 | Sınırlamalar | [FINAL-RAPOR-VE-DEMO § Sınırlamalar](../FINAL-RAPOR-VE-DEMO.md) | KISMİ | Eklenecek: tek makinede üretici CPU doygunluğu, iki makinede üretici paging'i (8 GB RAM), ağ yönlendirme kesintisi, resmî seri tamamlanamadıysa bunun açık beyanı. |
 | 14 | Tartışma ve sonuç | [FINAL-RAPOR-VE-DEMO § Tartışma, Sonuç](../FINAL-RAPOR-VE-DEMO.md) | VERİ BEKLİYOR | Protokol sıralaması yapılmaz. Seri yoksa katkı: eşdeğerlik doğrulaması, kaynak korumalı çalıştırıcı, iki makineli kanıt zinciri. |
 | 15 | Kaynakça | [BENCHMARK-ARASTIRMA-VE-KAYNAKLAR](../BENCHMARK-ARASTIRMA-VE-KAYNAKLAR.md), [LISANS-ENVANTERI.csv](../LISANS-ENVANTERI.csv) | KISMİ | Tek biçime getirilmeli. |
+| 8b, 13b | Taslak metin | [RAPOR-TASLAK-ORTAM-SINIRLAMALAR](RAPOR-TASLAK-ORTAM-SINIRLAMALAR.md) | TASLAK | Bölüm 8 ve 13 için doğrulanmış metin. |
 | 16 | Ekler | [TESLIM-PAKETI](TESLIM-PAKETI.md) | KISMİ | Run envanteri, denetim çıktısı, sürüm ve checksum kayıtları hazır. Grafikler resmî seri bekliyor. |
 
 ## Rapor dilinde korunacak ayrımlar
