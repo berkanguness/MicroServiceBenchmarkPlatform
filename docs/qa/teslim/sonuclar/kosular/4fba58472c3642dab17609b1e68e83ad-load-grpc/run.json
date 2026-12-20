@@ -1,0 +1,61 @@
+{
+  "startedAt": "2026-12-20T17:10:52.1637295+03:00",
+  "generatorK6ExitCode": 0,
+  "remoteTransferError": null,
+  "exitCode": 0,
+  "managementUrl": "http://127.0.0.1:8081",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "profile": "capacity",
+  "protocol": "grpc",
+  "generatorRunSha256": "b17ea235564b4e58727f6a17be57843df6e70e2b1fca08113871320303b4c0f5",
+  "mode": "load",
+  "k6StartedAt": "2026-12-20T14:11:29.9973677+00:00",
+  "controllerSafetyStop": null,
+  "controllerStartedAt": "2026-12-20T17:11:13.3737703+03:00",
+  "evidence": "backend",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "controllerCompletedAt": "2026-12-20T17:14:35.2224245+03:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "sshExitCode": 0,
+  "completedAt": "2026-12-20T17:15:33.3766121+03:00",
+  "controllerK6StartedAt": "2026-12-20T14:11:29.3887695Z",
+  "workerExitCode": 0,
+  "resourceMonitorSamples": 33,
+  "resultStatus": "completed-review-required",
+  "baseUrl": "http://192.168.1.48:8080",
+  "grpcUrl": "192.168.1.48:9091",
+  "generatorSafetyStop": null,
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "recoveryAlert": null,
+  "safetyStop": null,
+  "k6EndedAt": "2026-12-20T14:14:00.5858485Z",
+  "runId": "4fba58472c3642dab17609b1e68e83ad",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)"
+}

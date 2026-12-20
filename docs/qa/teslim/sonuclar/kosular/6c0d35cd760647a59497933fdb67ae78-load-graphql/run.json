@@ -1,0 +1,61 @@
+{
+  "protocol": "graphql",
+  "recoveryAlert": null,
+  "resourceMonitorSamples": 33,
+  "controllerStartedAt": "2026-12-20T14:31:04.3925151+03:00",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "generatorSafetyStop": null,
+  "exitCode": 0,
+  "resultStatus": "completed-review-required",
+  "evidence": "backend",
+  "generatorK6ExitCode": 0,
+  "runId": "6c0d35cd760647a59497933fdb67ae78",
+  "k6StartedAt": "2026-12-20T11:31:21.4260965+00:00",
+  "controllerK6StartedAt": "2026-12-20T11:31:20.5087239Z",
+  "sshExitCode": 0,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "controllerCompletedAt": "2026-12-20T14:34:27.5330474+03:00",
+  "profile": "capacity",
+  "safetyStop": null,
+  "generatorRunSha256": "2b546160c7e737f65efc8b576058f6039461f3c0d8cda651c89f1ebdbd37ed17",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "controllerSafetyStop": null,
+  "managementUrl": "http://127.0.0.1:8081",
+  "environmentRecordSha256": "714aeb2c8c3ce5aa283eb7199ed5114fd76bff1089c33c98b9e30ecb243a713a",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "baseUrl": "http://192.168.1.48:8080",
+  "completedAt": "2026-12-20T14:35:27.4650611+03:00",
+  "startedAt": "2026-12-20T14:30:43.0031331+03:00",
+  "workerExitCode": 0,
+  "remoteTransferError": null,
+  "k6EndedAt": "2026-12-20T11:33:52.0427613Z",
+  "mode": "load",
+  "grpcUrl": "192.168.1.48:9091"
+}

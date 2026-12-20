@@ -1,0 +1,61 @@
+{
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "mode": "load",
+  "safetyStop": null,
+  "workerExitCode": 0,
+  "startedAt": "2026-12-20T17:01:33.2957450+03:00",
+  "runId": "880e031686ac4c3fbb1937116b54f237",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "protocol": "grpc",
+  "profile": "capacity",
+  "baseUrl": "http://192.168.1.48:8080",
+  "remoteTransferError": null,
+  "completedAt": "2026-12-20T17:06:09.8770436+03:00",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "sshExitCode": 0,
+  "generatorRunSha256": "6c3b42b6320d440bbfccd2fb7140746953458c95458e7b24c1b65a85d364a874",
+  "exitCode": 0,
+  "generatorSafetyStop": null,
+  "resourceMonitorSamples": 33,
+  "recoveryAlert": null,
+  "controllerStartedAt": "2026-12-20T17:01:54.2654800+03:00",
+  "managementUrl": "http://127.0.0.1:8081",
+  "k6EndedAt": "2026-12-20T14:04:42.0859157Z",
+  "generatorK6ExitCode": 0,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "resultStatus": "completed-review-required",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "grpcUrl": "192.168.1.48:9091",
+  "controllerCompletedAt": "2026-12-20T17:05:16.7717116+03:00",
+  "controllerK6StartedAt": "2026-12-20T14:02:10.3572600Z",
+  "controllerSafetyStop": null,
+  "k6StartedAt": "2026-12-20T14:02:11.1874352+00:00",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "evidence": "backend"
+}

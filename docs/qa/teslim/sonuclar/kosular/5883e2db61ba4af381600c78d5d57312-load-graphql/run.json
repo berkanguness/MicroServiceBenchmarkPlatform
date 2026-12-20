@@ -1,0 +1,61 @@
+{
+  "environmentRecordSha256": "b30256acf86c74a10655e5bba0d290ad42e1fb4e911aa81a5a73a2515ccc1aae",
+  "baseUrl": "http://192.168.1.48:8080",
+  "startedAt": "2026-12-20T18:39:31.0612310+03:00",
+  "recoveryAlert": null,
+  "completedAt": "2026-12-20T18:44:20.9395115+03:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "generatorSafetyStop": null,
+  "resourceMonitorSamples": 33,
+  "evidence": "backend",
+  "exitCode": 0,
+  "controllerK6StartedAt": "2026-12-20T15:40:07.7459438Z",
+  "workerExitCode": 0,
+  "sshExitCode": 0,
+  "managementUrl": "http://127.0.0.1:8081",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "k6StartedAt": "2026-12-20T15:40:08.5351456+00:00",
+  "generatorK6ExitCode": 0,
+  "generatorRunSha256": "db59da7cc0f5b2ca67b809d7841c99ced283cd944984b78c3cc3800d6dc52ebe",
+  "runId": "5883e2db61ba4af381600c78d5d57312",
+  "controllerCompletedAt": "2026-12-20T18:43:15.7602113+03:00",
+  "controllerSafetyStop": null,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "k6EndedAt": "2026-12-20T15:42:39.4955640Z",
+  "mode": "load",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "remoteTransferError": null,
+  "protocol": "graphql",
+  "controllerStartedAt": "2026-12-20T18:39:51.7634712+03:00",
+  "grpcUrl": "192.168.1.48:9091",
+  "resultStatus": "completed-review-required",
+  "safetyStop": null,
+  "profile": "s1-200"
+}

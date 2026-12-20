@@ -1,0 +1,61 @@
+{
+  "protocol": "rest",
+  "mode": "load",
+  "startedAt": "2026-12-20T19:08:23.2911755+03:00",
+  "workerExitCode": 0,
+  "generatorK6ExitCode": 0,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerK6StartedAt": "2026-12-20T16:09:00.1430190Z",
+  "evidence": "backend",
+  "exitCode": 0,
+  "sshExitCode": 0,
+  "profile": "s1-200",
+  "resultStatus": "completed-review-required",
+  "k6EndedAt": "2026-12-20T16:11:31.8299911Z",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "controllerCompletedAt": "2026-12-20T19:12:10.7170340+03:00",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "resourceMonitorSamples": 33,
+  "safetyStop": null,
+  "grpcUrl": "192.168.1.48:9091",
+  "baseUrl": "http://192.168.1.48:8080",
+  "generatorRunSha256": "a5b5d58a45bdda4b43ce18bc849e6faa234ea36a6691885eb934baa96ff85b82",
+  "controllerSafetyStop": null,
+  "managementUrl": "http://127.0.0.1:8081",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "remoteTransferError": null,
+  "recoveryAlert": null,
+  "environmentRecordSha256": "b30256acf86c74a10655e5bba0d290ad42e1fb4e911aa81a5a73a2515ccc1aae",
+  "completedAt": "2026-12-20T19:13:14.2925758+03:00",
+  "k6StartedAt": "2026-12-20T16:09:00.8548779+00:00",
+  "controllerStartedAt": "2026-12-20T19:08:44.1221296+03:00",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "runId": "fe9d3d64f03e4f4882c7c3f8b8ae8c62",
+  "generatorSafetyStop": null
+}

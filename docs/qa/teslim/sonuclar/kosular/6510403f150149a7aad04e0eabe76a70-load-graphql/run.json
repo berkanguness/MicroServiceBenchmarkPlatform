@@ -1,0 +1,61 @@
+{
+  "resourceMonitorSamples": 33,
+  "workerExitCode": 0,
+  "mode": "load",
+  "k6StartedAt": "2026-12-20T14:06:49.4729827+00:00",
+  "exitCode": 0,
+  "sshExitCode": 0,
+  "profile": "capacity",
+  "safetyStop": null,
+  "baseUrl": "http://192.168.1.48:8080",
+  "controllerSafetyStop": null,
+  "controllerCompletedAt": "2026-12-20T17:09:54.9615981+03:00",
+  "generatorK6ExitCode": 0,
+  "startedAt": "2026-12-20T17:06:11.4855412+03:00",
+  "protocol": "graphql",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "generatorRunSha256": "3291deb15dff2b38faca70bec22d89d14d4eefbe9e63d73f1b7b54d35cd8b95a",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "runId": "6510403f150149a7aad04e0eabe76a70",
+  "managementUrl": "http://127.0.0.1:8081",
+  "resultStatus": "completed-review-required",
+  "generatorSafetyStop": null,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerStartedAt": "2026-12-20T17:06:32.8123649+03:00",
+  "recoveryAlert": null,
+  "evidence": "backend",
+  "k6EndedAt": "2026-12-20T14:09:20.0784766Z",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "controllerK6StartedAt": "2026-12-20T14:06:48.8228343Z",
+  "remoteTransferError": null,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "grpcUrl": "192.168.1.48:9091",
+  "completedAt": "2026-12-20T17:10:50.5574495+03:00",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity."
+}

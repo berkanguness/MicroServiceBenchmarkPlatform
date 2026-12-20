@@ -1,0 +1,61 @@
+{
+  "completedAt": "2026-12-20T17:24:50.7990476+03:00",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "k6EndedAt": "2026-12-20T14:23:22.7645815Z",
+  "generatorRunSha256": "4cad489e52ed3e24a04369dbba34c87ab3c2a764fd4c72c5880fa4223c2ef37e",
+  "mode": "load",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "evidence": "backend",
+  "startedAt": "2026-12-20T17:20:14.1649231+03:00",
+  "grpcUrl": "192.168.1.48:9091",
+  "k6StartedAt": "2026-12-20T14:20:51.8136304+00:00",
+  "controllerK6StartedAt": "2026-12-20T14:20:51.1633058Z",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "controllerCompletedAt": "2026-12-20T17:23:57.4484697+03:00",
+  "baseUrl": "http://192.168.1.48:8080",
+  "remoteTransferError": null,
+  "resultStatus": "completed-review-required",
+  "managementUrl": "http://127.0.0.1:8081",
+  "sshExitCode": 0,
+  "workerExitCode": 0,
+  "profile": "capacity",
+  "generatorSafetyStop": null,
+  "recoveryAlert": null,
+  "protocol": "grpc",
+  "safetyStop": null,
+  "runId": "1828666abd5947fe9c86a1c5237c61f7",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "controllerStartedAt": "2026-12-20T17:20:35.1555365+03:00",
+  "resourceMonitorSamples": 33,
+  "controllerSafetyStop": null,
+  "generatorK6ExitCode": 0,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "exitCode": 0
+}

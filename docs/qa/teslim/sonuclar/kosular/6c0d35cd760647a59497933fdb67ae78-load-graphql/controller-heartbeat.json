@@ -1,0 +1,398 @@
+{
+  "startedAt": "2026-12-20T11:31:04.4151568Z",
+  "config": {
+    "intervalSeconds": 4.0,
+    "callTimeoutSeconds": 10.0,
+    "failureBudgetSeconds": 15.0,
+    "monitorStaleSeconds": 20.0
+  },
+  "successCount": 37,
+  "failureCount": 1,
+  "maxSuccessGapSeconds": 5.71,
+  "startAckAt": "2026-12-20T11:31:21.7993386Z",
+  "simulationActive": false,
+  "cancelSent": false,
+  "failure": null,
+  "entries": [
+    {
+      "at": "2026-12-20T11:31:05.9635536Z",
+      "kind": "heartbeat",
+      "ok": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "durationMs": 1494,
+      "error": "Process exit code 1: #< CLIXML\r\n<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><S S=\"Error\">_x001B_[31;1mException: _x001B_[31;1mRemote run directory is missing._x001B_[0m_x000D__x000A_</S></Objs>",
+      "startAck": false
+    },
+    {
+      "at": "2026-12-20T11:31:11.2292798Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1243,
+      "error": null,
+      "startAck": false
+    },
+    {
+      "at": "2026-12-20T11:31:16.4844090Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1249,
+      "error": null,
+      "startAck": false
+    },
+    {
+      "at": "2026-12-20T11:31:21.7961592Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1286,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:31:27.1927649Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1370,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:31:32.6414699Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1441,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:31:38.0531274Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1388,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:31:43.3792117Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1324,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:31:48.8529504Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1469,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:31:54.5661477Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1697,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:00.0393153Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1451,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:05.4650482Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1421,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:10.8659127Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1387,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:16.2643070Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1392,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:21.7654103Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1477,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:27.2543633Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1463,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:32.7581028Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1471,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:38.1688698Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1400,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:43.5975984Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1396,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:49.0526309Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1432,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:54.4641732Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1383,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:32:59.8807399Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1398,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:05.3228183Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1409,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:10.7264155Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1399,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:16.0950472Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1358,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:21.5710699Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1450,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:27.0627664Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1467,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:32.4927646Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1424,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:37.9684012Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1448,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:43.6622207Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1672,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:49.0234125Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1351,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:54.3230740Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1273,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:33:59.6033410Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1279,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:34:04.9333369Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1311,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:34:10.2195027Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1265,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:34:15.5386585Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1305,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:34:20.8474539Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1294,
+      "error": null,
+      "startAck": true
+    },
+    {
+      "at": "2026-12-20T11:34:26.1473549Z",
+      "kind": "heartbeat",
+      "ok": true,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationMs": 1272,
+      "error": null,
+      "startAck": true
+    }
+  ]
+}

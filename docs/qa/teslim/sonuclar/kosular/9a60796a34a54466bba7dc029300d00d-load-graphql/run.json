@@ -1,0 +1,61 @@
+{
+  "resultStatus": "completed-review-required",
+  "profile": "capacity",
+  "runId": "9a60796a34a54466bba7dc029300d00d",
+  "exitCode": 0,
+  "k6StartedAt": "2026-12-20T11:36:06.4061523+00:00",
+  "controllerK6StartedAt": "2026-12-20T11:36:05.5133806Z",
+  "evidence": "backend",
+  "k6EndedAt": "2026-12-20T11:38:36.9699443Z",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "safetyStop": null,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "mode": "load",
+  "startedAt": "2026-12-20T14:35:29.2656445+03:00",
+  "generatorRunSha256": "0e05a8876596e76cb1c7ca9527365179a957a6cd01938bb8428491defe098f25",
+  "completedAt": "2026-12-20T14:40:13.1846983+03:00",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "sshExitCode": 0,
+  "baseUrl": "http://192.168.1.48:8080",
+  "workerExitCode": 0,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "managementUrl": "http://127.0.0.1:8081",
+  "recoveryAlert": null,
+  "generatorK6ExitCode": 0,
+  "controllerCompletedAt": "2026-12-20T14:39:12.5930892+03:00",
+  "remoteTransferError": null,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "protocol": "graphql",
+  "resourceMonitorSamples": 33,
+  "controllerSafetyStop": null,
+  "environmentRecordSha256": "714aeb2c8c3ce5aa283eb7199ed5114fd76bff1089c33c98b9e30ecb243a713a",
+  "controllerStartedAt": "2026-12-20T14:35:49.4863491+03:00",
+  "generatorSafetyStop": null,
+  "grpcUrl": "192.168.1.48:9091"
+}

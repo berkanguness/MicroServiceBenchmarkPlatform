@@ -1,0 +1,61 @@
+{
+  "controllerStartedAt": "2026-12-20T16:49:06.6161481+03:00",
+  "generatorRunSha256": "ef68e27c1dae57c22fba495d5035ba0f34a55d10d2ec3bb982f1dfd267e6add4",
+  "remoteTransferError": null,
+  "completedAt": "2026-12-20T16:53:25.7670540+03:00",
+  "mode": "load",
+  "evidence": "backend",
+  "baseUrl": "http://192.168.1.48:8080",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "recoveryAlert": null,
+  "resultStatus": "completed-review-required",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "generatorSafetyStop": null,
+  "controllerCompletedAt": "2026-12-20T16:52:29.1344584+03:00",
+  "grpcUrl": "192.168.1.48:9091",
+  "resourceMonitorSamples": 33,
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "managementUrl": "http://127.0.0.1:8081",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "generatorK6ExitCode": 0,
+  "workerExitCode": 0,
+  "profile": "capacity",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "runId": "16d41c805b4543c89c6193b6cb39c92d",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "k6StartedAt": "2026-12-20T13:49:23.3932041+00:00",
+  "controllerK6StartedAt": "2026-12-20T13:49:22.6774541Z",
+  "k6EndedAt": "2026-12-20T13:51:54.2902295Z",
+  "protocol": "rest",
+  "startedAt": "2026-12-20T16:48:46.0184709+03:00",
+  "controllerSafetyStop": null,
+  "exitCode": 0,
+  "sshExitCode": 0,
+  "safetyStop": null
+}

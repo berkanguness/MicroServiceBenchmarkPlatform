@@ -1,0 +1,61 @@
+{
+  "completedAt": "2026-12-20T16:58:08.0241647+03:00",
+  "resultStatus": "completed-review-required",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "k6StartedAt": "2026-12-20T13:54:04.6244954+00:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "controllerSafetyStop": null,
+  "sshExitCode": 0,
+  "recoveryAlert": null,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "runId": "932e8252046043b7a3db606c9de31acf",
+  "controllerK6StartedAt": "2026-12-20T13:54:03.8606105Z",
+  "protocol": "graphql",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "controllerStartedAt": "2026-12-20T16:53:47.8363066+03:00",
+  "remoteTransferError": null,
+  "generatorRunSha256": "ad84faf0f5958f19e2c016f44048184b589c1931fa9cda9455ae9bf863e464fa",
+  "exitCode": 0,
+  "safetyStop": null,
+  "controllerCompletedAt": "2026-12-20T16:57:11.3328301+03:00",
+  "grpcUrl": "192.168.1.48:9091",
+  "generatorSafetyStop": null,
+  "workerExitCode": 0,
+  "managementUrl": "http://127.0.0.1:8081",
+  "resourceMonitorSamples": 33,
+  "generatorK6ExitCode": 0,
+  "mode": "load",
+  "baseUrl": "http://192.168.1.48:8080",
+  "evidence": "backend",
+  "k6EndedAt": "2026-12-20T13:56:35.3200306Z",
+  "profile": "capacity",
+  "startedAt": "2026-12-20T16:53:27.3945332+03:00"
+}
