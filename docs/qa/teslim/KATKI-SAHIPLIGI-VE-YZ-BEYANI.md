@@ -1,6 +1,6 @@
 # Katkı sahipliği düzeltmesi ve yapay zekâ kullanım beyanı (taslak)
 
-20 Aralık 2026. Geçmiş yeniden yazılmadı, force push yapılmadı, ölçüm SHA'ları değişmedi.
+20 Aralık 2026. Yanlış kimlikli commit'ler, içerikleri değişmeden doğru kimlikle **yeni commit'ler** olarak yeniden oluşturuldu (bölüm 4a). Force push yapılmadı, uzak dal silinmedi, `main` değişmedi. Ölçüm kayıtları, onay dosyaları ve kampanya günlükleri değiştirilmedi.
 
 ## 1. Hatanın kaynağı
 
@@ -14,12 +14,14 @@
 
 ## 3. Yapılan düzeltme
 
+- Commit ve push öncesi zorunlu denetim: iki deponun ortak `hooks` klasörüne `pre-commit`, `pre-merge-commit` ve `pre-push` kuruldu. Author veya committer Azra değilse ya da hedef `main`/`master` ise commit reddedilir. Push; `main`/`master` hedefini, uzak dal silmeyi, force push'u, Azra dışı yeni commit'i ve `origin/main` dışındaki geçmişte yanlış kimliği reddeder. Her denetim dalı ve kimliği yazdırır. Kendi testleri geçti.
+
 - Global ayar değiştirilmedi (makinenin başka kullanıcısına ait olabilir).
 - Merve'deki iki depo, `QA-674fcb41/.git` (6 worktree: QA-674fcb41, Report-974c54a, S1-think, S2-arrival, Fix-exitcode-974c54a, S2-20vu) ve `Frozen-9db12327/.git`, için yerel `user.name` ve `user.email` Azra Tunçsezen olarak ayarlandı. Bütün worktree'lerde `git var GIT_AUTHOR_IDENT` ve `GIT_COMMITTER_IDENT` doğru kimliği veriyor. Bu belgeyi içeren commit doğru kimlikle atıldı.
 
 ## 4. Yanlış kimlikle oluşturulan commit'ler
 
-### 20 Aralık: origin'de, değiştirilmedi
+### 20 Aralık: özgün commit'ler (origin'deki eski dallarda)
 
 | Commit | Dal (origin) | Not |
 |---|---|---|
@@ -33,7 +35,31 @@
 | `739acca58c26283bc57e4a5afb52eb5d6e8fa0cb` | report-drafts | belge |
 | `b472ac4103d4294d9fa227a6196624dd282d5126` | s1-think-time | **Kalan ölçümlerin SHA'sı** (Acer burada) |
 
-Bu dokuz commit'in gerçek yazarı Azra Tunçsezen'in yönetiminde çalışan yapay zekâ ajanıdır (Claude Code); her birinde `Co-Authored-By: Claude` satırı vardır. Geçmiş yeniden yazılmadı: `974c54a` ve `b472ac4` onay kayıtlarında, kampanya kimliklerinde ve Acer'daki doğrulamada geçiyor; değişmeleri kanıt zincirini koparır.
+Bu dokuz commit'in gerçek yazarı Azra Tunçsezen'in yönetiminde çalışan yapay zekâ ajanıdır (Claude Code); her birinde `Co-Authored-By: Claude` satırı vardır.
+
+### 4a. Doğru kimlikle yeniden oluşturma
+
+Yöntem: her commit için aynı git ağacı (`git commit-tree`), eşlenmiş ebeveyn, özgün author/committer tarihleri, aynı mesaj ve sonuna `Original-Commit: <eski SHA>` satırı. Author ve committer: Azra Tunçsezen. Üzerlerine kurulu iki doğru kimlikli commit (`b56e91f`, `6b3e6a4`) de yeni ebeveynle yeniden oluşturuldu. Tam eşleme: [kanit/commit-kimlik-eslemesi.tsv](kanit/commit-kimlik-eslemesi.tsv).
+
+| Eski | Yeni | Not |
+|---|---|---|
+| `974c54a` | `9c25e74` | ölçüm SHA'sı (kampanya `714aeb2c`) |
+| `e5a68a2` | `b268700` | |
+| `6d4337c` | `4ef7c8b` | |
+| `d8545a2` | `3678e22` | |
+| `f585799` | `42aeead` | terk edilen plan; teslime girmez |
+| `b1fcb8d` | `7f940aa` | |
+| `5a48a43` | `5edfa0d` | |
+| `739acca` | `09a6b13` | |
+| `b472ac4` | `13fad2f` | kalan ölçümler bu SHA ile koşulacak |
+| `b56e91f` | `a59df92` | doğru kimlikliydi; yalnız ebeveyni değişti |
+| `6b3e6a4` | `86fc117` | doğru kimlikliydi; yalnız ebeveyni değişti |
+
+Doğrulama (11/11): ağaçlar ve `git diff` boş; ebeveyn eşlemesi doğru; tarihler aynı; mesajlar `Original-Commit` satırı dışında aynı.
+
+Kanıt zinciri: `714aeb2c` onay kaydı ve günlüğü `qaSha=974c54a` içerir ve **değiştirilmez**. `974c54a` ile `9c25e74` aynı ağaca (`72f7081`) sahiptir; ölçülen kod birebir aynıdır. Özgün nesneler yerel arşivde (git bundle) saklanır. Kalan ölçümler doğrudan `13fad2f` ile yapılır; böylece yeni kanıtlar doğru kimlikli SHA'ya bağlanır.
+
+Dallar: `azra/olcum-20261220` (`13fad2f`, ölçüm) ve `azra/final-delivery-20261221` (ölçüm dalı + rapor dalı, `--no-ff`). Eski uzak dalların kaldırılması ayrı onay gerektirir (bölüm 7).
 
 ### 19 Aralık: aynı gün düzeltilmiş, origin'de yok
 
@@ -62,3 +88,9 @@ Eski commit'ler yalnız Merve'deki yerel `backup/azra-before-identity-fix` dalı
 > Doğrulama: Raporlanan bütün sayılar ham k6 çıktılarından, kampanya günlüklerinden ve denetim betiklerinden üretilmiştir; geçersiz koşular silinmemiş ve sonuçlara katılmamıştır. Yapay zekâ çıktıları yazar tarafından gözden geçirilmiştir ve sorumluluk yazara aittir.
 
 Kurum veya danışmanın beyan şablonu varsa metin o şablona uyarlanır.
+
+## 7. Eski uzak dalların kaldırılması (onay bekliyor)
+
+Yanlış kimlikli commit içeren origin dalları: `azra/closure-remote-fix-20261220`, `azra/remote-exit-code-fix`, `azra/s2-arrival-rate`, `azra/s1-think-time`, `azra/report-drafts-20261220`, `azra/s2-20vu-campaign`. Hiçbiri `main`'de değil, PR'ı yok.
+
+Sıra: (1) yeni dallar push'lanır; (2) özgün nesneler `git bundle` ile yerel arşive alınır ve SHA-256'sı kaydedilir; (3) **onaydan sonra** eski uzak dallar silinir (force push gerekmez). Silmeden önce: Acer yeni SHA'ya geçmiş olmalı; açık PR olmamalı. Eski SHA'lar GitHub'da bir süre erişilebilir kalabilir; bu, kanıt eşlemesini bozmaz.
