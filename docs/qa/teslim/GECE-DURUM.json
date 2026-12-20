@@ -1,0 +1,28 @@
+{
+  "nightStartedAt": "2026-12-21T01:12:48+03:00",
+  "hardStop": "2026-12-21T10:30:00+03:00",
+  "noNewLoadAfter": "2026-12-21T09:30:00+03:00",
+  "identity": {
+    "verifiedAt": "2026-12-21T01:14+03:00",
+    "gitAuthorIdent": "Azra Tunçsezen <86585315+azratuncsezen@users.noreply.github.com>",
+    "gitCommitterIdent": "Azra Tunçsezen <86585315+azratuncsezen@users.noreply.github.com>",
+    "envOverrides": "none (no GIT_AUTHOR_*/GIT_COMMITTER_*/EMAIL)",
+    "pushTokenAccount": "azratuncsezen (id 86585315, GitHub API /user)",
+    "branch": "azra/final-delivery-20261221"
+  },
+  "environment": {
+    "sleepAcBefore": { "merve": "0 (never), scheme Yüksek performans", "acer": "0 (never), scheme Dengeli" },
+    "sleepChange": "none needed: standby-timeout-ac already 0 on both machines; nothing to restore",
+    "windowsUpdate": { "merve": "wuauserv Stopped; paused until 2026-12-22T22:09:48Z (user)", "acer": "wuauserv Stopped; no pause key; TiWorker not running at 01:14" }
+  },
+  "tasks": [
+    { "task": 1, "name": "İzleme ON/OFF", "round": 1, "budgetMin": 90, "startedAt": "2026-12-21T01:12:48+03:00",
+      "outRoot": "scratchpad/onoff-run4", "runId": "onoff-run4 (schedule sha256 a34f0fe9…)",
+      "status": "running: pre-registered single re-run of invalid pairs 2/graphql, 4/graphql, 1/grpc, 3/grpc (pair 5/grpc already re-run once by the series, valid)",
+      "next": "analyze.mjs on onoff-run4, copy results to sonuclar/izleme-ek-yuku/" },
+    { "task": 2, "name": "İstemci iptali", "round": 1, "budgetMin": 30, "status": "ready; addendum (3 repetitions, source-rule serverCancelled) recorded before first run", "next": "run after task 1" },
+    { "task": 3, "name": "S8b yük altında DB kesintisi", "round": 1, "budgetMin": 150, "status": "runner, analysis, 8 unit tests and PROTOKOL.md ready before first trial", "next": "run after task 2" },
+    { "task": 4, "name": "S2 ağ/bayt tablosu", "round": 1, "budgetMin": 30, "status": "not started", "next": "build from existing verified runs" },
+    { "task": 5, "name": "QA metni, kapsam, SHA envanteri", "round": 1, "budgetMin": 45, "status": "not started", "next": "after tasks 1–4" }
+  ]
+}

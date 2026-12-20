@@ -1,5 +1,5 @@
 # Client-cancellation probe controller (Merve, local k6, low load). Pre-registered rules: PROTOKOL.md.
-param([Parameter(Mandatory)][string]$OutRoot, [string]$K6 = 'C:\Program Files\k6\k6.exe')
+param([Parameter(Mandatory)][string]$OutRoot, [string]$K6 = 'C:\Program Files\k6\k6.exe', [int]$Repetitions = 3)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $qaRoot = (Resolve-Path (Join-Path $here '..\..\..')).Path
@@ -23,8 +23,8 @@ function Invoke-K6([string]$Dir, [hashtable]$Env) {
 $protoDir = (Resolve-Path (Join-Path $qaRoot 'services\CommonProto\src\main\proto')).Path
 $info = Invoke-RestMethod 'http://127.0.0.1:8081/actuator/info'
 $results = @()
-foreach ($protocol in 'rest', 'graphql', 'grpc') {
-  $dir = Join-Path $OutRoot $protocol; New-Item -ItemType Directory -Force $dir | Out-Null
+foreach ($rep in 1..$Repetitions) { foreach ($protocol in 'rest', 'graphql', 'grpc') {
+  $dir = Join-Path $OutRoot "$protocol-r$rep"; New-Item -ItemType Directory -Force $dir | Out-Null
   if ((docker inspect -f '{{.State.Health.Status}}' lab-result-service) -ne 'healthy') { throw 'lab-result-service not healthy' }
   $env0 = @{ PROTOCOL=$protocol; PROTO_DIR=$protoDir; PHASE='baseline'; TIMEOUT_MS='10000' }
   $b = Invoke-K6 $dir $env0; $b.WaitForExit()
@@ -53,7 +53,10 @@ foreach ($protocol in 'rest', 'graphql', 'grpc') {
     maxPending=($samples | Measure-Object pending -Maximum).Maximum; releasedSeconds=$released; leakedConnections=$last.active
     healthyAfter=((docker inspect -f '{{.State.Health.Status}}' lab-result-service) -eq 'healthy'); k6Exit=$k.ExitCode }
   $r.pass = $r.cancelled -gt 0 -and $null -ne $released -and $released -le 5 -and $r.leakedConnections -eq 0 -and $r.afterErrors -eq 0 -and $r.afterOk -eq 100 -and $r.healthyAfter
+  $r.repetition = $rep; $r.serverCancelled = $r.serverClientAborted -gt 0
+  # Source rule lib/evidence.mjs S8c additionally requires serverCancelled === true (PROTOKOL.md addendum, before the first run).
+  $r.sourceRulePass = $r.pass -and $r.serverCancelled
   Save-Json "$dir\result.json" $r; $results += [pscustomobject]$r
-  Log ("{0}: cancelled={1} serverAborted={2} released={3}s leaked={4} after={5}/100 pass={6}" -f $protocol, $r.cancelled, $r.serverClientAborted, $released, $r.leakedConnections, $r.afterOk, $r.pass)
-}
+  Log ("{0} r{7}: cancelled={1} serverAborted={2} released={3}s leaked={4} after={5}/100 pass={6} sourceRulePass={8}" -f $protocol, $r.cancelled, $r.serverClientAborted, $released, $r.leakedConnections, $r.afterOk, $r.pass, $rep, $r.sourceRulePass)
+} }
 Save-Json (Join-Path $OutRoot 'results.json') ([ordered]@{ qaSha=$qaSha; backendSha=$info.build.git.sha; dataset=$info.lab.dataset.checksumSha256; results=$results })

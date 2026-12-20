@@ -33,3 +33,13 @@
 ## Sınırlar
 - Tek deneme, düşük yük. Yük altında iptal (doyumda) ölçülmez.
 - Zaman aşımı taban medyana göre seçildiği için iptal oranı protokole göre değişir; protokoller arası "iptal maliyeti" karşılaştırması yapılmaz.
+
+## Ek 1 — kaynak kural uzlaştırması (21 Aralık 2026, ilk koşudan önce)
+
+İlk koşudan önce kaynak kodla karşılaştırıldı; ölçüt ve eşikler değişmedi, aşağıdakiler eklendi:
+
+- `tests/k6/lib/evidence.mjs:53` S8c kuralı `cancelled > 0 && releasedSeconds <= 5 && leakedConnections === 0 && serverCancelled === true` ister. `tests/k6/final-suite.json:107` hata alt testlerini üç protokol × üç tekrar olarak tanımlar.
+- Bu yüzden deneme **protokol başına 3 tekrar** koşulur (`-Repetitions 3`).
+- Her deneme için iki karar raporlanır: (a) bu protokolün yukarıdaki geçme kuralı (`pass`), (b) kaynak kural (`sourceRulePass = pass && serverCancelled`), `serverCancelled = serverClientAborted > 0`.
+- Gereksinim sonucu kaynak kurala göre verilir: bir protokolün 3 denemesinin hepsi `sourceRulePass` ise SAĞLANDI; herhangi biri `pass` değilse SAĞLANMADI; `pass` olup sunucu tarafı iptal gözlenemiyorsa (GraphQL'de bu kod hiç üretilmez) sunucu tarafı iptal **doğrulanmadı** ve sonuç KARAR VERİLEMEDİ.
+- Bu deneme resmî S8 sonucu değildir; ON/OFF ve S8b ile çakıştırılmaz.
