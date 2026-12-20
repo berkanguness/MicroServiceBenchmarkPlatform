@@ -32,6 +32,30 @@ test('SSH encoded worker wrapper preserves the k6 threshold exit code',t=>{
   assert.equal(r.status,99,r.stderr);
 });
 
+test('remote command keeps the worker exit code through a PowerShell -Command DefaultShell',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ym491-shell-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const worker=join(dir,'worker.ps1');
+  writeFileSync(worker,'param($RequestBase64)\nexit [int]$RequestBase64');
+  const line=(start)=>runner.split('\n').find(x=>x.trim().startsWith(start));
+  const prefix=line('$remoteCommandPrefix ='), launch=line('$launchScript ='), remote=line('$remoteCommand =');
+  assert.ok(prefix && launch && remote);
+  assert.match(remote,/; exit \$LASTEXITCODE'\s*$/);
+  for (const code of [0,1,3,99]) {
+    const cmd=[
+      'function ConvertTo-EncodedPowerShell([string]$s){[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($s))}',
+      prefix,"$workerPath='$env:TEST_WORKER'",
+      '$workerHash=(Get-FileHash $env:TEST_WORKER).Hash.ToLowerInvariant()',
+      `$requestBase64=${code}`,launch,remote,
+      // sshd DefaultShell=powershell.exe runs the client command as: <shell> -c "<command>"
+      '& powershell.exe -NoProfile -NonInteractive -Command $remoteCommand',
+      'exit $LASTEXITCODE'
+    ].join('\n');
+    const r=invoke(cmd,{TEST_WORKER:worker});
+    assert.equal(r.status,code,r.stderr);
+  }
+});
+
 test('duplicate worker ID cannot overwrite the original evidence',t=>{
   const root=mkdtempSync(join(tmpdir(),'ym491-duplicate-'));
   t.after(()=>rmSync(root,{recursive:true,force:true}));

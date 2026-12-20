@@ -513,7 +513,9 @@ try {
     $workerPath = "Join-Path `$env:LOCALAPPDATA 'YM491\remote-k6.ps1'"
     $workerHash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'remote-k6.ps1') -Algorithm SHA256).Hash.ToLowerInvariant()
     $launchScript = "`$worker=$workerPath; `$actual=(Get-FileHash -LiteralPath `$worker -Algorithm SHA256).Hash.ToLowerInvariant(); if (`$actual -ne '$workerHash') { throw 'Remote worker hash mismatch.' }; & `$worker -RequestBase64 '$requestBase64'; exit `$LASTEXITCODE"
-    $remoteCommand = $remoteCommandPrefix + (ConvertTo-EncodedPowerShell $launchScript)
+    # The generator's sshd runs this through its DefaultShell (PowerShell -Command), which reports only
+    # success/failure; forward pwsh's real exit code so the SSH and worker exit codes can be compared.
+    $remoteCommand = $remoteCommandPrefix + (ConvertTo-EncodedPowerShell $launchScript) + '; exit $LASTEXITCODE'
     $sshPath = (Get-Command 'ssh.exe' -ErrorAction Stop).Source
     $sshArgs = Get-RemoteSshArguments $remoteCommand
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
