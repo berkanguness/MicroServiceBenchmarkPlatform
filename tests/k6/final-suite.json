@@ -76,10 +76,10 @@
   "s9ArrivalRate": {
     "scenario": "S9",
     "profile": "arrival-rate",
-    "operation": "S1",
-    "targetRps": null,
-    "preAllocatedVUs": null,
-    "maxVUs": null,
+    "operation": "S2",
+    "targetRps": 50,
+    "preAllocatedVUs": 20,
+    "maxVUs": 50,
     "protocols": ["rest", "graphql", "grpc"],
     "labels": ["S9"],
     "status": "blocked-until-team-approves-a-common-target-rate-and-VU-allocation"
