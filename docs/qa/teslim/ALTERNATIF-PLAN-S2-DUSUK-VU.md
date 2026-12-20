@@ -70,3 +70,12 @@ S1 yanıtı küçük olduğundan gRPC istemci maliyeti S2'nin yaklaşık 1/10'ud
 - Uzak arrival-rate ön ölçümü çalıştırıcıda izinli değildir (yalnız yerel S9 pilotu). Resmî ilk koşuda guard aktiftir.
 - Süre: kod ve Acer güncellemesi ≈ 20 dk, onay ≈ 5 dk, hazırlık ≈ 8 dk, 9 koşu ≈ 35 dk, denetim ≈ 10 dk. **Toplam ≈ 1 sa 20 dk.**
 - Sınır: S2b sabit hız modunda desteklenmez (S9 işlemleri S1/S2). Mevcut S2b @ 50 VU (3/3 doğrulandı) kapalı modelde kalır; S2 GraphQL @ 50 VU yalnız 1 tekrardır.
+
+## Ekip onayı • 20 Aralık 2026
+
+Ekip, S2 için üç protokolde ortak **sabit 50 istek/sn, preAllocatedVUs 20, maxVUs 50** planını onayladı (S9 `arrival-rate`, operasyon S2).
+
+- Kod: `azra/s2-arrival-rate` → `5a48a43f684588b651f59788d05ef1a956155ae3` (çıkış kodu düzeltmesi `6d4337c` dahil). Guard eşikleri değişmedi.
+- Onay kaydı taslağı: `tests/k6/results/approval-s9-s2-50rps-5a48a43-TASLAK.json`. Ekip onayı `profileApprovals["arrival-rate"]` alanına yazıldı. Operatör alanları (`approved`, `shakedownApproved`, `approvedBy`, `approvedAt`, `approvalRef`) kampanya başlatılırken doldurulur; dosya hazırlıktan sonra değiştirilmez.
+- Sıra: S1 50 VU (kampanya `6e689e36`) → S1 200 VU → Acer `5a48a43`'e geçer → hash ve sürüm doğrulaması → onay → `--prepare` → `recommended S9 --execute` (9 koşu).
+- Kabul: kampanya kuralları ve ek olarak `startedOperations = 50 × 120`, düşen iterasyon 0.
