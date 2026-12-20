@@ -108,10 +108,10 @@ function Wait-AcerQuiet {
   # runs on Acer or while it pages; such a trial would be rejected by the generator preflight anyway.
   $deadline = (Get-Date).AddMinutes(60)
   while ((Get-Date) -lt $deadline) {
-    $probe = Invoke-Acer '$s = 1..3 | % { (Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory).PagesPersec; Start-Sleep 4 }; $busy = @(Get-Process TiWorker -ErrorAction SilentlyContinue).Count; "{0} {1}" -f ($s | Measure -Maximum).Maximum, $busy'
+    $probe = Invoke-Acer '$c0 = (Get-Process TiWorker -ErrorAction SilentlyContinue | Measure-Object CPU -Sum).Sum; $s = 1..3 | % { (Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory).PagesPersec; Start-Sleep 4 }; $busy = [int](((Get-Process TiWorker -ErrorAction SilentlyContinue | Measure-Object CPU -Sum).Sum - $c0) -gt 1); "{0} {1}" -f ($s | Measure -Maximum).Maximum, $busy'
     $parts = "$probe".Trim() -split ' '
     if ($parts.Count -eq 2 -and [double]$parts[0] -lt 1000 -and [int]$parts[1] -eq 0) { return }
-    Log "generator busy (max pages/s $($parts[0]), TiWorker $($parts[1])); waiting"
+    Log "generator busy (max pages/s $($parts[0]), TiWorker active $($parts[1])); waiting"
     Start-Sleep 60
   }
   Log 'generator still busy after 60 min; trial proceeds and the guard decides'
