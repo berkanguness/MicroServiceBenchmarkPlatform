@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<rect width="100%" height="100%" fill="#0d1117"/>
+<text x="450" y="30" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="18">S1 / s1-200 / 200 VU / 120s — p90/p95/p99</text>
+<text x="450" y="52" fill="#8b949e" text-anchor="middle" font-family="sans-serif" font-size="12">Tek koşul grubu; tekrar bazında p90/p95/p99 medyanı (ms)</text>
+<line x1="70" y1="340" x2="850" y2="340" stroke="#30363d"/>
+<text x="60" y="344" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">0</text>
+<line x1="70" y1="272.5" x2="850" y2="272.5" stroke="#30363d"/>
+<text x="60" y="276.5" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">12.25</text>
+<line x1="70" y1="205" x2="850" y2="205" stroke="#30363d"/>
+<text x="60" y="209" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">24.5</text>
+<line x1="70" y1="137.5" x2="850" y2="137.5" stroke="#30363d"/>
+<text x="60" y="141.5" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">36.75</text>
+<line x1="70" y1="70" x2="850" y2="70" stroke="#30363d"/>
+<text x="60" y="74" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">49</text>
+<rect x="119" y="284.8979591836735" width="34" height="55.10204081632653" fill="#2f81f7"/>
+<text x="136" y="278.8979591836735" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">10</text>
+<rect x="162" y="273.8775510204082" width="34" height="66.12244897959184" fill="#d29922"/>
+<text x="179" y="267.8775510204082" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">12</text>
+<rect x="205" y="229.79591836734693" width="34" height="110.20408163265306" fill="#f85149"/>
+<text x="222" y="223.79591836734693" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">20</text>
+<text x="180" y="364" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="13">rest</text>
+<rect x="339" y="273.8775510204082" width="34" height="66.12244897959184" fill="#2f81f7"/>
+<text x="356" y="267.8775510204082" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">12</text>
+<rect x="382" y="257.3469387755102" width="34" height="82.6530612244898" fill="#d29922"/>
+<text x="399" y="251.34693877551018" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">15</text>
+<rect x="425" y="180.20408163265307" width="34" height="159.79591836734693" fill="#f85149"/>
+<text x="442" y="174.20408163265307" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">29</text>
+<text x="400" y="364" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="13">graphql</text>
+<rect x="559" y="273.8775510204082" width="34" height="66.12244897959184" fill="#2f81f7"/>
+<text x="576" y="267.8775510204082" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">12</text>
+<rect x="602" y="246.32653061224488" width="34" height="93.6734693877551" fill="#d29922"/>
+<text x="619" y="240.32653061224488" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">17</text>
+<rect x="645" y="70" width="34" height="270" fill="#f85149"/>
+<text x="662" y="64" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">49</text>
+<text x="620" y="364" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="13">grpc</text>
+<rect x="315" y="380" width="12" height="12" fill="#2f81f7"/>
+<text x="333" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">p90</text>
+<rect x="405" y="380" width="12" height="12" fill="#d29922"/>
+<text x="423" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">p95</text>
+<rect x="495" y="380" width="12" height="12" fill="#f85149"/>
+<text x="513" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">p99</text>
+</svg>

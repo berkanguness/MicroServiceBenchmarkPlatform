@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<rect width="100%" height="100%" fill="#0d1117"/>
+<text x="450" y="30" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="18">S2 / capacity / 50 VU / 120s — p90/p95/p99</text>
+<text x="450" y="52" fill="#8b949e" text-anchor="middle" font-family="sans-serif" font-size="12">Tek koşul grubu; tekrar bazında p90/p95/p99 medyanı (ms)</text>
+<line x1="70" y1="340" x2="850" y2="340" stroke="#30363d"/>
+<text x="60" y="344" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">0</text>
+<line x1="70" y1="272.5" x2="850" y2="272.5" stroke="#30363d"/>
+<text x="60" y="276.5" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">186.585</text>
+<line x1="70" y1="205" x2="850" y2="205" stroke="#30363d"/>
+<text x="60" y="209" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">373.17</text>
+<line x1="70" y1="137.5" x2="850" y2="137.5" stroke="#30363d"/>
+<text x="60" y="141.5" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">559.755</text>
+<line x1="70" y1="70" x2="850" y2="70" stroke="#30363d"/>
+<text x="60" y="74" fill="#8b949e" text-anchor="end" font-family="sans-serif" font-size="11">746.34</text>
+<rect x="119" y="231.83214084733504" width="34" height="108.16785915266497" fill="#2f81f7"/>
+<text x="136" y="225.83214084733504" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">299</text>
+<rect x="162" y="221.34094380577218" width="34" height="118.65905619422782" fill="#d29922"/>
+<text x="179" y="215.34094380577218" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">328</text>
+<rect x="205" y="133.43194790578025" width="34" height="206.56805209421975" fill="#f85149"/>
+<text x="222" y="127.43194790578025" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">571</text>
+<text x="180" y="364" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="13">rest</text>
+<rect x="339" y="140.52255004421593" width="34" height="199.47744995578407" fill="#2f81f7"/>
+<text x="356" y="134.52255004421593" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">551.4</text>
+<rect x="382" y="118.96133129672808" width="34" height="221.03866870327192" fill="#d29922"/>
+<text x="399" y="112.96133129672808" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">611</text>
+<rect x="425" y="70" width="34" height="270" fill="#f85149"/>
+<text x="442" y="64" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="10">746.34</text>
+<text x="400" y="364" fill="#e6edf3" text-anchor="middle" font-family="sans-serif" font-size="13">graphql</text>
+<rect x="315" y="380" width="12" height="12" fill="#2f81f7"/>
+<text x="333" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">p90</text>
+<rect x="405" y="380" width="12" height="12" fill="#d29922"/>
+<text x="423" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">p95</text>
+<rect x="495" y="380" width="12" height="12" fill="#f85149"/>
+<text x="513" y="391" fill="#e6edf3" font-family="sans-serif" font-size="12">p99</text>
+</svg>
