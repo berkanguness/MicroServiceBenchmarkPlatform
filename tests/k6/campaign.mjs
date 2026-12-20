@@ -19,13 +19,16 @@ const command=(exe,args)=>{
 };
 const [tier,selector,approval,action]=process.argv.slice(2);
 assert(['core','recommended','full'].includes(tier) && selector);
+// "S2:graphql" selects one protocol of a label; rows, journal keys and gates are unchanged.
+const [label,protocolFilter]=selector.split(':');
+assert(protocolFilter===undefined || (label!=='all' && ['rest','graphql','grpc'].includes(protocolFilter)),'Selector is LABEL or LABEL:rest|graphql|grpc');
 const plan=JSON.parse(command('pwsh',['-NoProfile','-File','run-final-suite.ps1','-AsJson']));
 const manifest=json(join(root,'final-suite.json'));
-const selected=plan.filter(r=>(tier!=='core'||r.core) && (selector==='all'||[r.labels].flat().includes(selector)));
+const selected=plan.filter(r=>(tier!=='core'||r.core) && (selector==='all'||([r.labels].flat().includes(label) && (!protocolFilter || r.protocol===protocolFilter))));
 assert(selected.length,'No direct rows. Use evidence.mjs for externally controlled trials.');
 // Keep protocol rotation within each repeat. Finish all lower steps before escalating.
-if(selector==='S4') selected.sort((x,y)=>x.vus-y.vus || x.repetition-y.repetition);
-if(selector==='S10') selected.sort((x,y)=>x.repetition-y.repetition ||
+if(label==='S4') selected.sort((x,y)=>x.vus-y.vus || x.repetition-y.repetition);
+if(label==='S10') selected.sort((x,y)=>x.repetition-y.repetition ||
   (x.repetition===2?-1:1)*(Number(x.connectionMode==='fresh')-Number(y.connectionMode==='fresh')));
 if(!action){
   console.log(JSON.stringify({tier,selector,direct:selected.length,rows:selected},null,2));
@@ -40,7 +43,7 @@ const generator=executionTopology.mode==='two-machine'?'remote':'local';
 const sha=command('git',['rev-parse','HEAD']);
 assert.equal(command('git',['status','--porcelain','--untracked-files=normal']),'','Dirty checkout');
 checkApproval(a,sha);
-assert(preparing || recovering || a.allowed.includes(selector));
+assert(preparing || recovering || a.allowed.includes(label));
 const deployment=(bff=false)=>JSON.parse(command(process.execPath,['verify-deployment.mjs','--approval',file,...(bff?['--bff']:[])]));
 const campaign=digest(readFileSync(file));
 mkdirSync(results,{recursive:true});
