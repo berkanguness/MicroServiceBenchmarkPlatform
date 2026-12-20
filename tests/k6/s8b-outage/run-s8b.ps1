@@ -10,7 +10,9 @@ param(
   [string]$GeneratorHost = '192.168.1.36', [string]$GeneratorUser = 'Mert Tunçsezen', [string]$TargetHost = '192.168.1.48',
   [string]$BackendSha = 'f5230d954ab7648b193c6ca5fe98eafeef62e755',
   # Pre-registered single re-run of invalid trials (PROTOKOL.md): keys like 'r1/grpc', run as attempt 2 with the saved plan.
-  [string[]]$Rerun
+  [string[]]$Rerun,
+  # Night plan time limit: no trial starts after this local time (the running trial finishes within its fixed length).
+  [datetime]$NotAfter = [datetime]::MaxValue
 )
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -58,6 +60,7 @@ function Restore-Postgres { if ((docker inspect -f '{{.State.Running}}' lab-post
 try {
 foreach ($row in $plan.order) {
   Wait-AcerWindow
+  if ((Get-Date).AddSeconds($WarmupSeconds + $Seconds + 60) -gt $NotAfter) { Log "time limit $NotAfter reached; no further trials"; break }
   $id = [guid]::NewGuid().ToString('N'); $dir = Join-Path $OutRoot ("r{0}-{1}-a{2}-{3}" -f $row.repetition, $row.protocol, $attempt, $id.Substring(0,8)); New-Item -ItemType Directory $dir | Out-Null
   $before = Get-Info
   $events = [ordered]@{ id=$id; repetition=$row.repetition; protocol=$row.protocol; attempt=$attempt; qaSha=$qaSha; datasetBefore=$before.lab.dataset.checksumSha256 }

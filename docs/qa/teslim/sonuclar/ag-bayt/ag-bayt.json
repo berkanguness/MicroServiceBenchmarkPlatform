@@ -1,0 +1,222 @@
+[
+  {
+    "group": "group-2",
+    "label": "S2 50 VU (kampanya 07b20776)",
+    "protocol": "graphql",
+    "id": "91e71124d09746bea86c0a15f5030805",
+    "payloadBytes": 121203,
+    "k6ReceivedPerIteration": 121350.20710506424,
+    "k6SentPerIteration": 431,
+    "iterations": 21168,
+    "dockerRxTxPerSuccessEstimate": 212823.62582774018
+  },
+  {
+    "group": "group-2",
+    "label": "S2 50 VU (kampanya 07b20776)",
+    "protocol": "graphql",
+    "id": "a93dfe2e408f404784b32ae29534ca46",
+    "payloadBytes": 121203,
+    "k6ReceivedPerIteration": 121347.41033629616,
+    "k6SentPerIteration": 431,
+    "iterations": 21826,
+    "dockerRxTxPerSuccessEstimate": 216437.04740317113
+  },
+  {
+    "group": "group-2",
+    "label": "S2 50 VU (kampanya 07b20776)",
+    "protocol": "graphql",
+    "id": "7450a2c1537943008d83422c7a550967",
+    "payloadBytes": 121203,
+    "k6ReceivedPerIteration": 121368.63478786188,
+    "k6SentPerIteration": 431,
+    "iterations": 21519,
+    "dockerRxTxPerSuccessEstimate": 220846.62473995658
+  },
+  {
+    "group": "group-2",
+    "label": "S2 50 VU (kampanya 07b20776)",
+    "protocol": "rest",
+    "id": "4713e496d7d343e889b9edc4e3616f6b",
+    "payloadBytes": 118970,
+    "k6ReceivedPerIteration": 119133.74476228053,
+    "k6SentPerIteration": 102,
+    "iterations": 25345,
+    "dockerRxTxPerSuccessEstimate": 209338.90295308328
+  },
+  {
+    "group": "group-2",
+    "label": "S2 50 VU (kampanya 07b20776)",
+    "protocol": "rest",
+    "id": "8f71d8369e1649a2b1dc220e75bfc402",
+    "payloadBytes": 118970,
+    "k6ReceivedPerIteration": 119130.06997723981,
+    "k6SentPerIteration": 102,
+    "iterations": 24165,
+    "dockerRxTxPerSuccessEstimate": 213228.88600410562
+  },
+  {
+    "group": "group-2",
+    "label": "S2 50 VU (kampanya 07b20776)",
+    "protocol": "rest",
+    "id": "01ed8ef07001455e98f8226c9592e654",
+    "payloadBytes": 118970,
+    "k6ReceivedPerIteration": 119139.21425883337,
+    "k6SentPerIteration": 102,
+    "iterations": 23915,
+    "dockerRxTxPerSuccessEstimate": 217153.85140881318
+  },
+  {
+    "group": "group-6",
+    "label": "S2 50 VU (kampanya 714aeb2c, tek koşu)",
+    "protocol": "rest",
+    "id": "1ab8b8082e794c688a15c87a8778d52c",
+    "payloadBytes": 118970,
+    "k6ReceivedPerIteration": 119162.95558130552,
+    "k6SentPerIteration": 102,
+    "iterations": 28479,
+    "dockerRxTxPerSuccessEstimate": 213985.56897624055
+  },
+  {
+    "group": "group-6",
+    "label": "S2 50 VU (kampanya 714aeb2c, tek koşu)",
+    "protocol": "graphql",
+    "id": "2b1c8317e1fa4ef89b406bdadb79bc2c",
+    "payloadBytes": 121203,
+    "k6ReceivedPerIteration": 121352.57760479672,
+    "k6SentPerIteration": 431,
+    "iterations": 19013,
+    "dockerRxTxPerSuccessEstimate": 216445.07626773632
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "rest",
+    "id": "adeda24bc8da416f9f649f6e047dbc39",
+    "payloadBytes": 118970,
+    "k6ReceivedPerIteration": 119209,
+    "k6SentPerIteration": 102,
+    "iterations": 7254,
+    "dockerRxTxPerSuccessEstimate": 206708.3282773126
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "graphql",
+    "id": "0ad7653123194fbfad0157115a64cfbf",
+    "payloadBytes": 121203,
+    "k6ReceivedPerIteration": 121442,
+    "k6SentPerIteration": 431,
+    "iterations": 7254,
+    "dockerRxTxPerSuccessEstimate": 222406.06060606122
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "grpc",
+    "id": "4d7c0f4d80b240dc97035f122d83f6b3",
+    "payloadBytes": null,
+    "k6ReceivedPerIteration": 45254.06822880772,
+    "k6SentPerIteration": 92.34224672639559,
+    "iterations": 7255,
+    "dockerRxTxPerSuccessEstimate": 133333.33333333334
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "graphql",
+    "id": "69e074736a75443b97df2d3f4e1666b8",
+    "payloadBytes": 121203,
+    "k6ReceivedPerIteration": 121442,
+    "k6SentPerIteration": 431,
+    "iterations": 7254,
+    "dockerRxTxPerSuccessEstimate": 223037.49445049843
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "grpc",
+    "id": "d302715005cf43c5852b430fb0129578",
+    "payloadBytes": null,
+    "k6ReceivedPerIteration": 45254.068376068375,
+    "k6SentPerIteration": 92.3303005238489,
+    "iterations": 7254,
+    "dockerRxTxPerSuccessEstimate": 122537.97059298756
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "rest",
+    "id": "bac136a7c8b24489b518e77723e96eb7",
+    "payloadBytes": 118970,
+    "k6ReceivedPerIteration": 119209,
+    "k6SentPerIteration": 102,
+    "iterations": 7255,
+    "dockerRxTxPerSuccessEstimate": 206086.615748081
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "grpc",
+    "id": "b7400308e7484a67a7a9ecad0ff8f207",
+    "payloadBytes": null,
+    "k6ReceivedPerIteration": 45254.068376068375,
+    "k6SentPerIteration": 92.32974910394265,
+    "iterations": 7254,
+    "dockerRxTxPerSuccessEstimate": 133333.33333333334
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "rest",
+    "id": "7994bf8f195a45be853456897af5019a",
+    "payloadBytes": 118970,
+    "k6ReceivedPerIteration": 119209,
+    "k6SentPerIteration": 102,
+    "iterations": 7255,
+    "dockerRxTxPerSuccessEstimate": 221716.4013714524
+  },
+  {
+    "group": "group-3",
+    "label": "S9: S2 işlemi, sabit 50 istek/s",
+    "protocol": "graphql",
+    "id": "775357afaec84629aa788ec1fac52883",
+    "payloadBytes": 121203,
+    "k6ReceivedPerIteration": 121442,
+    "k6SentPerIteration": 431,
+    "iterations": 7254,
+    "dockerRxTxPerSuccessEstimate": 205874.7474747475
+  },
+  {
+    "group": "group-7",
+    "label": "S2b: GraphQL alan seçimi",
+    "protocol": "graphql",
+    "id": "95b88e57cca74469be7d54be366c317c",
+    "payloadBytes": 49700,
+    "k6ReceivedPerIteration": 49859.60053123917,
+    "k6SentPerIteration": 321,
+    "iterations": 34636,
+    "dockerRxTxPerSuccessEstimate": 141633.4210700106
+  },
+  {
+    "group": "group-7",
+    "label": "S2b: GraphQL alan seçimi",
+    "protocol": "graphql",
+    "id": "6c0d35cd760647a59497933fdb67ae78",
+    "payloadBytes": 49700,
+    "k6ReceivedPerIteration": 49861.469194048186,
+    "k6SentPerIteration": 321,
+    "iterations": 35821,
+    "dockerRxTxPerSuccessEstimate": 140992.06563021088
+  },
+  {
+    "group": "group-7",
+    "label": "S2b: GraphQL alan seçimi",
+    "protocol": "graphql",
+    "id": "9a60796a34a54466bba7dc029300d00d",
+    "payloadBytes": 49700,
+    "k6ReceivedPerIteration": 49856.72508792497,
+    "k6SentPerIteration": 321,
+    "iterations": 37532,
+    "dockerRxTxPerSuccessEstimate": 144055.0981124626
+  }
+]
