@@ -1,0 +1,15 @@
+{
+  "runId": "869f13e62ce44948a8d776014647ad8c",
+  "decision": null,
+  "limits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  }
+}

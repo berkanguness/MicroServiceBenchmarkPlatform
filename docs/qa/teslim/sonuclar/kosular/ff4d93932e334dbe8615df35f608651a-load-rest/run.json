@@ -1,0 +1,61 @@
+{
+  "k6EndedAt": "2026-12-20T18:34:46.1632062Z",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "generatorRunSha256": "077043af8e73264d8fb3e356d52ca859ad7e10152bd82f71f4719e1cd0b058e6",
+  "sshExitCode": 0,
+  "recoveryAlert": null,
+  "baseUrl": "http://192.168.1.48:8080",
+  "resultStatus": "completed-review-required",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "grpcUrl": "192.168.1.48:9091",
+  "controllerK6StartedAt": "2026-12-20T18:32:14.2781243Z",
+  "controllerCompletedAt": "2026-12-20T21:35:22.0202882+03:00",
+  "generatorK6ExitCode": 0,
+  "managementUrl": "http://127.0.0.1:8081",
+  "generatorSafetyStop": null,
+  "runId": "ff4d93932e334dbe8615df35f608651a",
+  "startedAt": "2026-12-20T21:31:38.0178300+03:00",
+  "safetyStop": null,
+  "remoteTransferError": null,
+  "controllerSafetyStop": null,
+  "completedAt": "2026-12-20T21:36:24.9107868+03:00",
+  "workerExitCode": 0,
+  "profile": "spike",
+  "k6StartedAt": "2026-12-20T18:32:15.0982723+00:00",
+  "mode": "load",
+  "protocol": "rest",
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "exitCode": 0,
+  "evidence": "backend",
+  "resourceMonitorSamples": 33,
+  "controllerStartedAt": "2026-12-20T21:31:58.2679592+03:00",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  }
+}

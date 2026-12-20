@@ -1,0 +1,100 @@
+{
+  "qaSha": "aac2df6a8f8ee71f9cd60401f7a3b822a51078d6",
+  "backendSha": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+  "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "approved": true,
+  "approvedBy": "Azra Tunçsezen",
+  "approvedAt": "2026-12-20T16:31:46.093Z",
+  "approvalRef": "YM491 – 20 Aralık 2026, kullanıcı onayı (Azra Tunçsezen, bütün gerekli onaylar): spike (50→500→50 VU) ve 500 VU × 120 s, üç protokol × 3, düşünme 0,5 s (S1 200 VU ile aynı). Alt yük ve üretici kapasite kanıtı: b30256ac S1 200 VU 9/9. Guard eşikleri değişmedi.",
+  "shakedownApproved": true,
+  "allowed": [
+    "spike",
+    "500-VU-requirement"
+  ],
+  "profileApprovals": {
+    "high": "Kullanıcı onayı 20 Aralık 2026: Talimat Rev.2 500 VU zorunluluğu; S1 200 VU 9/9 sonrasında, düşünme 0,5 s.",
+    "spike": "Kullanıcı onayı 20 Aralık 2026: 50→500→50 VU spike; S1 200 VU 9/9 sonrasında, düşünme 0,5 s."
+  },
+  "safetyApproved": true,
+  "highLoadApproved": true,
+  "lowerLoadEvidence": "C:\\Users\\Merve\\AppData\\Local\\YM491\\Yuksek\\tests\\k6\\results\\generator-capacity-evidence-s1-200vu-b30256ac.md",
+  "generatorCapacityEvidence": "C:\\Users\\Merve\\AppData\\Local\\YM491\\Yuksek\\tests\\k6\\results\\generator-capacity-evidence-s1-200vu-b30256ac.md",
+  "equivalenceEvidence": "C:\\Users\\Merve\\AppData\\Local\\YM491\\Yuksek\\tests\\k6\\results\\deployment-1797784274077.json",
+  "fullVerificationEvidence": "C:\\Users\\Merve\\AppData\\Local\\YM491\\Yuksek\\tests\\k6\\results\\deployment-1797784274077.json",
+  "cachePolicy": "Cache sifirlanmaz; servisler yeniden baslatilmaz; her kosuda 30 sn isinma",
+  "protocolOrder": [
+    [
+      "rest",
+      "graphql",
+      "grpc"
+    ],
+    [
+      "graphql",
+      "grpc",
+      "rest"
+    ],
+    [
+      "grpc",
+      "rest",
+      "graphql"
+    ]
+  ],
+  "repetition": 3,
+  "monitoringMode": "Mevcut bench/seed; Prometheus, cAdvisor, Grafana ve QA okuyucusu acik",
+  "imageDigests": {
+    "lab-result-service": "sha256:f787551441aa2a831ff99a21ebfbb5c32d60bd1c53e9c633e5110705643c3391",
+    "patient-service": "sha256:696845f2936e230c84e16ab08d1c2c7c03c601b4b7de375d9ab2a86557369501",
+    "lab-postgres": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "lab-prometheus": "sha256:3b9b2a15d376334da8c286d995777d3b9315aa666d2311170ada6059a517b74f",
+    "lab-cadvisor": "sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
+    "lab-grafana": "sha256:a0f881232a6fb71a0554a47d0fe2203b6888fe77f4cefb7ea62bed7eb54e13c3",
+    "lab-frontend": "sha256:749af657549778c9263f25299abf142b2b1555231d7af35854f465d21521487e"
+  },
+  "resourceLimits": {
+    "lab-result-service": {
+      "memory": 1073741824,
+      "nanoCpus": 2000000000
+    },
+    "patient-service": {
+      "memory": 536870912,
+      "nanoCpus": 1000000000
+    },
+    "lab-postgres": {
+      "memory": 1073741824,
+      "nanoCpus": 2000000000
+    },
+    "lab-prometheus": {
+      "memory": 536870912,
+      "nanoCpus": 500000000
+    },
+    "lab-cadvisor": {
+      "memory": 536870912,
+      "nanoCpus": 500000000
+    },
+    "lab-grafana": {
+      "memory": 536870912,
+      "nanoCpus": 500000000
+    },
+    "lab-frontend": {
+      "memory": 134217728,
+      "nanoCpus": 500000000
+    }
+  },
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  }
+}

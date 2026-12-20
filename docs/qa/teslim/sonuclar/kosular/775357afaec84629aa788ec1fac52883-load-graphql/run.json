@@ -1,0 +1,61 @@
+{
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "recoveryAlert": null,
+  "runId": "775357afaec84629aa788ec1fac52883",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "workerExitCode": 0,
+  "controllerStartedAt": "2026-12-20T20:53:55.0161652+03:00",
+  "baseUrl": "http://192.168.1.48:8080",
+  "completedAt": "2026-12-20T20:58:10.1670827+03:00",
+  "mode": "load",
+  "controllerK6StartedAt": "2026-12-20T17:54:11.0059637Z",
+  "resultStatus": "completed-review-required",
+  "evidence": "backend",
+  "resourceMonitorSamples": 33,
+  "profile": "arrival-rate",
+  "k6StartedAt": "2026-12-20T17:54:11.7682065+00:00",
+  "remoteTransferError": null,
+  "protocol": "graphql",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "managementUrl": "http://127.0.0.1:8081",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "sshExitCode": 0,
+  "startedAt": "2026-12-20T20:53:35.1338040+03:00",
+  "exitCode": 0,
+  "controllerCompletedAt": "2026-12-20T20:57:16.7691857+03:00",
+  "safetyStop": null,
+  "generatorSafetyStop": null,
+  "generatorK6ExitCode": 0,
+  "controllerSafetyStop": null,
+  "k6EndedAt": "2026-12-20T17:56:42.2083120Z",
+  "generatorRunSha256": "74131bc73f87a61fffc832d6db58a55b2bab305b6a9f32ca7e312da6c90c25fe",
+  "grpcUrl": "192.168.1.48:9091",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity."
+}

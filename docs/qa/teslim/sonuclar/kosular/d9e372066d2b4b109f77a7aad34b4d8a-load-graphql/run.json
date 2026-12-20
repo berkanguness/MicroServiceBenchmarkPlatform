@@ -1,0 +1,61 @@
+{
+  "workerExitCode": 0,
+  "controllerCompletedAt": "2026-12-20T21:06:47.8626003+03:00",
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "startedAt": "2026-12-20T21:03:02.1874271+03:00",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "k6EndedAt": "2026-12-20T18:06:11.4397484Z",
+  "controllerSafetyStop": null,
+  "exitCode": 0,
+  "safetyStop": null,
+  "resourceMonitorSamples": 33,
+  "generatorRunSha256": "b178ec4569bd9b55444ba1fdeb1106ae2347b436aa0a4483abeb03ea1a36535f",
+  "sshExitCode": 0,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "generatorSafetyStop": null,
+  "protocol": "graphql",
+  "controllerStartedAt": "2026-12-20T21:03:23.5189977+03:00",
+  "grpcUrl": "192.168.1.48:9091",
+  "baseUrl": "http://192.168.1.48:8080",
+  "generatorK6ExitCode": 0,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "completedAt": "2026-12-20T21:07:51.1351585+03:00",
+  "profile": "spike",
+  "controllerK6StartedAt": "2026-12-20T18:03:39.5427310Z",
+  "k6StartedAt": "2026-12-20T18:03:40.3946383+00:00",
+  "runId": "d9e372066d2b4b109f77a7aad34b4d8a",
+  "mode": "load",
+  "evidence": "backend",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "remoteTransferError": null,
+  "resultStatus": "completed-review-required",
+  "recoveryAlert": null,
+  "managementUrl": "http://127.0.0.1:8081",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)"
+}

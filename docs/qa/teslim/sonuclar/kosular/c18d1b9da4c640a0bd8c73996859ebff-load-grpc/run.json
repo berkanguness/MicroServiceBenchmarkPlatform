@@ -1,0 +1,61 @@
+{
+  "resourceMonitorSamples": 33,
+  "controllerSafetyStop": null,
+  "controllerK6StartedAt": "2026-12-20T18:08:30.1422344Z",
+  "mode": "load",
+  "profile": "spike",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "completedAt": "2026-12-20T21:12:35.8946162+03:00",
+  "startedAt": "2026-12-20T21:07:52.9266992+03:00",
+  "generatorK6ExitCode": 0,
+  "k6StartedAt": "2026-12-20T18:08:31.0053078+00:00",
+  "exitCode": 0,
+  "k6EndedAt": "2026-12-20T18:11:02.2681001Z",
+  "generatorRunSha256": "9fbcd70a45e61ee6f2b0ae9424dd84af3f9e90b1753980894ab1d7d2a108a59c",
+  "baseUrl": "http://192.168.1.48:8080",
+  "generatorSafetyStop": null,
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "runId": "c18d1b9da4c640a0bd8c73996859ebff",
+  "resultStatus": "completed-review-required",
+  "controllerCompletedAt": "2026-12-20T21:11:39.3306107+03:00",
+  "remoteTransferError": null,
+  "grpcUrl": "192.168.1.48:9091",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "safetyStop": null,
+  "sshExitCode": 0,
+  "recoveryAlert": null,
+  "protocol": "grpc",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "evidence": "backend",
+  "controllerStartedAt": "2026-12-20T21:08:14.1393182+03:00",
+  "workerExitCode": 0,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "managementUrl": "http://127.0.0.1:8081"
+}

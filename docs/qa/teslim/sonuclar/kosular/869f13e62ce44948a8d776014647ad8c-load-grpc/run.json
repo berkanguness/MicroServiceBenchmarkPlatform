@@ -1,0 +1,61 @@
+{
+  "controllerSafetyStop": null,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "generatorSafetyStop": null,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "controllerK6StartedAt": "2026-12-20T19:03:44.2269946Z",
+  "k6StartedAt": "2026-12-20T19:03:45.1184702+00:00",
+  "resourceMonitorSamples": 34,
+  "profile": "high",
+  "protocol": "grpc",
+  "managementUrl": "http://127.0.0.1:8081",
+  "startedAt": "2026-12-20T22:03:08.2403206+03:00",
+  "mode": "load",
+  "recoveryAlert": null,
+  "generatorRunSha256": "7721a9087becb4e2f56b771696f03a2552c93945d8631e28471db3acb455bd80",
+  "sshExitCode": 0,
+  "baseUrl": "http://192.168.1.48:8080",
+  "k6EndedAt": "2026-12-20T19:06:16.6373541Z",
+  "remoteTransferError": null,
+  "evidence": "backend",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "runId": "869f13e62ce44948a8d776014647ad8c",
+  "generatorK6ExitCode": 0,
+  "exitCode": 0,
+  "workerExitCode": 0,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "safetyStop": null,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "grpcUrl": "192.168.1.48:9091",
+  "completedAt": "2026-12-20T22:08:01.8372165+03:00",
+  "environmentRecordSha256": "2cb9171a8cab19ee6cb272196a39171d8d66b7db60ca065e6408d3f1a6a8b0ef",
+  "controllerCompletedAt": "2026-12-20T22:06:56.7299163+03:00",
+  "controllerStartedAt": "2026-12-20T22:03:28.1305069+03:00",
+  "resultStatus": "completed-review-required"
+}

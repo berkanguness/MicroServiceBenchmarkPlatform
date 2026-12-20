@@ -1,0 +1,61 @@
+{
+  "controllerSafetyStop": null,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "generatorSafetyStop": null,
+  "generatorK6ExitCode": 0,
+  "completedAt": "2026-12-20T20:25:48.7693222+03:00",
+  "controllerK6StartedAt": "2026-12-20T17:21:49.6926354Z",
+  "grpcUrl": "192.168.1.48:9091",
+  "protocol": "graphql",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "remoteTransferError": null,
+  "startedAt": "2026-12-20T20:21:13.7109256+03:00",
+  "resourceMonitorSamples": 33,
+  "workerExitCode": 0,
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "recoveryAlert": null,
+  "resultStatus": "completed-review-required",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "profile": "arrival-rate",
+  "mode": "load",
+  "runId": "0ad7653123194fbfad0157115a64cfbf",
+  "managementUrl": "http://127.0.0.1:8081",
+  "controllerStartedAt": "2026-12-20T20:21:33.6700389+03:00",
+  "sshExitCode": 0,
+  "k6StartedAt": "2026-12-20T17:21:50.4615676+00:00",
+  "baseUrl": "http://192.168.1.48:8080",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "exitCode": 0,
+  "evidence": "backend",
+  "safetyStop": null,
+  "generatorRunSha256": "22d0859d08175a2fa276d8527767e679e2871c0d53f86a80d837fffceddc5335",
+  "controllerCompletedAt": "2026-12-20T20:24:55.6714244+03:00",
+  "k6EndedAt": "2026-12-20T17:24:20.9253840Z"
+}

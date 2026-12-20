@@ -1,0 +1,61 @@
+{
+  "managementUrl": "http://127.0.0.1:8081",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerK6StartedAt": "2026-12-20T18:22:43.8820062Z",
+  "mode": "load",
+  "protocol": "rest",
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "sshExitCode": 0,
+  "resourceMonitorSamples": 33,
+  "k6StartedAt": "2026-12-20T18:22:44.8424389+00:00",
+  "baseUrl": "http://192.168.1.48:8080",
+  "generatorSafetyStop": null,
+  "generatorK6ExitCode": 0,
+  "recoveryAlert": null,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "evidence": "backend",
+  "startedAt": "2026-12-20T21:22:07.9366378+03:00",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "exitCode": 0,
+  "generatorRunSha256": "845ffb3925653d428faaae99f4aa3f5824a29edfed8f24539cee524e34e636cd",
+  "controllerStartedAt": "2026-12-20T21:22:27.8243894+03:00",
+  "safetyStop": null,
+  "remoteTransferError": null,
+  "k6EndedAt": "2026-12-20T18:25:15.7907878Z",
+  "grpcUrl": "192.168.1.48:9091",
+  "resultStatus": "completed-review-required",
+  "controllerCompletedAt": "2026-12-20T21:25:52.9318800+03:00",
+  "completedAt": "2026-12-20T21:26:55.0150250+03:00",
+  "controllerSafetyStop": null,
+  "workerExitCode": 0,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "profile": "spike",
+  "runId": "5ea729f6adc34471b102d60783c7305d"
+}

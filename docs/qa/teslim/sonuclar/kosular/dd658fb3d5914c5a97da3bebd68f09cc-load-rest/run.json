@@ -1,0 +1,61 @@
+{
+  "profile": "high",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "environmentRecordSha256": "2cb9171a8cab19ee6cb272196a39171d8d66b7db60ca065e6408d3f1a6a8b0ef",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "controllerCompletedAt": "2026-12-20T21:56:19.3114001+03:00",
+  "remoteTransferError": null,
+  "controllerStartedAt": "2026-12-20T21:52:51.1972520+03:00",
+  "recoveryAlert": null,
+  "managementUrl": "http://127.0.0.1:8081",
+  "resultStatus": "completed-review-required",
+  "baseUrl": "http://192.168.1.48:8080",
+  "generatorRunSha256": "0a7cd59dbd50c0c53365c89cba8a99bd0ed54cd137cb41cc8121903b366ee5db",
+  "protocol": "rest",
+  "sshExitCode": 0,
+  "startedAt": "2026-12-20T21:52:29.7914437+03:00",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "grpcUrl": "192.168.1.48:9091",
+  "resourceMonitorSamples": 34,
+  "controllerK6StartedAt": "2026-12-20T18:53:07.2784741Z",
+  "generatorK6ExitCode": 0,
+  "safetyStop": null,
+  "k6StartedAt": "2026-12-20T18:53:08.1519598+00:00",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "workerExitCode": 0,
+  "k6EndedAt": "2026-12-20T18:55:39.3440477Z",
+  "generatorSafetyStop": null,
+  "evidence": "backend",
+  "completedAt": "2026-12-20T21:57:49.3765662+03:00",
+  "mode": "load",
+  "controllerSafetyStop": null,
+  "runId": "dd658fb3d5914c5a97da3bebd68f09cc",
+  "exitCode": 0
+}

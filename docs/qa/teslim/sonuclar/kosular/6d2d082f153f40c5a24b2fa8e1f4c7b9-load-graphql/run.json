@@ -1,0 +1,61 @@
+{
+  "generatorK6ExitCode": 0,
+  "generatorRunSha256": "f5e6574017728f068a82bcf13dc3e614eb3a24a47e3b6e4f1f1a8f80b5feca1b",
+  "managementUrl": "http://127.0.0.1:8081",
+  "mode": "load",
+  "workerExitCode": 0,
+  "generatorSafetyStop": null,
+  "sshExitCode": 0,
+  "startedAt": "2026-12-20T21:57:51.5552048+03:00",
+  "k6StartedAt": "2026-12-20T18:58:29.7426347+00:00",
+  "exitCode": 0,
+  "k6EndedAt": "2026-12-20T19:01:00.8217965Z",
+  "resultStatus": "completed-review-required",
+  "environmentRecordSha256": "2cb9171a8cab19ee6cb272196a39171d8d66b7db60ca065e6408d3f1a6a8b0ef",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "controllerSafetyStop": null,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "baseUrl": "http://192.168.1.48:8080",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "grpcUrl": "192.168.1.48:9091",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "completedAt": "2026-12-20T22:03:06.0997504+03:00",
+  "controllerCompletedAt": "2026-12-20T22:01:41.4986331+03:00",
+  "protocol": "graphql",
+  "remoteTransferError": null,
+  "evidence": "backend",
+  "safetyStop": null,
+  "resourceMonitorSamples": 34,
+  "profile": "high",
+  "controllerStartedAt": "2026-12-20T21:58:12.8702549+03:00",
+  "runId": "6d2d082f153f40c5a24b2fa8e1f4c7b9",
+  "controllerK6StartedAt": "2026-12-20T18:58:28.8815765Z",
+  "recoveryAlert": null
+}
