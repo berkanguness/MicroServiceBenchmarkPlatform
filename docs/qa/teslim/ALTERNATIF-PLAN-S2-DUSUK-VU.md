@@ -50,3 +50,23 @@ Tahmin doğrusal varsayıma dayanır. Bu yüzden resmî seri öncesi 10 VU ölç
 | Görev 6–7 (500 VU, spike) | Bu üreticiyle gRPC için ulaşılamaz. Sınırlama olarak raporlanır. |
 | Rapor bölüm 10 ve 13 | Sonuç tablosu 20 VU grubundan doldurulur. Sınırlamalar bölümüne üretici kapasitesi ve VU değişikliği eklenir. |
 | Kod ve sürüm | Yeni QA SHA. Rapor ve sunumda sürüm kimlikleri güncellenir. |
+
+## 20 Aralık ön ölçüm sonucu • 20 VU planı uygulanamaz
+
+| runId | Yük (resmî değil, `shakedown`, Acer) | Sonuç |
+|---|---|---|
+| `7a3ce5244ea6432f9882a0a40d4663ee` | S2 gRPC, 10 VU, düşünme 0 | `load-generator-saturated`: k6 host CPU %62–78 (eşik %70, 3 örnek), host %84–99. ≈ 160–165 iterasyon/s. |
+| `4f1fa52c4d704ed6a0127b8c88bc65d4` | S1 gRPC, 10 VU, düşünme 0 | Tamamlandı. k6 host CPU %5–8, ≈ 200 iterasyon/s. Denetleyici CPU %8–24. |
+
+Doğrusal varsayım yanlıştır. Düşünme süresi 0 olan kapalı modelde VU azalınca her VU daha sık istek gönderir; istemci darboğazında toplam hız ve k6 CPU'su düşmez. S2 gRPC için istemci maliyeti ≈ 0,3–0,45 host-% × (iterasyon/s) olduğundan sınırlayıcı olan VU değil **istek hızıdır**. 20 VU (ve 10 VU) kapalı model, guard eşikleri değişmeden geçemez. Commit `f585799` bu nedenle kullanılmaz.
+
+S1 yanıtı küçük olduğundan gRPC istemci maliyeti S2'nin yaklaşık 1/10'udur. S2'deki darboğaz S1'e doğrudan taşınmaz.
+
+## Revize öneri • S2 sabit istek hızı (açık model)
+
+- Mevcut S9 `arrival-rate` profili (k6 `constant-arrival-rate`, düşünme 0, düşen iterasyon kabul edilmez, başlatılan = hız × süre) S2 işlemiyle kullanılır. Üç protokole **aynı hız** uygulanır.
+- Önerilen hız **50 istek/s**, `preAllocatedVUs=20`, `maxVUs=50`. Gerekçe: gRPC istemci CPU tahmini ≈ %15–23 (eşik %70); GraphQL S2'nin ölçülen üst sınırı ≈ 127/s, REST ≈ 190/s, yani hız her iki sunucu yolunun da altında kalır.
+- Uygulama: `final-suite.json` S9 işlemini S2 yapan küçük bir değişiklik, yeni commit, onayda `s9.rate/pre/max` ve `profileApprovals["arrival-rate"]`. S9 bugün "ekip ortak hız onayı" bekliyor olarak işaretlidir; bu onay da gerekir.
+- Uzak arrival-rate ön ölçümü çalıştırıcıda izinli değildir (yalnız yerel S9 pilotu). Resmî ilk koşuda guard aktiftir.
+- Süre: kod ve Acer güncellemesi ≈ 20 dk, onay ≈ 5 dk, hazırlık ≈ 8 dk, 9 koşu ≈ 35 dk, denetim ≈ 10 dk. **Toplam ≈ 1 sa 20 dk.**
+- Sınır: S2b sabit hız modunda desteklenmez (S9 işlemleri S1/S2). Mevcut S2b @ 50 VU (3/3 doğrulandı) kapalı modelde kalır; S2 GraphQL @ 50 VU yalnız 1 tekrardır.
