@@ -110,7 +110,9 @@ export function k6Scenario(c) {
   const stages = [{ duration: `${c.warmup}s`, target: c.vus }, ...(c.stages
     ? c.stages.map(stage => ({ duration: `${stage.seconds}s`, target: stage.target }))
     : [{ duration: `${c.seconds}s`, target: c.vus }])];
-  return { executor: 'ramping-vus', startVUs: c.vus, stages, gracefulRampDown: '0s', gracefulStop: '15s' };
+  // Stages that lower the VU target (spike) must let in-flight requests finish: with 0s, k6 cut 450 VUs mid-iteration
+  // at 500->50 and 9 measured operations stayed incomplete (run 5fa46528). 30s equals the request timeout.
+  return { executor: 'ramping-vus', startVUs: c.vus, stages, gracefulRampDown: c.stages ? '30s' : '0s', gracefulStop: '15s' };
 }
 
 export { getS8Phase };

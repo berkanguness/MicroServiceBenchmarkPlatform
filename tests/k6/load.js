@@ -52,6 +52,9 @@ export default function () {
   if (measured && c.scenario === 'S10' && Number.isFinite(response.timings?.connecting)) {
     connectionSetup.add(response.timings.connecting, { connection_mode: c.connectionMode, phase: measured ? 'measurement' : 'warmup' });
   }
+  // Open-model S9: also inspect during warmup (results discarded) so the per-VU validation is already warm
+  // at the measurement boundary. Without this, the first measured responses stalled k6 for ~2 s and dropped iterations.
+  if (!measured && c.profile === 'arrival-rate') inspectResponse(c.protocol, response.status, response.body, workload);
   if (measured) {
     const { result, contentValid, bodyBytes } = inspectResponse(c.protocol, response.status, response.body, workload);
     const contentTypeOK = validateContentType(response.headers, c.protocol);
