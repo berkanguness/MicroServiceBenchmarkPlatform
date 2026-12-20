@@ -16,7 +16,9 @@ param(
   [string]$GeneratorUser = 'Mert Tunçsezen',
   [string]$TargetHost = '192.168.1.48',
   [string]$BackendSha = 'f5230d954ab7648b193c6ca5fe98eafeef62e755',
-  [switch]$ScheduleOnly
+  [switch]$ScheduleOnly,
+  # Pre-registered pair re-run (PROTOKOL.md): keys like '1/grpc'; both arms run again as attempt 2 in the same OutRoot.
+  [string[]]$RerunPairs
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -146,8 +148,15 @@ function Invoke-Trial($Row, [int]$Attempt) {
   & $scp -q -F $sshConfig "${remote}:AppData/Local/YM491/OnOff-Runs/$id/*" "$dir/"
   Save-Json "$dir\backend-samples.json" @($backend); Save-Json "$dir\host-samples.json" @($hostSamples)
   $verdict = if (Test-Path "$dir\verdict.json") { Get-Content "$dir\verdict.json" -Raw | ConvertFrom-Json } else { $null }
+  # Same completeness rule as analyze.mjs (PROTOKOL.md "Geçerlilik"), so invalid pairs are re-run automatically.
+  $complete = $false
+  if (Test-Path "$dir\summary.json") {
+    $m = (Get-Content "$dir\summary.json" -Raw | ConvertFrom-Json).metrics; $expected = $Rate * $Seconds
+    $complete = [int64]$m.qa_started.count -eq $expected -and [int64]$m.qa_successes.count -eq $expected -and [double]$m.qa_failure_rate.value -eq 0 -and
+      [int64]($m.dropped_iterations.count ?? 0) -eq 0 -and [int64]($m.qa_data_integrity_errors.count ?? 0) -eq 0
+  }
   $valid = $proc.ExitCode -eq 0 -and $verdict -and !$verdict.guardStop -and !$stop -and $verdict.k6Exit -eq 0 -and (Test-Path "$dir\summary.json") -and
-    $verdict.generatorHead -eq 'dc6d73ac13279c1f49779884b804bf4409d2c15a' -and $mode.imageId -eq $script:imageId
+    $verdict.generatorHead -eq 'dc6d73ac13279c1f49779884b804bf4409d2c15a' -and $mode.imageId -eq $script:imageId -and $complete
   Save-Json "$dir\trial.json" ([ordered]@{ id=$id; pair=$Row.pair; protocol=$Row.protocol; mode=$Row.mode; firstMode=$Row.firstMode; attempt=$Attempt
     start=$start; end=[DateTimeOffset]::UtcNow.ToString('o'); sshExit=$proc.ExitCode; controllerGuardStop=$stop; valid=[bool]$valid })
   Log ("pair {0} {1} {2} attempt {3}: {4}" -f $Row.pair, $Row.protocol, $Row.mode, $Attempt, $(if ($valid) { 'completed' } else { 'INVALID' }))
@@ -163,6 +172,7 @@ try {
   # Execute in schedule.json order (Group-Object would sort the pairs alphabetically).
   $keys = [Collections.Generic.List[string]]::new()
   foreach ($r in $schedule.rows) { $k = "$($r.pair)/$($r.protocol)"; if (!$keys.Contains($k)) { $keys.Add($k) } }
+  if ($RerunPairs) { $keys = [Collections.Generic.List[string]]::new(); $failedPairs = @(); foreach ($k in $RerunPairs) { $rows = @($schedule.rows | Where-Object { "$($_.pair)/$($_.protocol)" -eq $k }); if ($rows.Count -ne 2) { throw "Unknown pair $k" }; $failedPairs += ,$rows } }
   foreach ($k in $keys) {
     $rows = @($schedule.rows | Where-Object { "$($_.pair)/$($_.protocol)" -eq $k })
     $ok = $true
