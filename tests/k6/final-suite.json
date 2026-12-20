@@ -41,6 +41,7 @@
     "proposedPendingTeamApproval": true
   },
   "required500Vus": {
+    "thinkTimeSeconds": 0.5,
     "scenario": "S1",
     "profile": "high",
     "vus": 500,
@@ -50,6 +51,7 @@
     "safetyGate": "All lower-load results valid; stable host/container health; resource guard remains active."
   },
   "spike": {
+    "thinkTimeSeconds": 0.5,
     "scenario": "S1",
     "profile": "spike",
     "vus": 50,

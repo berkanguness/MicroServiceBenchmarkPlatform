@@ -165,7 +165,8 @@ test('S9 uses a fixed open-model arrival rate and requires explicit bounded VU a
   assert.equal(result.arrivalRate, 12);
   assert.equal(result.operation, 'S1');
   assert.deepEqual(k6Scenario(result), {
-    executor: 'constant-arrival-rate', rate: 12, timeUnit: '1s', duration: '150s',
+    executor: 'ramping-arrival-rate', startRate: 1, timeUnit: '1s',
+    stages: [{ duration: '10s', target: 12 }, { duration: '140s', target: 12 }],
     preAllocatedVUs: 12, maxVUs: 20, gracefulStop: '15s',
   });
   assert.throws(() => config({ ...env, MAX_VUS: '201' }));

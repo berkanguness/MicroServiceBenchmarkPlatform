@@ -65,6 +65,9 @@ export default function () {
   const response = requestGrpc(workload, patientId(workload), c.timeout);
   const elapsed = Date.now() - start;
   if (c.scenario === 'S10' && c.connectionMode === 'fresh') disconnectGrpc();
+  // Open-model S9: also inspect during warmup (results discarded) so the per-VU validation is already warm
+  // at the measurement boundary. Without this, the first measured responses stalled k6 for ~2 s and dropped iterations.
+  if (!measured && c.profile === 'arrival-rate') inspectGrpc(response, workload);
   if (measured) {
     const { result, contentValid } = inspectGrpc(response, workload);
     timeouts.add(result.reason === 'grpc_status_4', tags);

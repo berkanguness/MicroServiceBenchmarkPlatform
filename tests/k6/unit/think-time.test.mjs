@@ -21,6 +21,10 @@ test('plan gives S1 and the S4 ladder an equal 0.5 s think time and keeps zero e
   for (const protocol of ['rest', 'graphql', 'grpc']) {
     assert.ok(s1.some(x => x.protocol === protocol && x.profile === 's1-200'), protocol);
   }
+  // 500 VU and spike use the same S1 operation, so they carry the same equal think time.
+  const high = plan.filter(x => x.profile === 'high' || x.profile === 'spike');
+  assert.equal(high.length, 18);
+  for (const row of high) assert.equal(row.thinkTimeSeconds, 0.5, `${row.profile} ${row.protocol}`);
   for (const row of plan.filter(x => ['S2', 'S2b', 'S9'].includes(x.workload))) {
     assert.equal(row.thinkTimeSeconds ?? 0, 0, `${row.workload} ${row.protocol}`);
   }
