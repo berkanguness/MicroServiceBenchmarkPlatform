@@ -48,3 +48,14 @@ Hazırlık aşamasında düşen denemeler (kampanya günlüğüne girmez, klasö
 | İzleme ek yükü ≤ %3 | Ölçülmedi | Monitoring kapalı profil LabResultService'in yeniden başlatılmasını ister; kampanya dağıtım envanterinin değişmesine izin vermez. Eşli ON/OFF deneyi yapılmadı. |
 | DB kesintisi ve toparlanma (S8) | Yapılmadı | Onaylı hata enjeksiyon prosedürü yok; S8 eşikleri ekip onayı bekliyor. |
 | Ağ gecikmesi (Wi-Fi + portproxy) | Ölçülmedi | Koşular Wi-Fi üzerinden; RTT kaydı yok. p99 değerleri ağ gürültüsü içerebilir. |
+
+## 5. Ölçüm ortamına yapılan müdahaleler (geri alınabilir)
+
+| Saat | Makine | Müdahale | Geri alma |
+|---|---|---|---|
+| 16:37 | Merve | Chrome, Edge, ChatGPT, Codex, WhatsApp, Steam, EA Desktop, Google Drive kapatıldı; VS `BackgroundDownload` süreci ve `EABackgroundService` durduruldu. WPS (editör) kapatılmadı. | Uygulamalar yeniden açılır; `Start-Service EABackgroundService` |
+| 18:19 | Acer | ChatGPT ve Codex kapatıldı; Acer ajanının süreçleri korundu. | Uygulamalar yeniden açılır |
+| 18:25 | Acer | VS `BackgroundDownload` süreci durduruldu; `\Microsoft\VisualStudio\Updates\BackgroundDownload` görevi devre dışı. | `Enable-ScheduledTask -TaskPath '\Microsoft\VisualStudio\Updates\' -TaskName 'BackgroundDownload'` |
+| ~18:30 | Merve | Aynı görev kullanıcı tarafından yönetici PowerShell ile devre dışı (durum `Disabled` doğrulandı). | Yönetici: aynı `Enable-ScheduledTask` komutu |
+
+Defender, güvenlik duvarı, sayfa dosyası ve guard eşikleri değiştirilmedi.
