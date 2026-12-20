@@ -11,6 +11,8 @@ param(
   [string]$BackendSha = 'f5230d954ab7648b193c6ca5fe98eafeef62e755',
   # Pre-registered single re-run of invalid trials (PROTOKOL.md): keys like 'r1/grpc', run as attempt 2 with the saved plan.
   [string[]]$Rerun,
+  # Planned slots that were never started (time limit): run them as attempt 1 with the saved plan (night plan round 2/3).
+  [switch]$Missing,
   # Night plan time limit: no trial starts after this local time (the running trial finishes within its fixed length).
   [datetime]$NotAfter = [datetime]::MaxValue
 )
@@ -44,7 +46,7 @@ $plan = [ordered]@{ qaSha=$qaSha; backendSha=$BackendSha; dataset=$dataset; rate
   order=@(); createdAt=[DateTimeOffset]::UtcNow.ToString('o') }
 for ($r = 1; $r -le $Repetitions; $r++) { foreach ($k in 0..2) { $plan.order += [ordered]@{ repetition=$r; protocol=@('rest','graphql','grpc')[($k + $r - 1) % 3] } } }
 $attempt = 1
-if ($Rerun) { $attempt = 2; $plan.order = @($saved.order | Where-Object { $Rerun -contains ('r{0}/{1}' -f $_.repetition, $_.protocol) }); if ($plan.order.Count -ne $Rerun.Count) { throw 'unknown re-run key' }; Log "re-run (attempt 2, pre-registered once-only rule): $($Rerun -join ', '); QA $qaSha" }
+if ($Rerun) { $attempt = $(if ($Missing) { 1 } else { 2 }); $plan.order = @($saved.order | Where-Object { $Rerun -contains ('r{0}/{1}' -f $_.repetition, $_.protocol) }); if ($plan.order.Count -ne $Rerun.Count) { throw 'unknown re-run key' }; Log "$(if ($Missing) { 'not-yet-run slots (attempt 1)' } else { 're-run (attempt 2, pre-registered once-only rule)' }): $($Rerun -join ', '); QA $qaSha" }
 else { if (Test-Path $planPath) { throw 'plan.json exists: use -Rerun for the pre-registered re-run' }; Save-Json $planPath $plan
   Log ("plan sha256 {0}; QA {1} dataset {2}" -f (Get-FileHash $planPath).Hash.ToLower(), $qaSha, $dataset) }
 & $scp -q -F $sshConfig (Join-Path $here 'acer-s8b-k6.ps1') 'acer-gen:AppData/Local/YM491/onoff/acer-s8b-k6.ps1'

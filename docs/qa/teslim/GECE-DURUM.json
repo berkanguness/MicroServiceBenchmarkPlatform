@@ -11,18 +11,65 @@
     "branch": "azra/final-delivery-20261221"
   },
   "environment": {
-    "sleepAcBefore": { "merve": "0 (never), scheme Yüksek performans", "acer": "0 (never), scheme Dengeli" },
+    "sleepAcBefore": {
+      "merve": "0 (never), scheme Yüksek performans",
+      "acer": "0 (never), scheme Dengeli"
+    },
     "sleepChange": "none needed: standby-timeout-ac already 0 on both machines; nothing to restore",
-    "windowsUpdate": { "merve": "wuauserv Stopped; paused until 2026-12-22T22:09:48Z (user)", "acer": "wuauserv Stopped; no pause key; TiWorker not running at 01:14" }
+    "windowsUpdate": {
+      "merve": "wuauserv Stopped; paused until 2026-12-22T22:09:48Z (user)",
+      "acer": "01:14: wuauserv Stopped (Manual) but NOT paused (no pause keys). 01:27: pause applied via HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings (Pause*StartTime 2026-12-20T22:27:05Z, Pause*Expiry/EndTime 2026-12-22T22:00:00Z), user-approved; kept overnight, expires on its own. Before: all pause values null. TiWorker not touched."
+    }
   },
   "tasks": [
-    { "task": 1, "name": "İzleme ON/OFF", "round": 1, "budgetMin": 90, "startedAt": "2026-12-21T01:12:48+03:00",
-      "outRoot": "scratchpad/onoff-run4", "runId": "onoff-run4 (schedule sha256 a34f0fe9…)",
-      "status": "running: pre-registered single re-run of invalid pairs 2/graphql, 4/graphql, 1/grpc, 3/grpc (pair 5/grpc already re-run once by the series, valid)",
-      "next": "analyze.mjs on onoff-run4, copy results to sonuclar/izleme-ek-yuku/" },
-    { "task": 2, "name": "İstemci iptali", "round": 1, "budgetMin": 30, "status": "ready; addendum (3 repetitions, source-rule serverCancelled) recorded before first run", "next": "run after task 1" },
-    { "task": 3, "name": "S8b yük altında DB kesintisi", "round": 1, "budgetMin": 150, "status": "runner, analysis, 8 unit tests and PROTOKOL.md ready before first trial", "next": "run after task 2" },
-    { "task": 4, "name": "S2 ağ/bayt tablosu", "round": 1, "budgetMin": 30, "status": "not started", "next": "build from existing verified runs" },
-    { "task": 5, "name": "QA metni, kapsam, SHA envanteri", "round": 1, "budgetMin": 45, "status": "not started", "next": "after tasks 1–4" }
-  ]
+    {
+      "task": 1,
+      "name": "İzleme ON/OFF",
+      "round": 1,
+      "budgetMin": 90,
+      "startedAt": "2026-12-21T01:12:48+03:00",
+      "outRoot": "scratchpad/onoff-run4",
+      "runId": "onoff-run4 (schedule sha256 a34f0fe9…)",
+      "status": "running: single re-run of 2/graphql (done, valid), 4/graphql (done), 1/grpc (running 01:27), 3/grpc; host PID 15476",
+      "next": "analyze.mjs on onoff-run4, copy results to sonuclar/izleme-ek-yuku/"
+    },
+    {
+      "task": 2,
+      "name": "İstemci iptali",
+      "round": 1,
+      "budgetMin": 30,
+      "status": "ready; addendum (3 repetitions, source-rule serverCancelled) recorded before first run",
+      "next": "run after task 1"
+    },
+    {
+      "task": 3,
+      "name": "S8b yük altında DB kesintisi",
+      "round": 1,
+      "budgetMin": 150,
+      "status": "runner, analysis, 8 unit tests and PROTOKOL.md ready before first trial",
+      "next": "run after task 2"
+    },
+    {
+      "task": 4,
+      "name": "S2 ağ/bayt tablosu",
+      "round": 1,
+      "budgetMin": 30,
+      "status": "round 1 done 01:20: sonuclar/ag-bayt/AG-BAYT.md (commit 9fe7ba8)",
+      "next": "build from existing verified runs"
+    },
+    {
+      "task": 5,
+      "name": "QA metni, kapsam, SHA envanteri",
+      "round": 1,
+      "budgetMin": 45,
+      "status": "not started",
+      "next": "after tasks 1–4"
+    }
+  ],
+  "automation": {
+    "how": "tests/k6/night-chain.ps1 (commit 9fe7ba8) started detached with Start-Process at 01:28:11, PID 1644; waits for ON/OFF re-run host PID 15476 to exit, then ON/OFF analysis -> client cancel -> S8b -> S8b single re-run -> normal-state check. Independent of the Claude session.",
+    "evidence": "scratchpad/night-chain.log and night-chain-status.json (heartbeat every 20 s while waiting); verified alive at 01:28:19",
+    "limits": "no new load after 09:30 (run-s8b -NotAfter = min(09:30, S8b start + 150 min)); hard stop 10:30"
+  },
+  "updatedAt": "2026-12-21T01:29+03:00"
 }
