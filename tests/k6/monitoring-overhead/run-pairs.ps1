@@ -103,12 +103,27 @@ function Wait-AcerWindow {
   while ($true) { $n = Get-Date; if (($n.Hour % 2 -eq 1) -and $n.Minute -ge 42 -and $n.Minute -lt 53) { Log 'waiting for Acer maintenance window'; Start-Sleep 30 } else { return } }
 }
 
+function Wait-AcerQuiet {
+  # Scheduling only (guard limits unchanged): do not start a trial while Windows servicing (TiWorker/TrustedInstaller)
+  # runs on Acer or while it pages; such a trial would be rejected by the generator preflight anyway.
+  $deadline = (Get-Date).AddMinutes(60)
+  while ((Get-Date) -lt $deadline) {
+    $probe = Invoke-Acer '$s = 1..3 | % { (Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory).PagesPersec; Start-Sleep 4 }; $busy = @(Get-Process TiWorker -ErrorAction SilentlyContinue).Count; "{0} {1}" -f ($s | Measure -Maximum).Maximum, $busy'
+    $parts = "$probe".Trim() -split ' '
+    if ($parts.Count -eq 2 -and [double]$parts[0] -lt 1000 -and [int]$parts[1] -eq 0) { return }
+    Log "generator busy (max pages/s $($parts[0]), TiWorker $($parts[1])); waiting"
+    Start-Sleep 60
+  }
+  Log 'generator still busy after 60 min; trial proceeds and the guard decides'
+}
+
 function Invoke-Trial($Row, [int]$Attempt) {
   $id = [guid]::NewGuid().ToString('N')
   $dir = Join-Path $OutRoot ("p{0}-{1}-{2}-a{3}-{4}" -f $Row.pair, $Row.protocol, $Row.mode, $Attempt, $id.Substring(0,8))
   New-Item -ItemType Directory $dir | Out-Null
   Wait-AcerWindow
-  $start = [DateTimeOffset]::UtcNow.ToString('o')
+  Wait-AcerQuiet
+  $start =[DateTimeOffset]::UtcNow.ToString('o')
   $mode = Set-Mode $Row.mode
   Save-Json "$dir\mode.json" $mode
   if (!$mode.modeVerified) { Save-Json "$dir\trial.json" ([ordered]@{ id=$id; valid=$false; reason='mode not verified' }); return $false }
