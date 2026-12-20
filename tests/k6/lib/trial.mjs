@@ -32,6 +32,8 @@ export function verify(e,r,results,a,manifest){
     if(a.executionTopology) assert.deepEqual(a.executionTopology,topology,'Approval topology mismatch');
   }
   assert(s.config.vus===(r.workload==='S9'?a.s9.pre:r.vus) && s.config.warmup===manifest.warmupSeconds && s.config.seconds===(r.workload==='S8'?300:r.seconds));
+  // The measured run must use the think time the plan row prescribes (0.5 s for S1/S4, 0 elsewhere).
+  assert.equal(s.config.pause ?? 0,r.thinkTimeSeconds ?? manifest.thinkTimeSeconds ?? 0,'Think time differs from the plan');
   let phases=null;
   if(r.workload==='S8'){
     phases=artifact(folder,'s8-evaluation');

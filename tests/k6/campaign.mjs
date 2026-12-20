@@ -119,7 +119,7 @@ try {
     assert.deepEqual(deployment().inventory,ready.inventory,'Deployment changed since preparation');
     const env={...process.env};
     for(const k of ['ARRIVAL_RATE','PREALLOCATED_VUS','MAX_VUS','S9_OPERATION','CONNECTION_MODE','SPIKE_STAGES','S5_MIX']) delete env[k];
-    Object.assign(env,{PROFILE:r.profile,WORKLOAD:r.workload,VUS:String(r.vus),WARMUP_SECONDS:'30',DURATION_SECONDS:String(r.seconds),THINK_TIME_SECONDS:'0',REQUEST_TIMEOUT:'30s',READY_FOR_MEASUREMENT:'yes'});
+    Object.assign(env,{PROFILE:r.profile,WORKLOAD:r.workload,VUS:String(r.vus),WARMUP_SECONDS:'30',DURATION_SECONDS:String(r.seconds),THINK_TIME_SECONDS:String(r.thinkTimeSeconds ?? manifest.thinkTimeSeconds),REQUEST_TIMEOUT:'30s',READY_FOR_MEASUREMENT:'yes'});
     if(r.mix) env.S5_MIX=r.mix;
     if(r.spikeStages) env.SPIKE_STAGES=r.spikeStages;
     if(r.connectionMode) env.CONNECTION_MODE=r.connectionMode;

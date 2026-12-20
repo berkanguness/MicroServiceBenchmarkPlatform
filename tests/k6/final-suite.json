@@ -11,13 +11,13 @@
     ["grpc", "rest", "graphql"]
   ],
   "workloads": [
-    { "scenario": "S1", "profile": "s1-200", "vus": 200, "protocols": ["rest", "graphql", "grpc"], "labels": ["S1", "S4"] },
+    { "scenario": "S1", "profile": "s1-200", "vus": 200, "thinkTimeSeconds": 0.5, "protocols": ["rest", "graphql", "grpc"], "labels": ["S1", "S4"] },
     { "scenario": "S2", "profile": "capacity", "vus": 50, "protocols": ["rest", "graphql", "grpc"], "labels": ["S2"] },
     { "scenario": "S2b", "profile": "capacity", "vus": 50, "protocols": ["graphql"], "labels": ["S2b"] },
     { "scenario": "S3", "profile": "capacity", "vus": 50, "protocols": ["rest", "graphql", "grpc"], "labels": ["S3"] },
     { "scenario": "S5", "profile": "capacity", "vus": 50, "mix": "S1:80,S2:20", "protocols": ["rest", "graphql", "grpc"], "labels": ["S5"] }
   ],
-  "s4Scalability": {
+  "s4Scalability": { "thinkTimeSeconds": 0.5,
     "scenario": "S1",
     "profile": "capacity",
     "vus": [1, 5, 10, 25, 50, 100],
