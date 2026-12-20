@@ -28,8 +28,12 @@ function Save-Json($Path, $Value) { [IO.File]::WriteAllText($Path, (ConvertTo-Js
 function Log($m) { $line = '{0} {1}' -f (Get-Date -Format 'HH:mm:ss'), $m; Write-Host $line; Add-Content (Join-Path $OutRoot 'run.log') $line }
 $ssh = 'C:\Windows\System32\OpenSSH\ssh.exe'; $scp = 'C:\Windows\System32\OpenSSH\scp.exe'
 $key = Join-Path $HOME '.ssh\ym491_ed25519'
-$remote = "$GeneratorUser@$GeneratorHost"
-function Invoke-Acer([string]$Command) { & $ssh -i $key -o BatchMode=yes -o ConnectTimeout=10 $remote $Command }
+# scp.exe rejects a user name with a space when it is given inline, so ssh and scp both use a generated config alias.
+New-Item -ItemType Directory -Force $OutRoot | Out-Null
+$sshConfig = Join-Path $OutRoot 'acer-ssh.config'
+[IO.File]::WriteAllText($sshConfig, "Host acer-gen`n  HostName $GeneratorHost`n  User `"$GeneratorUser`"`n  IdentityFile `"$key`"`n  BatchMode yes`n  ConnectTimeout 10`n", (New-Object System.Text.UTF8Encoding($false)))
+$remote = 'acer-gen'
+function Invoke-Acer([string]$Command) { & $ssh -F $sshConfig $remote $Command }
 $compose = @('compose','-p','ym491local','-f',"$Frozen\docker-compose.yml",'-f',"$Frozen\docker-compose.qa-live.yml",'-f',"$Frozen\docker-compose.frozen.yml")
 $nomon = Join-Path $here 'nomon.compose.yml'
 
@@ -112,7 +116,7 @@ function Invoke-Trial($Row, [int]$Attempt) {
   for ($i = 0; $i -lt 12; $i++) { $hostSamples += Get-HostSample 'preflight'; if (Test-ResourceStabilityWindow -Samples $hostSamples) { break }; Start-Sleep 5 }
   if (!(Test-ResourceStabilityWindow -Samples $hostSamples)) { Save-Json "$dir\host-samples.json" @($hostSamples); Save-Json "$dir\trial.json" ([ordered]@{ id=$id; valid=$false; reason='controller preflight unstable' }); return $false }
   $cmd = "pwsh -NoProfile -File `$env:LOCALAPPDATA\YM491\onoff\acer-guarded-k6.ps1 -RunId $id -Protocol $($Row.protocol) -Rate $Rate -PreAllocated $PreAllocated -MaxVus $MaxVus -WarmupSeconds $WarmupSeconds -Seconds $Seconds -GitSha $qaSha -Dataset $datasetSha -TargetHost $TargetHost"
-  $proc = Start-Process -FilePath $ssh -ArgumentList @('-i', $key, '-o', 'BatchMode=yes', "`"$remote`"", $cmd) -NoNewWindow -PassThru -RedirectStandardOutput "$dir\ssh.out" -RedirectStandardError "$dir\ssh.err"
+  $proc = Start-Process -FilePath $ssh -ArgumentList @('-F', "`"$sshConfig`"", $remote, $cmd) -NoNewWindow -PassThru -RedirectStandardOutput "$dir\ssh.out" -RedirectStandardError "$dir\ssh.err"
   $backend = @(); $stop = $null
   while (!$proc.HasExited) {
     $backend += Get-BackendSample
@@ -124,7 +128,7 @@ function Invoke-Trial($Row, [int]$Attempt) {
     Start-Sleep 5
   }
   $proc.WaitForExit(); $backend += Get-BackendSample
-  & $scp -q -i $key "${remote}:AppData/Local/YM491/OnOff-Runs/$id/*" "$dir/"
+  & $scp -q -F $sshConfig "${remote}:AppData/Local/YM491/OnOff-Runs/$id/*" "$dir/"
   Save-Json "$dir\backend-samples.json" @($backend); Save-Json "$dir\host-samples.json" @($hostSamples)
   $verdict = if (Test-Path "$dir\verdict.json") { Get-Content "$dir\verdict.json" -Raw | ConvertFrom-Json } else { $null }
   $valid = $proc.ExitCode -eq 0 -and $verdict -and !$verdict.guardStop -and !$stop -and $verdict.k6Exit -eq 0 -and (Test-Path "$dir\summary.json") -and
@@ -136,14 +140,19 @@ function Invoke-Trial($Row, [int]$Attempt) {
 }
 
 $script:imageId = docker inspect -f '{{.Image}}' lab-result-service
-& $scp -q -i $key (Join-Path $here 'acer-guarded-k6.ps1') "${remote}:AppData/Local/YM491/onoff/acer-guarded-k6.ps1"
+& $scp -q -F $sshConfig (Join-Path $here 'acer-guarded-k6.ps1') "${remote}:AppData/Local/YM491/onoff/acer-guarded-k6.ps1"
+if ($LASTEXITCODE) { throw 'Could not copy acer-guarded-k6.ps1 to the generator' }
 Log "QA $qaSha backend $BackendSha dataset $datasetSha image $($script:imageId)"
 $failedPairs = @()
 try {
-  foreach ($group in ($schedule.rows | Group-Object { "$($_.pair)/$($_.protocol)" })) {
+  # Execute in schedule.json order (Group-Object would sort the pairs alphabetically).
+  $keys = [Collections.Generic.List[string]]::new()
+  foreach ($r in $schedule.rows) { $k = "$($r.pair)/$($r.protocol)"; if (!$keys.Contains($k)) { $keys.Add($k) } }
+  foreach ($k in $keys) {
+    $rows = @($schedule.rows | Where-Object { "$($_.pair)/$($_.protocol)" -eq $k })
     $ok = $true
-    foreach ($row in $group.Group) { if ($ok) { $ok = Invoke-Trial $row 1 } }
-    if (!$ok) { $failedPairs += ,$group.Group }
+    foreach ($row in $rows) { if ($ok) { $ok = Invoke-Trial $row 1 } }
+    if (!$ok) { $failedPairs += ,$rows }
   }
   foreach ($rows in $failedPairs) {
     Log "re-running pair $($rows[0].pair) $($rows[0].protocol) once (pre-registered rule)"
