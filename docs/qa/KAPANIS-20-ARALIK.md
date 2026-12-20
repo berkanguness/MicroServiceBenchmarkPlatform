@@ -29,9 +29,9 @@ Gereksinim Rev.2 İG-1–5 ve 4.1, Talimat Rev.2 adım 5–12, İlerleme Raporu 
 |9|Uzak S8 fazları ve toparlanma|PENDING — kod ve sentetik denetim hazır, canlı kanıt yok|
 |10|DB kesintisi, istemci iptali ve toparlanma|BLOCKED|
 |11|Eşli izleme açık/kapalı ve %3|BLOCKED|
-|12|Çift taraflı ham kanıt kabulü|PENDING|
+|12|Çift taraflı ham kanıt kabulü|PENDING — denetleyici tarafı 20 Ara tamamlandı ([teslim/KANIT-KABUL-TABLOSU.md](teslim/KANIT-KABUL-TABLOSU.md)), üretici tarafı Acer|
 |13|Karşılaştırmalı performans analizi|PENDING|
-|14|Nihai rapor ve teslim paketi|PENDING|
+|14|Nihai rapor ve teslim paketi|PENDING — iskelet ve paket hazır ([teslim/TESLIM-PAKETI.md](teslim/TESLIM-PAKETI.md)), sonuçlar ve ekip bölümleri bekliyor|
 
 Çekirdek doğrudan 48 satır, en az 2 sa 24 dk. Buna 30 izleme koşusu eklenince 3 sa 54 dk. Kalan 18 hata alt deneyi ayrıca süre gerektirir. 96/204/330 planı korunur. Önerilen ve tam planın doğrudan 156 koşusu en az 9 sa 28 dk 39 sn. Tam planın süreli alt sınırı 17 sa 16 dk 39 sn. Kurulum, kararlılık, tekrar ve kesinti beklemeleri ayrıca eklenir.
 
