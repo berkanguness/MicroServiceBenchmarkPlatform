@@ -67,7 +67,8 @@ switch ($Scenario) {
   'transient-failure' {
     Set-Behavior $ok @(@{ delay = 0; exit = 1; err = 'Remote run directory is missing.' }, @{ delay = 0; exit = 1; err = 'Remote run directory is missing.' })
     $hb = Start-Test @{ FailureBudgetSeconds = 5 }
-    Start-Sleep -Milliseconds 2500
+    # Observe the retry outcome, not an arbitrary process startup delay.
+    $null = Wait-Until { $hb.State.successCount -ge 1 -or (Get-ControllerHeartbeatFailure $hb) } 5
     $result.failure = Get-ControllerHeartbeatFailure $hb
     Stop-ControllerHeartbeat $hb
     $report = Get-ControllerHeartbeatReport $hb
@@ -116,10 +117,11 @@ switch ($Scenario) {
     $result.secondStopOk = $true
   }
   'startup-handshake' {
-    Set-Behavior @{ delay = 0; exit = 0; out = 'YM491_K6_START_ACK' } @(@{ delay = 0; exit = 0; out = '' }, @{ delay = 0; exit = 0; out = '' })
+    Set-Behavior @{ delay = 0; exit = 0; out = 'YM491_K6_START_ACK=2026-12-20T08:25:15.4419057Z' } @(@{ delay = 0; exit = 0; out = '' }, @{ delay = 0; exit = 0; out = '' })
     $hb = Start-Test
     $result.ackBeforeStart = [bool]$hb.State.startAckUtc
     $result.acked = Wait-Until { $hb.State.startAckUtc } 8
+    $result.startSignal = $hb.State.controllerStartUtc.UtcDateTime.ToString("o")
     $result.callsAtAck = (Get-Calls).Count
     $result.failure = Get-ControllerHeartbeatFailure $hb
     Stop-ControllerHeartbeat $hb

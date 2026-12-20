@@ -77,6 +77,7 @@ test('start acknowledgement is only reported after the generator confirms it', {
   assert.equal(result.ackBeforeStart, false);
   assert.equal(result.acked, true);
   assert.equal(result.callsAtAck, 3);
+  assert.equal(result.startSignal, '2026-12-20T08:25:15.4419057Z');
   assert.equal(result.failure, null);
 });
 

@@ -51,6 +51,8 @@ $remoteStartedAt = $null
 $remoteCompletedAt = $null
 $controllerK6StartedAt = $null
 $remoteK6StartedAt = $null
+$sshExitCode = $null
+$remoteRunRecord = $null
 $remoteK6EndedAt = $null
 $generatorRunSha256 = $null
 $script:RemoteK6StartConfirmedAt = $null
@@ -78,7 +80,7 @@ $remoteCommandPrefix = 'pwsh.exe -NoLogo -NoProfile -EncodedCommand '
 function Get-RemoteSignalScript([ValidateSet('heartbeat','cancel')][string]$Action) {
   $remoteRunPath = "Join-Path (Join-Path `$env:LOCALAPPDATA 'YM491\Remote-Runs') '$runId'"
   if ($Action -eq 'heartbeat') {
-    return "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.heartbeat'),'{{TIMESTAMP}}'); `$ready=Join-Path `$dir 'generator.ready'; `$start=Join-Path `$dir 'controller.start'; if (!(Test-Path -LiteralPath (Join-Path `$dir 'controller.cancel')) -and (Test-Path -LiteralPath `$ready) -and !(Test-Path -LiteralPath `$start)) { [IO.File]::WriteAllText(`$start,'{{TIMESTAMP}}') }; if (Test-Path -LiteralPath `$start) { Write-Output 'YM491_K6_START_ACK' }"
+    return "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.heartbeat'),'{{TIMESTAMP}}'); `$ready=Join-Path `$dir 'generator.ready'; `$start=Join-Path `$dir 'controller.start'; if (!(Test-Path -LiteralPath (Join-Path `$dir 'controller.cancel')) -and (Test-Path -LiteralPath `$ready) -and !(Test-Path -LiteralPath `$start)) { [IO.File]::WriteAllText(`$start,'{{TIMESTAMP}}') }; if (Test-Path -LiteralPath `$start) { Write-Output ('YM491_K6_START_ACK=' + [IO.File]::ReadAllText(`$start).Trim()) }"
   }
   return "`$dir=$remoteRunPath; if (!(Test-Path -LiteralPath `$dir -PathType Container)) { throw 'Remote run directory is missing.' }; [IO.File]::WriteAllText((Join-Path `$dir 'controller.cancel'),'controller-requested-cancellation')"
 }
@@ -136,29 +138,7 @@ function Get-DockerSnapshot([string[]]$names) {
   $parsed = ConvertFrom-Json -InputObject $json
   return $parsed
 }
-function Get-S8ResourcePhase([double]$elapsedSeconds) {
-  $warmup = [double]$env:WARMUP_SECONDS
-  $baseline = [double]$env:S8_BASELINE_SECONDS
-  $rampUp = [double]$env:S8_RAMP_UP_SECONDS
-  $saturation = [double]$env:S8_SATURATION_SECONDS
-  $rampDown = [double]$env:S8_RAMP_DOWN_SECONDS
-  $recovery = [double]$env:S8_RECOVERY_SECONDS
-  $baselineEnd = $warmup + $baseline
-  $saturationStart = $baselineEnd + $rampUp
-  $saturationEnd = $saturationStart + $saturation
-  $recoveryStart = $saturationEnd + $rampDown
-  if ($elapsedSeconds -lt $warmup) { return [pscustomobject]@{ phase='load'; recoveryWindow=$null } }
-  if ($elapsedSeconds -lt $baselineEnd) { return [pscustomobject]@{ phase='s8_baseline'; recoveryWindow=$null } }
-  if ($elapsedSeconds -lt $saturationStart) { return [pscustomobject]@{ phase='s8_ramp-up'; recoveryWindow=$null } }
-  if ($elapsedSeconds -lt $saturationEnd) { return [pscustomobject]@{ phase='s8_saturation'; recoveryWindow=$null } }
-  if ($elapsedSeconds -lt $recoveryStart) { return [pscustomobject]@{ phase='s8_ramp-down'; recoveryWindow=$null } }
-  $recoveryElapsed = $elapsedSeconds - $recoveryStart
-  if ($recoveryElapsed -ge $recovery) { return [pscustomobject]@{ phase='s8_complete'; recoveryWindow=$null } }
-  return [pscustomobject]@{
-    phase = 's8_recovery'
-    recoveryWindow = "w$([math]::Floor($recoveryElapsed / 30) + 1)"
-  }
-}
+. (Join-Path $PSScriptRoot 's8-phase.ps1')
 function Get-ResourceSample([string]$phase, [string[]]$names, $baseline, $process, [string]$managementUrl, [string]$prometheusUrl) {
   $sample = [ordered]@{
     timestamp = (Get-Date).ToString('o')
@@ -532,7 +512,7 @@ try {
     $requestBase64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($request | ConvertTo-Json -Depth 20 -Compress)))
     $workerPath = "Join-Path `$env:LOCALAPPDATA 'YM491\remote-k6.ps1'"
     $workerHash = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'remote-k6.ps1') -Algorithm SHA256).Hash.ToLowerInvariant()
-    $launchScript = "`$worker=$workerPath; `$actual=(Get-FileHash -LiteralPath `$worker -Algorithm SHA256).Hash.ToLowerInvariant(); if (`$actual -ne '$workerHash') { throw 'Remote worker hash mismatch.' }; & `$worker -RequestBase64 '$requestBase64'"
+    $launchScript = "`$worker=$workerPath; `$actual=(Get-FileHash -LiteralPath `$worker -Algorithm SHA256).Hash.ToLowerInvariant(); if (`$actual -ne '$workerHash') { throw 'Remote worker hash mismatch.' }; & `$worker -RequestBase64 '$requestBase64'; exit `$LASTEXITCODE"
     $remoteCommand = $remoteCommandPrefix + (ConvertTo-EncodedPowerShell $launchScript)
     $sshPath = (Get-Command 'ssh.exe' -ErrorAction Stop).Source
     $sshArgs = Get-RemoteSshArguments $remoteCommand
@@ -562,7 +542,15 @@ try {
       while (!$sshProcess.WaitForExit(5000)) {
         Set-ControllerMonitorProgress $heartbeat
         $samplePhase = if ($Mode -eq 'load') { 'load' } else { 'smoke' }
-        $resourceSamples += Get-ResourceSample $samplePhase $containerNames $baseline $null $ManagementUrl $PrometheusUrl
+        $phaseInfo = $null
+        if ($Mode -eq 'load' -and $profile -eq 's8' -and $heartbeat.State.controllerStartUtc) {
+          $phaseInfo = Get-S8ResourcePhase ([DateTimeOffset]::UtcNow - $heartbeat.State.controllerStartUtc).TotalSeconds
+          $samplePhase = $phaseInfo.phase
+        }
+        $sample = Get-ResourceSample $samplePhase $containerNames $baseline $null $ManagementUrl $PrometheusUrl
+        if ($phaseInfo) { $sample.recoveryWindow = $phaseInfo.recoveryWindow }
+        elseif ($Mode -eq 'load' -and $profile -eq 's8') { $sample.phase = 'remote_wait' }
+        $resourceSamples += $sample
         Save-Json $resourcePath $resourceSamples
         $decision = Get-ResourceSafetyDecision -Samples $resourceSamples
         Set-ControllerMonitorProgress $heartbeat
@@ -626,7 +614,8 @@ try {
     $sshStderr = $sshStderrTask.GetAwaiter().GetResult()
     [IO.File]::WriteAllText((Join-Path $out 'controller-ssh.stdout.log'), $sshStdout, $utf8)
     [IO.File]::WriteAllText((Join-Path $out 'controller-ssh.stderr.log'), $sshStderr, $utf8)
-    $exit = [int]$sshProcess.ExitCode
+    $sshExitCode = [int]$sshProcess.ExitCode
+    $exit = $sshExitCode
     $sshProcess.Dispose()
     try {
       Receive-RemoteArtifacts
@@ -643,8 +632,11 @@ try {
       $remoteTransferError = $_.Exception.Message
       throw
     }
-    if ($remoteRunRecord.runId -ne $runId -or $remoteRunRecord.exitCode -ne $exit) {
-      throw 'Remote exit-code or run identity mismatch.'
+    if ($remoteRunRecord.runId -cne $runId -or $remoteRunRecord.mode -cne $Mode -or $remoteRunRecord.protocol -cne $Protocol) {
+      throw "Generator manifest mismatch: expected $runId/$Mode/$Protocol, got $($remoteRunRecord.runId)/$($remoteRunRecord.mode)/$($remoteRunRecord.protocol)."
+    }
+    if ($null -eq $remoteRunRecord.exitCode -or $remoteRunRecord.exitCode -ne $sshExitCode) {
+      throw "Remote exit-code mismatch for $runId (SSH=$sshExitCode, worker=$($remoteRunRecord.exitCode), k6=$($remoteRunRecord.k6ExitCode))."
     }
     if ($remoteRunRecord.executionTopology.mode -ne $executionTopology.mode -or
         $remoteRunRecord.executionTopology.generator.address -ne $executionTopology.generator.address) {
@@ -671,6 +663,10 @@ try {
         [DateTimeOffset]::Parse($remoteK6StartedAt,[Globalization.CultureInfo]::InvariantCulture) -gt
         [DateTimeOffset]::Parse($remoteK6EndedAt,[Globalization.CultureInfo]::InvariantCulture)) {
       throw 'Remote k6 timestamps are out of order.'
+    }
+    if ($exit -eq 0 -and $Mode -eq 'load' -and $profile -eq 's8' -and
+        (!$heartbeat.State.controllerStartUtc -or [DateTimeOffset]::Parse($controllerK6StartedAt) -ne $heartbeat.State.controllerStartUtc)) {
+      throw 'Remote S8 controller clock not confirmed.'
     }
     $version = [string]$remoteRunRecord.k6Version
     # Keep the controller-side first cause; the generator's own decision is stored separately.
@@ -841,8 +837,14 @@ try {
       if ($LASTEXITCODE -ne 0) { $exit = 1 }
     }
   }
+} catch {
+  if ($exit -eq 0) { $exit = 1 }
+  throw
 } finally {
   Save-Json (Join-Path $out 'run.json') @{
+    sshExitCode=$sshExitCode
+    workerExitCode=$remoteRunRecord.exitCode
+    generatorK6ExitCode=$remoteRunRecord.k6ExitCode
     runId=$runId
     mode=$Mode
     protocol=$Protocol

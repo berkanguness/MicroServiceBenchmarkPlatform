@@ -139,6 +139,9 @@ function Invoke-HeartbeatLoop {
         $lastSuccess = [DateTime]::UtcNow
         $State.lastSuccessUtc = $lastSuccess
         $State.successCount++
+        if (!$State.controllerStartUtc -and [string]$call.output -match 'YM491_K6_START_ACK=(\d{4}-\d\d-\d\dT[\d:.]+Z)') {
+          $State.controllerStartUtc = [DateTimeOffset]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture)
+        }
         if (([string]$call.output).Contains($script:StartAckMarker) -and !$State.startAckUtc) {
           $State.startAckUtc = [DateTime]::UtcNow
         }
@@ -181,6 +184,7 @@ function Start-ControllerHeartbeat {
     startedUtc = [DateTime]::UtcNow
     lastSuccessUtc = $null
     startAckUtc = $null
+    controllerStartUtc = $null
     simulationActive = $false
     cancelSent = $false
     failure = $null

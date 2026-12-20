@@ -158,6 +158,12 @@ function Invoke-GuardedK6([string[]]$Arguments, [string]$Phase) {
     $decision = Get-HeartbeatDecision
     if (!$decision) {
       $sample = Get-GeneratorSample $Phase $process
+      if ($Phase -eq 'load' -and $script:IsS8) {
+        $elapsed = [DateTimeOffset]::Parse($sample.timestamp) - [DateTimeOffset]::Parse($script:K6StartedAt)
+        $info = Get-S8ResourcePhase $elapsed.TotalSeconds
+        $sample.phase = $info.phase
+        $sample | Add-Member -NotePropertyName recoveryWindow -NotePropertyValue $info.recoveryWindow
+      }
       $script:samples += $sample
       Write-GeneratorSamples
       $decision = Get-ResourceSafetyDecision -Samples $script:samples
@@ -197,12 +203,14 @@ $k6Version = $null
 $environmentTopology = $request.executionTopology
 $script:K6ProcessTerminated = $false
 $resourceGuardLimits = $null
+$ownsRunDirectory = $false
 
 try {
   if (!(Test-Path -LiteralPath $repo -PathType Container)) { throw 'Remote generator repository is missing.' }
   if (!(Test-Path -LiteralPath $results -PathType Container)) { [void][IO.Directory]::CreateDirectory($results) }
   if (Test-Path -LiteralPath $runDir) { throw 'Remote run directory already exists.' }
-  [void][IO.Directory]::CreateDirectory($runDir)
+  New-Item -ItemType Directory -Path $runDir -ErrorAction Stop | Out-Null
+  $ownsRunDirectory = $true
   [IO.File]::WriteAllText($heartbeatPath, [DateTime]::UtcNow.ToString('o'), $utf8)
 
   if ($request.qaSha) {
@@ -259,6 +267,15 @@ try {
       $arguments[$index + 1] = "K6_VERSION=$k6Version"
     }
   }
+  $script:IsS8 = $request.mode -eq 'load' -and $arguments -contains 'PROFILE=s8'
+  if ($script:IsS8) {
+    . (Join-Path $repo 'tests\k6\s8-phase.ps1')
+    foreach ($key in 'WARMUP_SECONDS','S8_BASELINE_SECONDS','S8_RAMP_UP_SECONDS','S8_SATURATION_SECONDS','S8_RAMP_DOWN_SECONDS','S8_RECOVERY_SECONDS') {
+      $values = @($arguments | Where-Object { $_ -like "$key=*" })
+      if ($values.Count -ne 1 -or $values[0] -notmatch '^[A-Z0-9_]+=([1-9][0-9]*)$') { throw "Missing or invalid phase duration: $key" }
+      [Environment]::SetEnvironmentVariable($key, $Matches[1], 'Process')
+    }
+  }
   if ($request.preflightArguments -is [array] -and $request.preflightArguments.Count) {
     $preflightArguments = @($request.preflightArguments | ForEach-Object { [string]$_ })
     for ($index = 0; $index -lt ($preflightArguments.Count - 1); $index++) {
@@ -306,7 +323,7 @@ try {
   $exitCode = 1
 } finally {
   $completedAt = [DateTimeOffset]::UtcNow.ToString('o')
-  if (Test-Path -LiteralPath $runDir) {
+  if ($ownsRunDirectory) {
     $resourcePath = Join-Path $runDir 'generator-resource-monitor.json'
     $stdoutPath = Join-Path $runDir 'console.stdout.log'
     $stderrPath = Join-Path $runDir 'console.stderr.log'
