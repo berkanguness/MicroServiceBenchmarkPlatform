@@ -1,0 +1,14 @@
+
+2026-12-20T19:40:36.0716059Z before /lab-result-service restarts=0 started=2026-12-20T08:20:33.594046803Z
+2026-12-20T19:40:36.0789097Z before /patient-service restarts=0 started=2026-12-20T08:20:33.336294035Z
+2026-12-20T19:40:36.0937791Z before /lab-postgres restarts=0 started=2026-12-20T08:20:18.019787999Z
+2026-12-20T19:40:36.1213159Z k6 started
+2026-12-20T19:41:06.1303999Z docker stop lab-postgres
+2026-12-20T19:41:06.6981922Z lab-postgres stopped
+2026-12-20T19:41:26.7219615Z docker start lab-postgres
+2026-12-20T19:41:27.0250480Z lab-postgres start returned
+2026-12-20T19:41:32.3635472Z lab-postgres healthy
+2026-12-20T19:42:36.6237449Z k6 exit 0
+2026-12-20T19:42:36.6868676Z after /lab-result-service restarts=0 started=2026-12-20T08:20:33.594046803Z health=healthy
+2026-12-20T19:42:36.6940096Z after /patient-service restarts=0 started=2026-12-20T08:20:33.336294035Z health=healthy
+2026-12-20T19:42:36.7002743Z after /lab-postgres restarts=0 started=2026-12-20T19:41:26.822744851Z health=healthy

@@ -1,0 +1,52 @@
+{
+  "dbStop": "2026-12-20T19:41:06.130Z",
+  "dbStarted": "2026-12-20T19:41:26.721Z",
+  "dbHealthy": "2026-12-20T19:41:32.363Z",
+  "results": [
+    {
+      "protocol": "graphql",
+      "total": 595,
+      "ok": 504,
+      "err": 91,
+      "beforeStopErr": 0,
+      "afterRecoveryErr": 0,
+      "firstErrAfterStop": "0.6 s",
+      "lastErrAfterStart": "0.9 s",
+      "recoveryAfterDbStart": "0.9 s",
+      "recoveryAfterDbHealthy": "-4.7 s",
+      "errorKinds": {
+        "gql:Service temporarily unavailable": 91
+      }
+    },
+    {
+      "protocol": "rest",
+      "total": 595,
+      "ok": 504,
+      "err": 91,
+      "beforeStopErr": 0,
+      "afterRecoveryErr": 0,
+      "firstErrAfterStop": "0.6 s",
+      "lastErrAfterStart": "0.9 s",
+      "recoveryAfterDbStart": "0.9 s",
+      "recoveryAfterDbHealthy": "-4.7 s",
+      "errorKinds": {
+        "503": 91
+      }
+    },
+    {
+      "protocol": "grpc",
+      "total": 594,
+      "ok": 503,
+      "err": 91,
+      "beforeStopErr": 0,
+      "afterRecoveryErr": 0,
+      "firstErrAfterStop": "0.6 s",
+      "lastErrAfterStart": "0.9 s",
+      "recoveryAfterDbStart": "0.9 s",
+      "recoveryAfterDbHealthy": "-4.7 s",
+      "errorKinds": {
+        "status14": 91
+      }
+    }
+  ]
+}

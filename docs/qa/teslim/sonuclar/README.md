@@ -32,6 +32,7 @@ Bu klasör yalnız **tamamlanmış ve kampanya doğrulamasından geçmiş** koş
 - Guard eşikleri hiçbir çözümde değiştirilmedi.
 
 ## Yapılmayanlar
-- İzleme açık/kapalı ek yükü ve DB kesintisi/toparlanma bu klasörde yok.
+- İzleme açık/kapalı ek yükü ölçülmedi: izleme kapalı profil servisin yeniden başlatılmasını gerektiriyor ve kampanya dağıtım değişikliğine izin vermiyor.
+- DB kesintisi/toparlanma için resmî olmayan dayanıklılık denemesi `db-kesintisi/` altında; S8 doygunluk deneyi yapılmadı.
 
 Bekleme kaydında S9 için görünen `vus=20` plan satırındaki değerdir; k6'nın gerçek yapılandırması `summary.json` → `config` içindedir (`preAllocatedVUs=50, maxVUs=50, arrivalRate=50`).
