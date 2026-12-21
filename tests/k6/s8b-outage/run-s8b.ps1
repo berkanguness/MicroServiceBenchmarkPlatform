@@ -27,7 +27,9 @@ New-Item -ItemType Directory -Force $OutRoot | Out-Null
 $ssh = 'C:\Windows\System32\OpenSSH\ssh.exe'; $scp = 'C:\Windows\System32\OpenSSH\scp.exe'
 $sshConfig = Join-Path $OutRoot 'acer-ssh.config'
 [IO.File]::WriteAllText($sshConfig, "Host acer-gen`n  HostName $GeneratorHost`n  User `"$GeneratorUser`"`n  IdentityFile `"$(Join-Path $HOME '.ssh\ym491_ed25519')`"`n  BatchMode yes`n  ConnectTimeout 10`n", $utf8)
-function Invoke-Acer([string]$Command) { & $ssh -F $sshConfig acer-gen $Command }
+# -n (stdin from NUL): without it a poll in a hidden console returns only after the long k6 ssh session ends (measured 21 Dec: 26.6 s vs 2.7 s).
+function Invoke-Acer([string]$Command) { & $ssh -n -F $sshConfig acer-gen $Command }
+$MarkerWaitSeconds = 150  # Acer preflight is at most 12 x 5 s; the marker must appear within this bound
 if (git -C $qaRoot status --porcelain -- tests/k6) { throw 'Commit tests/k6 before running.' }
 $qaSha = (git -C $qaRoot rev-parse HEAD).Trim()
 function Get-Info { Invoke-RestMethod 'http://127.0.0.1:8081/actuator/info' -TimeoutSec 5 }
@@ -67,9 +69,19 @@ foreach ($row in $plan.order) {
   $before = Get-Info
   $events = [ordered]@{ id=$id; repetition=$row.repetition; protocol=$row.protocol; attempt=$attempt; qaSha=$qaSha; datasetBefore=$before.lab.dataset.checksumSha256 }
   $cmd = "pwsh -NoProfile -File `$env:LOCALAPPDATA\YM491\onoff\acer-s8b-k6.ps1 -RunId $id -Protocol $($row.protocol) -Rate $Rate -PreAllocated $PreAllocated -MaxVus $MaxVus -WarmupSeconds $WarmupSeconds -Seconds $Seconds -GitSha $qaSha -Dataset $dataset -TargetHost $TargetHost"
-  $proc = Start-Process -FilePath $ssh -ArgumentList @('-F', "`"$sshConfig`"", 'acer-gen', $cmd) -NoNewWindow -PassThru -RedirectStandardOutput "$dir\ssh.out" -RedirectStandardError "$dir\ssh.err"
-  $started = $null
-  while (!$proc.HasExited -and !$started) { Start-Sleep 2; $t = Invoke-Acer "Get-Content `$env:LOCALAPPDATA\YM491\S8b-Runs\$id\k6.started -ErrorAction SilentlyContinue"; if ($t) { $started = [DateTimeOffset]::Parse("$t".Trim()) } }
+  $proc = Start-Process -FilePath $ssh -ArgumentList @('-n', '-F', "`"$sshConfig`"", 'acer-gen', $cmd) -NoNewWindow -PassThru -RedirectStandardOutput "$dir\ssh.out" -RedirectStandardError "$dir\ssh.err"
+  $started = $null; $markerDeadline = (Get-Date).AddSeconds($MarkerWaitSeconds); $polls = 0; $badValue = $null
+  while (!$proc.HasExited -and !$started -and (Get-Date) -lt $markerDeadline) {
+    Start-Sleep 2; $polls++
+    $t = Invoke-Acer "Get-Content `$env:LOCALAPPDATA\YM491\S8b-Runs\$id\k6.started -ErrorAction SilentlyContinue"
+    if ($t) { $parsed = [DateTimeOffset]::MinValue; if ([DateTimeOffset]::TryParse("$t".Trim(), [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$parsed)) { $started = $parsed } else { $badValue = "$t" } }
+  }
+  $events.markerPolls = $polls
+  if (!$started) {
+    $events.markerError = if ($badValue) { "k6.started not a timestamp: $badValue" } elseif ($proc.HasExited) { 'ssh/k6 ended before k6.started was read' } else { "k6.started not read within $MarkerWaitSeconds s" }
+    Log "MARKER FAILURE r$($row.repetition) $($row.protocol): $($events.markerError); cancelling the Acer run"
+    if (!$proc.HasExited) { Invoke-Acer "Set-Content `$env:LOCALAPPDATA\YM491\S8b-Runs\$id\controller.cancel 'marker-timeout'" | Out-Null }
+  }
   $hostSamples = @(); $stop = $null
   if ($started) {
     $events.k6StartedAt = $started.ToString('o')

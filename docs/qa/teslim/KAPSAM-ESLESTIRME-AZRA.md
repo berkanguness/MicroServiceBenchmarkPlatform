@@ -1,6 +1,6 @@
 # Azra'nın kapsamı: gereksinim → sorumlu → kanıt → açık iş
 
-20 Aralık 2026, 23:05 durumu. Kaynaklar, araçla okunan üç asıl belgedir. A1–A17 planı yalnız yardımcı kaynaktır, gereksinim kaynağı olarak kullanılmadı.
+İlk sürüm 20 Aralık 2026 23:05; eşleştirme 21 Aralık 2026 11:00 itibarıyla güncellendi. Kaynaklar, araçla okunan üç asıl belgedir. A1–A17 planı yalnız yardımcı kaynaktır, gereksinim kaynağı olarak kullanılmadı.
 
 ## Kaynak belgelerin doğrulanması
 | Belge | Yerel yol | SHA-256 | Çıkarım |
@@ -16,51 +16,30 @@
 - **Gereksinim ¶50–51:** Senaryo 1, 200 VU ile 2 dakika, p95 ve p99. Senaryo 2, 1.000 satırlık geçmiş; GraphQL alan seçimi, ağ yükü ve serileştirme süreleri.
 - **İlerleme Raporu s.6, §6:** "Veri tabanı kesintisi, istemci iptali ve toparlanma davranışları ayrı testlerde değerlendirilecektir."
 
-## Eşleştirme
-**Durum anahtarı:**
-- ✅ Kanıtla tamam.
-- 🟡 Kısmi; açık kısmı yazılı.
-- ⏳ Çalışıyor.
-- ❌ Yapılmadı.
-- — Azra'nın sorumluluğu değil.
+## Eşleştirme (21 Aralık 2026, 12:10 durumu)
 
-| # | Gereksinim (kaynak) | Sorumlu | Mevcut kanıt | Durum | Açık iş |
+Sütunlar: belge gereksinimi → sorumlu → mevcut kanıt → açık iş → sonuç. "Sonuç" sütununda **SAĞLANDI / SAĞLANMADI / KARAR VERİLEMEDİ / KISMİ / BEKLİYOR** yalnız kanıta göre verilir; testin koşmuş olması gereksinimin sağlandığı anlamına gelmez. "—" Azra'nın sorumluluğu olmayan satırdır.
+
+| # | Gereksinim (kaynak) | Sorumlu | Mevcut kanıt | Açık iş | Sonuç |
 |---|---|---|---|---|---|
-| 1 | Ortam ve sürüm kaydı (T1) | Doruk/Berkay; Azra doğrulama | Her kampanyada `verify-deployment` kaydı: backend `f5230d9`, 7 imaj, limitler, veri kümesi | ✅ (doğrulama payı) | — |
-| 2 | `docker-compose up --build` ile başlatma (T2, G §3.3 Kullanılabilirlik) | Doruk | Bugün yeniden derleme yapılmadı; ortam dondurulmuş imajlarla çalıştı | — (bugün doğrulanmadı) | — |
-| 3 | Şema ve sentetik veri (T3) | Berkay | Her koşuda veri kümesi checksum'ı `a6d4e0a7…`, `full` doğrulama | — (Azra kanıtı tutarlı) | — |
-| 4 | UI ve benchmark paneli (T4, İG-5) | Aylin; Azra kabul testi | `sonuclar/ui/`: 11/11 kontrol, konsol hatası ve 5xx yok | ✅ (test payı) | — |
-| 5 | Üç protokolde eşdeğer sorgu, hata alanları (T5) | Azra (kalite kontrol) | Her kampanya hazırlığında smoke (44 kontrol) ve sözleşme doğrulayıcı | ✅ | — |
-| 6 | 50 VU, 500 VU, spike (T6, İG-2) | Azra | S1 50 VU 9/9, 500 VU 9/9, spike 50→500→50 9/9. Hepsi iki makineli resmî koşu. | ✅ | Raporda sapma yazılmalı: 0,5 s eşit düşünme süresi (ekip onayı). |
-| 7 | Senaryo 1: 200 VU, 2 dk, p95/p99 (T7, G ¶50) | Azra | S1 200 VU 9/9 (kampanya `b30256ac`), ısınma ölçüm dışı | 🟡 | Ölçüm tamam. Karşılaştırma tablosu ve p95/p99 grafikleri henüz yok. Grafana ekran görüntüsü alınmadı. |
-| 8 | Senaryo 2 ve S2b (T8, G ¶51) | Azra | S2 REST 3/3 ve GraphQL 3/3 (50 VU kapalı model); S9 sabit 50 istek/s üç protokol 9/9; S2b 3/3. gRPC S2 50 VU kapalı modelde üretilemedi (kayıtlı). | 🟡 | Ağ yükü ve bayt tablosu çıkarılmadı. Serileştirme süresi ayrıca ölçülmedi; Talimat adım 8'e göre raporlanmaz, sınırlılık olarak yazılmalı. |
-| 9 | p95/p99, işlem/s, hata %, CPU, RAM, ağ (T9, İG-3) | Azra | Her doğrulanmış koşuda k6 özeti ve backend telemetrisi (`sonuclar/kosular/`) | 🟡 | Senaryo bazında özet tablo yok (`report.mjs`). |
-| 10 | İzleme açık/kapalı ek yükü ≤ %3 (T10, G ¶42) | Azra (ölçüm); Doruk (izleme altyapısı) | Önceden kayıtlı protokol `5486978`, çalıştırıcı düzeltmesi `a04ab45`; 5 çift × 3 protokol çalışıyor | ⏳ | Seri bitince analiz ve sonuç. Karar kuralı önceden sabit. |
-| 11 | Ham çıktılar, tekrarlar, tablo ve grafikler (T11) | Azra | 66 koşu kaydı (56 doğrulanmış, 10 geçersiz ve nedenli), `RAW-SHA256.txt`, kampanya günlükleri | 🟡 | Karşılaştırmalı tablo ve grafikler eksik. |
-| 12 | Raporlama, yapılmayanların beyanı (T12) | Ekip; Azra QA kısmı | `OLCUM-DURUMU-20-ARALIK.md`, `sonuclar/README.md` | 🟡 | QA yöntem ve sınırlılık metni güncellenmeli. PR açılmadı. Final rapor bugün kapsam dışı. |
-| 13 | Güvenilirlik: çökme ve kopma günlükleri, % 5xx / gRPC kodu (G ¶41) | Azra (test) | k6 hata nedeni sayaçları; DB denemesinde 503 / UNAVAILABLE / GraphQL hata kodları | 🟡 | Yük altındaki toparlanma (resmî S8) yapılmadı. |
-| 14 | DB kesintisi (İR §6) | Azra | `sonuclar/db-kesintisi/`: düşük yükte (5 istek/s) resmî olmayan deneme, toparlanma 0,9 s | 🟡 | **Resmî S8 sonucu değildir.** Yük altında kesinti ve toparlanma ölçülmedi. |
-| 15 | İstemci iptali (İR §6) | Azra (test) | Yok | ❌ | Deneme hazırlanacak: istemci zaman aşımıyla iptal, sunucuda bağlantı havuzunun ≤5 s içinde boşalması, sızıntı olmaması. |
-| 16 | Toparlanma davranışı (İR §6) | Azra | Yalnız DB denemesindeki toparlanma | 🟡 | Yük altında toparlanma (S8) yapılmadı. |
-| 17 | RPS kapasitesi (G §1.3 amaç) | Azra (analiz) | Sabit yükte işlem/s değerleri var; doyum gösterilmedi | 🟡 | Raporda "kısmen karşılandı": kapasite (doyum) deneyi yapılmadı. |
-
-## Kalan iş ve süre (23:05 tahmini)
-1. **İzleme ON/OFF serisi:** ~01:00'de biter (30 deneme; Acer bakım penceresi 23:42–23:53'te bekleme). Analiz ve belge ~20 dk.
-2. **İstemci iptali denemesi:** ~1 sa (yazma ~40 dk, koşu ~15 dk). ON/OFF bitince koşulur.
-3. **Özet tablolar ve grafikler** (madde 7, 8, 9, 11): ~2–2,5 sa.
-4. **QA yöntem/sınırlılık metni ve SHA envanteri** (madde 12): ~45 dk.
-5. **PR hazırlığı:** ~15 dk. PR'ı kullanıcı açacak; bu makinede `gh` yok.
-6. **Resmî S8 (yük altında kesinti):** bu gece önerilmiyor. Onaylı hata enjeksiyonu gerektirir, ~1,5 sa ve risk taşır.
-
-**Toplam:** ON/OFF sonrası ~4,5–5 sa aktif iş. Tahmini bitiş, aksama olmazsa ~05:30–06:00.
+| 1 | Ortam ve sürüm kaydı (T1) | Doruk/Berkay; Azra doğrulama | Her kampanyada `verify-deployment`: backend `f5230d9`, imajlar, limitler, veri kümesi `a6d4e0a7…` | — | SAĞLANDI (doğrulama payı) |
+| 2 | `docker-compose up --build` (T2, G §3.3 Kullanılabilirlik) | Doruk | Ölçümler dondurulmuş imajlarla; yeniden derleme bu çalışmada doğrulanmadı | Sahibinin doğrulaması | — |
+| 3 | Şema ve sentetik veri (T3) | Berkay | Her koşuda veri kümesi checksum'ı aynı (`a6d4e0a7…`) | — | — (Azra kanıtı tutarlı) |
+| 4 | UI ve benchmark paneli (T4, İG-5) | Aylin; Azra kabul testi | `sonuclar/ui/`: 11/11 kontrol, konsol hatası ve 5xx yok | — | SAĞLANDI (kabul testi payı) |
+| 5 | Üç protokolde eşdeğer sorgu, hata alanları (T5) | Azra (kalite kontrol) | Her hazırlıkta smoke (44 kontrol) ve sözleşme doğrulayıcı | — | SAĞLANDI |
+| 6 | 50 VU, 500 VU, spike (T6, İG-2) | Azra | S1 50 VU 9/9, 500 VU 9/9, spike 50→500→50 9/9 (iki makineli resmî koşular; `sonuclar/analiz/` group-1, -5, -4) | Raporda sapma: üç protokole eşit 0,5 s düşünme süresi (ekip onayı) | SAĞLANDI (sapma beyanıyla) |
+| 7 | Senaryo 1: 200 VU, 2 dk, p95/p99 (T7, G ¶50) | Azra | S1 200 VU 9/9 (kampanya `b30256ac`); `analiz/report.md` group-8 ve `latency-8.svg` | Grafana ekran görüntüsü alınmadı | SAĞLANDI (0,5 s düşünme süresiyle) |
+| 8 | Senaryo 2: 1.000 satır, alan seçimi, ağ yükü, serileştirme (T8, G ¶51) | Azra | S2 50 VU REST/GraphQL 3/3; S9 sabit 50 istek/s üç protokol 9/9; S2b 3/3; `ag-bayt/AG-BAYT.md` | Serileştirme süresi ayrıca ölçülmedi; gRPC S2 50 VU kapalı modelde üretilemedi | KISMİ (serileştirme süresi yok) |
+| 9 | p95/p99, işlem/s, hata %, CPU, RAM, ağ (T9, İG-3) | Azra | `analiz/report.md` (koşu ve tekrar tabloları), `estimated-resources.csv` | CPU/RAM işlem başına değerler Docker istatistiğinden tahmindir | SAĞLANDI (tahmin notuyla) |
+| 10 | İzleme açık/kapalı ek yükü ≤ %3 (T10, G ¶42) | Azra (ölçüm); Doruk (izleme) | `sonuclar/izleme-ek-yuku/`: geçerli çift REST 5/5, GraphQL 5/5, gRPC 4/5; CPU-s medyan Δ REST %12,5, GraphQL %0,9 | Yalnız uygulama içi izleme ölçüldü; gRPC'de 5. çift yok; REST'te kol sırası etkisi ayrıştırılamadı | **SAĞLANMADI** |
+| 11 | Ham çıktılar, tekrarlar, tablo ve grafikler (T11) | Azra | 56 doğrulanmış + 10 geçersiz resmî koşu, `RAW-SHA256.txt`, `analiz/` (8 grup, gerçek n), gece arşivi SHA listesi | — | SAĞLANDI |
+| 12 | Raporlama, yapılmayanların beyanı (T12) | Ekip; Azra QA kısmı | `QA-YONTEM-SONUC-SINIRLILIK.md` (Berkan için hazır metin), `GECE-RAPORU.md`, PR #76 (merge edildi) ve sonraki commit'ler için yeni PR | Final rapor ekipte | SAĞLANDI (Azra QA payı) |
+| 13 | Güvenilirlik: çökme/kopma günlükleri, % 5xx / gRPC kodu (G ¶41) | Azra (test) | k6 hata nedeni sayaçları; S8b'de hatalı durum kodları deneme başına kayıtlı (`sonuclar/s8b-run2/SONUC.md`) | — | SAĞLANDI (S8b kapsamında) |
+| 14 | DB kesintisi (İR §6) | Azra | `sonuclar/s8b-run2/`: 200 istek/s yük altında 10 s kesinti, 3 protokol × 3 tekrar, 9/9 geçerli ve geçti; gece serisi (çalıştırıcı hatası) geçersiz; düşük yüklü deneme `sonuclar/db-kesintisi/` | Kesinti öncesi 53–82 hata/düşen: NEDEN BİLİNMİYOR | **SAĞLANDI** (S8b; resmî S8 değildir) |
+| 15 | İstemci iptali (İR §6) | Azra (test) | `sonuclar/istemci-iptali/` 9/9 deneme, `DEGERLENDIRME.md` | Sayım ölçütü "tam 100" 7 denemede 101/0; GraphQL'de sunucu tarafı iptal gözlenemez | **SAĞLANMADI** (yalnız sayım ölçütü; sızıntı/hata/boşalma ihlali yok); GraphQL sunucu iptali **doğrulanmadı** |
+| 16 | Toparlanma davranışı (İR §6) | Azra | S8b: ilk başarılı yanıt 0–0,64 s, kalıcı toparlanma 0 s (≤ 180 s), servis restart 0, veri kümesi aynı | — | **SAĞLANDI** (S8b; resmî S8 değildir) |
+| 17 | RPS kapasitesi (G §1.3) | Azra (analiz) | Sabit yük ve VU basamaklarında işlem/s (ör. 500 VU ~977–978 işlem/s) | Doyum (kapasite sınırı) deneyi yapılmadı | KISMİ |
 
 <!-- GECE-BASLANGIC -->
-## Gece sonuçları (otomatik, 2026-12-20T23:49:50.272Z)
-
-| # | Gereksinim (kaynak) | Sorumlu | Kanıt | Açık iş | Sonuç |
-|---|---|---|---|---|---|
-| 10 | İzleme açık/kapalı ek yükü ≤ %3 (Talimat adım 10, Gereksinim ¶42) | Azra | `sonuclar/izleme-ek-yuku/` | Karar için yeni, ayrı ön kayıtlı deney gerekir | **SAĞLANMADI** |
-| 15 | İstemci iptali (İlerleme Raporu §6) | Azra | `sonuclar/istemci-iptali/` | GraphQL sunucu iptali gözlenemez; kalan açıklar raporda | **SAĞLANMADI** |
-| 13, 14, 16 | Yük altında DB kesintisi ve toparlanma (İR §6, G ¶41) | Azra | `sonuclar/s8b/` (resmî S8 değildir) | Ayrıntı GECE-RAPORU.md | **KARAR VERİLEMEDİ** |
-| 8 | Senaryo 2 ağ yükü (G ¶51) | Azra | `sonuclar/ag-bayt/AG-BAYT.md` | Serileştirme süresi ölçülmedi (sınırlılık) | tablo üretildi |
+<!-- Gece rapor üretecinin bölümü yukarıdaki tabloya işlendi (21 Aralık, sabah). -->
 <!-- GECE-BITIS -->

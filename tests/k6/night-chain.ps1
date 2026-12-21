@@ -22,7 +22,9 @@ if ($test) { $NoGit = $true }
 $status = Join-Path $Work 'night-chain-status.json'; $log = Join-Path $Work 'night-chain.log'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $pwsh = (Get-Command pwsh).Source
-$R = @{
+# Runner script paths. Named apart from per-step results: PowerShell names are case-insensitive, so a local $r once hid
+# this table and the S8b re-run started with -File '' (21 Dec 02:49, exit 64).
+$script:RunnerPaths = @{
   onoffAnalyze = if ($test) { Join-Path $StubDir 'analyze.ps1' } else { $null }
   cancel = if ($test) { Join-Path $StubDir 'cancel.ps1' } else { Join-Path $k6dir 'client-cancel\run-cancel.ps1' }
   s8b    = if ($test) { Join-Path $StubDir 's8b.ps1' }    else { Join-Path $k6dir 's8b-outage\run-s8b.ps1' }
@@ -71,7 +73,7 @@ function Invoke-Child([string]$Name, [string]$File, [string[]]$ArgList, [datetim
 $stopLoad = $false
 function Run-Task([string]$Name, [scriptblock]$Body) {
   $t0 = Get-Date; $info = [ordered]@{ startedAt=$t0.ToString('o') }
-  try { $r = & $Body; if ($r) { foreach ($k in $r.Keys) { $info[$k] = $r[$k] } }; if (!$info.Contains('status')) { $info.status = 'finished' } }
+  try { $bodyResult = & $Body; if ($bodyResult) { foreach ($k in $bodyResult.Keys) { $info[$k] = $bodyResult[$k] } }; if (!$info.Contains('status')) { $info.status = 'finished' } }
   catch { $info.status = 'error'; $info.error = $_.Exception.Message; $info.line = $_.InvocationInfo.ScriptLineNumber }
   $info.endedAt = (Get-Date).ToString('o'); $info.minutes = [math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
   $info.normal = Assert-Normal
@@ -127,7 +129,7 @@ try {
     @{ status='finished'; lastLog=@(Get-Content (Join-Path $Work 'onoff-run4\run.log') -Tail 2 -ErrorAction SilentlyContinue) }
   }
   Run-Task 'r1-onoff-analysis' {
-    if ($test) { $o = & $pwsh -NoProfile -File $R.onoffAnalyze 2>&1 | Out-String; $code = $LASTEXITCODE }
+    if ($test) { $o = & $pwsh -NoProfile -File $script:RunnerPaths.onoffAnalyze 2>&1 | Out-String; $code = $LASTEXITCODE }
     else { $o = node (Join-Path $k6dir 'monitoring-overhead\analyze.mjs') (Join-Path $Work 'onoff-run4') 2>&1 | Out-String; $code = $LASTEXITCODE }
     if ($code) { throw "analysis exit $code`: $o" }
     @{ overall=$o.Trim() }
@@ -135,12 +137,12 @@ try {
   $cancelOk = { param($dir) $f = Join-Path $dir 'results.json'; (Test-Path $f) -and @((Get-Content $f -Raw | ConvertFrom-Json).results).Count -ge 9 }
   Run-Task 'r1-cancel' {
     if (!(Load-Allowed 30)) { return @{ status='skipped: time' } }
-    $r = Invoke-Child 'cancel-run1' $R.cancel @('-OutRoot', "`"$(Join-Path $Work 'cancel-run1')`"") (Min @((Get-Date).AddMinutes(30), $reportBy))
-    @{ status=$(if ($r.timedOut) { 'timeout' } elseif ($r.exit) { "exit $($r.exit)" } elseif (& $cancelOk (Join-Path $Work 'cancel-run1')) { 'finished' } else { 'incomplete results' }); exit=$r.exit }
+    $childResult = Invoke-Child 'cancel-run1' $script:RunnerPaths.cancel @('-OutRoot', "`"$(Join-Path $Work 'cancel-run1')`"") (Min @((Get-Date).AddMinutes(30), $reportBy))
+    @{ status=$(if ($childResult.timedOut) { 'timeout' } elseif ($childResult.exit) { "exit $($childResult.exit)" } elseif (& $cancelOk (Join-Path $Work 'cancel-run1')) { 'finished' } else { 'incomplete results' }); exit=$childResult.exit }
   }
   $s8bOut = Join-Path $Work 's8b-run1'
   $s8bState = { # slots planned / done / invalid-attempt-1, from the runner's own files
-    if ($test) { return @{ notRun=@(Get-Content (Join-Path $StubDir 'notrun.txt') -ErrorAction SilentlyContinue | Where-Object { $_ }); invalid1=@() } }
+    if ($test) { return @{ notRun=@(Get-Content (Join-Path $StubDir 'notrun.txt') -ErrorAction SilentlyContinue | Where-Object { $_ }); invalid1=@(Get-Content (Join-Path $StubDir 'invalid1.txt') -ErrorAction SilentlyContinue | Where-Object { $_ }) } }
     if (!(Test-Path (Join-Path $s8bOut 'plan.json'))) { return @{ notRun=@('all'); invalid1=@() } }
     $planned = @((Get-Content (Join-Path $s8bOut 'plan.json') -Raw | ConvertFrom-Json).order | ForEach-Object { 'r{0}/{1}' -f $_.repetition, $_.protocol })
     $done = @(Get-ChildItem $s8bOut -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'events.json') } | ForEach-Object { $n = $_.Name -split '-'; "$($n[0])/$($n[1])" })
@@ -151,11 +153,11 @@ try {
   Run-Task 'r1-s8b' {
     if (!(Load-Allowed 10)) { return @{ status='skipped: time' } }
     $notAfter = Min @($NoNewLoadAfter, $s8bEnd1, $reportBy)
-    $r = Invoke-Child 's8b-run1' $R.s8b @('-OutRoot', "`"$s8bOut`"", '-NotAfter', "`"$($notAfter.ToString('s'))`"") (Min @($notAfter.AddMinutes($ChildGraceMinutes), $reportBy)) { Stop-AcerK6 }
+    $childResult = Invoke-Child 's8b-run1' $script:RunnerPaths.s8b @('-OutRoot', "`"$s8bOut`"", '-NotAfter', "`"$($notAfter.ToString('s'))`"") (Min @($notAfter.AddMinutes($ChildGraceMinutes), $reportBy)) { Stop-AcerK6 }
     $st = & $s8bState
-    $info = @{ status=$(if ($r.timedOut) { 'timeout' } elseif ($r.exit) { "exit $($r.exit)" } else { 'finished' }); exit=$r.exit; notRun=$st.notRun; invalidAttempt1=$st.invalid1 }
+    $info = @{ status=$(if ($childResult.timedOut) { 'timeout' } elseif ($childResult.exit) { "exit $($childResult.exit)" } else { 'finished' }); exit=$childResult.exit; notRun=$st.notRun; invalidAttempt1=$st.invalid1 }
     if ($st.invalid1.Count -and (Load-Allowed 10) -and (Get-Date) -lt $s8bEnd1) {   # the single pre-registered re-run, inside the 150 min budget
-      $rr = Invoke-Child 's8b-rerun' $R.s8b (@('-OutRoot', "`"$s8bOut`"", '-NotAfter', "`"$((Min @($NoNewLoadAfter, $s8bEnd1, $reportBy)).ToString('s'))`"", '-Rerun') + ($st.invalid1 -join ',')) (Min @($s8bEnd1.AddMinutes($ChildGraceMinutes), $reportBy)) { Stop-AcerK6 }
+      $rr = Invoke-Child 's8b-rerun' $script:RunnerPaths.s8b (@('-OutRoot', "`"$s8bOut`"", '-NotAfter', "`"$((Min @($NoNewLoadAfter, $s8bEnd1, $reportBy)).ToString('s'))`"", '-Rerun') + ($st.invalid1 -join ',')) (Min @($s8bEnd1.AddMinutes($ChildGraceMinutes), $reportBy)) { Stop-AcerK6 }
       $info.rerun = @{ keys=$st.invalid1; exit=$rr.exit; timedOut=$rr.timedOut }
     }
     $info
@@ -169,8 +171,8 @@ try {
       $budget = 30 / $round.div
       if ($budget -lt 20) { return @{ status="not run: a full cancel run needs ~18-20 min, budget $budget min" } }
       if (!(Load-Allowed $budget)) { return @{ status='skipped: time' } }
-      $r = Invoke-Child 'cancel-run2' $R.cancel @('-OutRoot', "`"$(Join-Path $Work 'cancel-run2')`"") (Min @((Get-Date).AddMinutes($budget), $roundEnd))
-      @{ status=$(if ($r.timedOut) { 'timeout' } elseif ($r.exit) { "exit $($r.exit)" } else { 'finished' }); exit=$r.exit; note='diagnostic: round-1 run produced no complete results' }
+      $childResult = Invoke-Child 'cancel-run2' $script:RunnerPaths.cancel @('-OutRoot', "`"$(Join-Path $Work 'cancel-run2')`"") (Min @((Get-Date).AddMinutes($budget), $roundEnd))
+      @{ status=$(if ($childResult.timedOut) { 'timeout' } elseif ($childResult.exit) { "exit $($childResult.exit)" } else { 'finished' }); exit=$childResult.exit; note='diagnostic: round-1 run produced no complete results' }
     }
     Run-Task "r$($round.n)-s8b" {
       $st = & $s8bState
@@ -179,8 +181,8 @@ try {
       $budget = 150 / $round.div
       if (!(Load-Allowed 10)) { return @{ status='skipped: time'; notRun=$st.notRun } }
       $notAfter = Min @($NoNewLoadAfter, (Get-Date).AddMinutes($budget), $roundEnd)
-      $r = Invoke-Child "s8b-r$($round.n)" $R.s8b (@('-OutRoot', "`"$s8bOut`"", '-NotAfter', "`"$($notAfter.ToString('s'))`"", '-Missing', '-Rerun') + ($st.notRun -join ',')) (Min @($notAfter.AddMinutes($ChildGraceMinutes), $reportBy)) { Stop-AcerK6 }
-      @{ status=$(if ($r.timedOut) { 'timeout' } elseif ($r.exit) { "exit $($r.exit)" } else { 'finished' }); slots=$st.notRun }
+      $childResult = Invoke-Child "s8b-r$($round.n)" $script:RunnerPaths.s8b (@('-OutRoot', "`"$s8bOut`"", '-NotAfter', "`"$($notAfter.ToString('s'))`"", '-Missing', '-Rerun') + ($st.notRun -join ',')) (Min @($notAfter.AddMinutes($ChildGraceMinutes), $reportBy)) { Stop-AcerK6 }
+      @{ status=$(if ($childResult.timedOut) { 'timeout' } elseif ($childResult.exit) { "exit $($childResult.exit)" } else { 'finished' }); slots=$st.notRun }
     }
   }
   Run-Task 's8b-analysis' {

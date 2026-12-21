@@ -1,0 +1,52 @@
+{
+  "qaSha": "36ee83abdb6a5123debed4cce1ccad71be86ef3b",
+  "backendSha": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+  "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "rate": 200,
+  "preAllocatedVUs": 50,
+  "maxVUs": 100,
+  "warmupSeconds": 30,
+  "seconds": 300,
+  "outageAtSecond": 60,
+  "outageSeconds": 10,
+  "repetitions": 3,
+  "order": [
+    {
+      "repetition": 1,
+      "protocol": "rest"
+    },
+    {
+      "repetition": 1,
+      "protocol": "graphql"
+    },
+    {
+      "repetition": 1,
+      "protocol": "grpc"
+    },
+    {
+      "repetition": 2,
+      "protocol": "graphql"
+    },
+    {
+      "repetition": 2,
+      "protocol": "grpc"
+    },
+    {
+      "repetition": 2,
+      "protocol": "rest"
+    },
+    {
+      "repetition": 3,
+      "protocol": "grpc"
+    },
+    {
+      "repetition": 3,
+      "protocol": "rest"
+    },
+    {
+      "repetition": 3,
+      "protocol": "graphql"
+    }
+  ],
+  "createdAt": "2026-12-21T08:01:55.8607696+00:00"
+}
