@@ -53,7 +53,10 @@ export function evaluateTrial({ events, verdict, summary, points, plan }) {
     r.operations = ops.length; r.failed = ops.filter((o) => !o.ok).length; r.dropped = drops.length;
     r.errors = r.failed + r.dropped; r.failedStatuses = points.statuses;
     const before = ops.filter((o) => o.t < stopped);
-    r.errorsBeforeOutage = before.filter((o) => !o.ok).length + drops.filter((t) => t < stopped).length;
+    // Reported apart and not attributed to the outage (21 Dec): failures and dropped iterations before the DB stop.
+    r.failedBeforeOutage = before.filter((o) => !o.ok).length; r.droppedBeforeOutage = drops.filter((t) => t < stopped).length;
+    r.errorsBeforeOutage = r.failedBeforeOutage + r.droppedBeforeOutage;
+    r.errorsFromOutage = r.errors - r.errorsBeforeOutage;
     r.firstErrorAfterStopSeconds = (() => { const f = ops.find((o) => o.t >= stopped && !o.ok); return f ? (f.t - stopped) / 1000 : null; })();
     // Reconnect: first successful operation completed after the DB start command.
     const first = ops.find((o) => o.t >= t0 && o.ok);
@@ -133,11 +136,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const root = process.argv[2]; if (!root) throw Error('usage: node analyze-s8b.mjs <OutRoot>');
   const a = analyze(root);
   writeFileSync(join(root, 'analysis.json'), JSON.stringify(a, null, 2));
-  const row = (t) => `| r${t.repetition} | ${t.protocol} | ${t.attempt} | ${t.valid ? 'geçerli' : 'GEÇERSİZ: ' + t.invalid.join('; ')} | ${t.outageSecondsExact?.toFixed(2) ?? '—'} | ${t.errors ?? '—'} | ${t.firstErrorAfterStopSeconds ?? '—'} | ${t.timeline.postgresHealthySeconds?.toFixed(1) ?? '—'} | ${t.reconnectSeconds ?? '—'} | ${t.recoverySeconds ?? '—'} | ${t.integrity ? 'aynı' : 'FARKLI'} | ${t.serviceRestarts ?? '—'} | ${t.valid ? (t.pass ? 'GEÇTİ' : 'KALDI: ' + t.reasons.join('; ')) : '—'} |`;
+  const row = (t) => `| r${t.repetition} | ${t.protocol} | ${t.attempt} | ${t.valid ? 'geçerli' : 'GEÇERSİZ: ' + t.invalid.join('; ')} | ${t.outageSecondsExact?.toFixed(2) ?? '—'} | ${t.errorsBeforeOutage ?? '—'}${t.errorsBeforeOutage != null ? ` (${t.failedBeforeOutage}/${t.droppedBeforeOutage})` : ''} | ${t.errorsFromOutage ?? '—'} | ${t.errors ?? '—'} | ${t.firstErrorAfterStopSeconds ?? '—'} | ${t.timeline.postgresHealthySeconds?.toFixed(1) ?? '—'} | ${t.reconnectSeconds ?? '—'} | ${t.recoverySeconds ?? '—'} | ${t.integrity ? 'aynı' : 'FARKLI'} | ${t.serviceRestarts ?? '—'} | ${t.valid ? (t.pass ? 'GEÇTİ' : 'KALDI: ' + t.reasons.join('; ')) : '—'} |`;
   const md = `# S8b — yük altında veritabanı kesintisi: sonuç\n\nResmî kampanya S8 sonucu değildir. Kurallar: PROTOKOL.md (ilk denemeden önce kaydedildi).\n\n`
     + (a.planProblems.length ? `**Plan uyuşmazlığı:** ${a.planProblems.join('; ')}\n\n` : '')
-    + `| Tekrar | Protokol | Deneme | Geçerlilik | Kesinti (s) | Hata+düşen | İlk hata (s, durdurmadan) | PG sağlıklı (s, başlatmadan) | Yeniden bağlanma (s) | Toparlanma (s) | Veri kümesi | Servis restart sayacı | Sonuç |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n`
+    + `| Tekrar | Protokol | Deneme | Geçerlilik | Kesinti (s) | Kesinti öncesi hata+düşen (hata/düşen) | Durdurmadan itibaren hata+düşen | Toplam hata+düşen | İlk hata (s, durdurmadan) | PG sağlıklı (s, başlatmadan) | Yeniden bağlanma (s) | Toparlanma (s) | Veri kümesi | Servis restart sayacı | Sonuç |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n`
     + a.trials.sort((x, y) => x.repetition - y.repetition || x.protocol.localeCompare(y.protocol) || x.attempt - y.attempt).map(row).join('\n')
+    + `\n\n"Kesinti öncesi" sütunu, ölçüm penceresinde DB durdurma anından önceki başarısız işlemleri ve düşen iterasyonları gösterir. Bunlar DB kesintisine atfedilmez; nedenleri ayrıca kanıtlanmadıkça NEDEN BİLİNMİYOR.`
     + `\n\n| Protokol | Geçerli deneme | Geçen | Sonuç |\n|---|---|---|---|\n`
     + PROTOCOLS.map((p) => `| ${p} | ${a.verdicts[p].validTrials}/${a.verdicts[p].required} | ${a.verdicts[p].passed} | ${a.verdicts[p].result} |`).join('\n')
     + `\n\n**Genel:** ${a.overall}\n\nHatalı isteklerin durum kodları (deneme başına): ${a.trials.map((t) => `${t.dir}: ${JSON.stringify(t.failedStatuses ?? {})}`).join('; ')}\n`;
