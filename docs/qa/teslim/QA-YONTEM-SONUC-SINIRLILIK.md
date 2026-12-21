@@ -8,7 +8,16 @@ Hazırlayan: Azra Tunçsezen (k6 yük testleri, kalite kontrol, performans anali
 
 **Ortam.** Ölçümler iki makinede yapılmıştır. Servisler (REST, GraphQL, gRPC uç noktalarını sunan Spring Boot uygulaması ve PostgreSQL) bir makinede Docker üzerinde çalışmış, k6 yük üreticisi ikinci bir makineden yerel ağ üzerinden yük göndermiştir. Böylece yük üreticisinin işlemci ve bellek kullanımı ölçülen servisle aynı makineyi paylaşmamıştır. Bütün resmî koşularda aynı backend sürümü (`f5230d954ab7648b193c6ca5fe98eafeef62e755`) ve aynı sentetik veri kümesi (SHA-256 `a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d`) kullanılmış; veri kümesinin bütünlüğü her koşudan önce ve sonra doğrulanmıştır.
 
-**Koşu düzeni.** Her senaryo her protokol için üç tekrar olarak koşulmuş, tekrarların protokol sırası döndürülmüştür. Her koşuda 30 saniyelik ısınma ölçüm dışı tutulmuş, ardından 120 saniye ölçülmüştür. Her kampanya başlamadan önce kod sürümü, yük betiklerinin özet değerleri (hash) ve kampanya onayı kayda geçirilmiş; sonuçlar bu sürümlerle ilişkilendirilmiştir.
+**Koşu düzeni.** Süre ve tekrar sayısı senaryoya göre değişir; değerler kayıtlı planlardan alınmıştır:
+
+| Ölçüm | Isınma (ölçüm dışı) | Ölçüm süresi | Protokol ve tekrar |
+|---|---|---|---|
+| 56 doğrulanmış ana performans koşusu (S1 50/200/500 VU, spike, S2, S9, S2b) | 30 s | 120 s | Gruba göre değişir: S1 50, 200, 500 VU, spike ve S9'da üç protokol × 3; S2 50 VU kapalı modelde (`07b20776`) REST ve GraphQL × 3, gRPC yok; S2 kampanya `714aeb2c` (group-6) REST ve GraphQL × **1** (tek koşu, tekrar sonucu değildir); S2b yalnız GraphQL × 3 |
+| İzleme açık/kapalı ek yükü | 30 s | 120 s | Üç protokol × 5 eşleştirilmiş çift (açık ve kapalı kol); geçersiz çift başına bir tekrar |
+| İstemci iptali | — | Taban 10 s, iptal fazı 30 s, sonraki istekler 20 s | Üç protokol × 3 |
+| S8b, yük altında DB kesintisi | 30 s | **300 s** (kesinti ölçümün 60. saniyesinde, 10 s) | Üç protokol × 3 |
+
+Tekrarlı gruplarda protokol sırası tekrarlar arasında döndürülmüştür. Her kampanya başlamadan önce kod sürümü, yük betiklerinin özet değerleri (hash) ve kampanya onayı kayda geçirilmiş; sonuçlar bu sürümlerle ilişkilendirilmiştir.
 
 **Kaynak güvenliği ve geçerlilik.** Ölçümün yük üreticisinin ya da sunucunun kaynak sınırına takılarak bozulmasını önlemek için her iki makinede 5 saniyede bir bellek, sayfalama (paging) ve işlemci örneklenmiş, önceden sabitlenmiş eşikler aşıldığında koşu durdurularak geçersiz sayılmıştır. Eşikler ölçüm sırasında değiştirilmemiştir. Geçersiz koşular silinmemiş, gerekçesiyle saklanmıştır (56 doğrulanmış, 10 geçersiz resmî koşu).
 
@@ -30,7 +39,7 @@ Hazırlayan: Azra Tunçsezen (k6 yük testleri, kalite kontrol, performans anali
 | S2, sabit 50 istek/s (S9) | REST / GraphQL / gRPC | 3 / 3 / 3 | 17 / 16 / 25 | 32 / 18 / 29 | 50 / 50 / 50 |
 | S2b, GraphQL alan seçimi | GraphQL | 3 | 315 | 404 | 242,8 |
 
-Hata oranı bütün doğrulanmış koşularda %0'dır. Düşük yükte üç protokolün p95 değerleri birbirine yakındır; farklar asıl olarak p99 kuyruğunda ve tekrarlar arası değişkenlikte görülmektedir (ör. S1 200 VU'da gRPC p99 CV %68,6). Tekrar sayısı en fazla üç olduğundan istatistiksel anlamlılık iddia edilmemiştir.
+Hata oranı 56 doğrulanmış ana performans koşusunun hepsinde %0'dır. S8b'nin geçerli koşularındaki hatalar bu orana dahil değildir; bunlar kasıtlı DB kesintisinden kaynaklanır ve aşağıdaki S8b paragrafında ayrıca, kesinti öncesi ve kesintiden itibaren diye ayrılarak verilmiştir. Düşük yükte üç protokolün p95 değerleri birbirine yakındır; farklar asıl olarak p99 kuyruğunda ve tekrarlar arası değişkenlikte görülmektedir (ör. S1 200 VU'da gRPC p99 CV %68,6). Ana performans gruplarında tekrar sayısı en fazla üç (group-6'da bir) olduğundan istatistiksel anlamlılık iddia edilmemiştir.
 
 **Senaryo 2 ağ yükü.** Yanıt gövdesi boyutu ile toplam ağ trafiği ayrı ölçüm kapsamlarıdır ve birbirine eşitlenmemiştir; ayrıntı `sonuclar/ag-bayt/AG-BAYT.md`'dedir. Aynı alanları döndüren karşılaştırmada GraphQL yanıt gövdesi REST'ten yaklaşık %2 büyüktür (121.203 B / 118.970 B); alan seçimiyle (S2b) GraphQL gövdesi 49.700 B'a düşmüştür.
 
