@@ -1,0 +1,11 @@
+01:54:17 plan sha256 0c6045579729e51b72cbb18c811d22dc5809ea11f21710c503e30b71c01f86a1; QA 5c1a318657168233c693e9fa1199aa657c43336b dataset a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d
+02:00:05 rest r1: k6 ssh exit 0, outage injected False
+02:06:12 graphql r1: k6 ssh exit 0, outage injected False
+02:12:18 grpc r1: k6 ssh exit 0, outage injected False
+02:18:24 graphql r2: k6 ssh exit 0, outage injected False
+02:24:30 grpc r2: k6 ssh exit 0, outage injected False
+02:30:37 rest r2: k6 ssh exit 0, outage injected False
+02:36:42 grpc r3: k6 ssh exit 0, outage injected False
+02:42:49 rest r3: k6 ssh exit 0, outage injected False
+02:48:56 graphql r3: k6 ssh exit 0, outage injected False
+02:49:16 series finished

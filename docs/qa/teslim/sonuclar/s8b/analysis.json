@@ -1,0 +1,458 @@
+{
+  "plan": {
+    "qaSha": "5c1a318657168233c693e9fa1199aa657c43336b",
+    "backendSha": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+    "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+    "rate": 200,
+    "preAllocatedVUs": 50,
+    "maxVUs": 100,
+    "warmupSeconds": 30,
+    "seconds": 300,
+    "outageAtSecond": 60,
+    "outageSeconds": 10,
+    "repetitions": 3,
+    "order": [
+      {
+        "repetition": 1,
+        "protocol": "rest"
+      },
+      {
+        "repetition": 1,
+        "protocol": "graphql"
+      },
+      {
+        "repetition": 1,
+        "protocol": "grpc"
+      },
+      {
+        "repetition": 2,
+        "protocol": "graphql"
+      },
+      {
+        "repetition": 2,
+        "protocol": "grpc"
+      },
+      {
+        "repetition": 2,
+        "protocol": "rest"
+      },
+      {
+        "repetition": 3,
+        "protocol": "grpc"
+      },
+      {
+        "repetition": 3,
+        "protocol": "rest"
+      },
+      {
+        "repetition": 3,
+        "protocol": "graphql"
+      }
+    ],
+    "createdAt": "2026-12-20T22:54:17.0215995+00:00"
+  },
+  "planProblems": [],
+  "trials": [
+    {
+      "dir": "r1-graphql-a1-bb0617a0",
+      "id": "bb0617a00288453da0c3f7d50ca2617e",
+      "protocol": "graphql",
+      "repetition": 1,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r1-grpc-a1-9846a667",
+      "id": "9846a667d27e43ae92e2dce5e0a410f0",
+      "protocol": "grpc",
+      "repetition": 1,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r1-rest-a1-cbbe73a6",
+      "id": "cbbe73a62f684819a7e4650e74bd8ba9",
+      "protocol": "rest",
+      "repetition": 1,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r2-graphql-a1-b9ebdc5f",
+      "id": "b9ebdc5f0bf048c2a3c6fc0108794a0b",
+      "protocol": "graphql",
+      "repetition": 2,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r2-grpc-a1-85841f84",
+      "id": "85841f8461fe4748a6135901ea310daa",
+      "protocol": "grpc",
+      "repetition": 2,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r2-rest-a1-43f5fad7",
+      "id": "43f5fad72fcc4b1e85e57f71fb4f77ad",
+      "protocol": "rest",
+      "repetition": 2,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r3-graphql-a1-b8356c89",
+      "id": "b8356c892016468a8b85a3a41db90082",
+      "protocol": "graphql",
+      "repetition": 3,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r3-grpc-a1-47ad4caa",
+      "id": "47ad4caa0d6b4f2ca1eaa5b29871fe69",
+      "protocol": "grpc",
+      "repetition": 3,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    {
+      "dir": "r3-rest-a1-0be651bf",
+      "id": "0be651bf1901403da76e12e0ace2a089",
+      "protocol": "rest",
+      "repetition": 3,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    }
+  ],
+  "slots": {
+    "r1/graphql": {
+      "dir": "r1-graphql-a1-bb0617a0",
+      "id": "bb0617a00288453da0c3f7d50ca2617e",
+      "protocol": "graphql",
+      "repetition": 1,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r1/grpc": {
+      "dir": "r1-grpc-a1-9846a667",
+      "id": "9846a667d27e43ae92e2dce5e0a410f0",
+      "protocol": "grpc",
+      "repetition": 1,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r1/rest": {
+      "dir": "r1-rest-a1-cbbe73a6",
+      "id": "cbbe73a62f684819a7e4650e74bd8ba9",
+      "protocol": "rest",
+      "repetition": 1,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r2/graphql": {
+      "dir": "r2-graphql-a1-b9ebdc5f",
+      "id": "b9ebdc5f0bf048c2a3c6fc0108794a0b",
+      "protocol": "graphql",
+      "repetition": 2,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r2/grpc": {
+      "dir": "r2-grpc-a1-85841f84",
+      "id": "85841f8461fe4748a6135901ea310daa",
+      "protocol": "grpc",
+      "repetition": 2,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r2/rest": {
+      "dir": "r2-rest-a1-43f5fad7",
+      "id": "43f5fad72fcc4b1e85e57f71fb4f77ad",
+      "protocol": "rest",
+      "repetition": 2,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r3/graphql": {
+      "dir": "r3-graphql-a1-b8356c89",
+      "id": "b8356c892016468a8b85a3a41db90082",
+      "protocol": "graphql",
+      "repetition": 3,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r3/grpc": {
+      "dir": "r3-grpc-a1-47ad4caa",
+      "id": "47ad4caa0d6b4f2ca1eaa5b29871fe69",
+      "protocol": "grpc",
+      "repetition": 3,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    },
+    "r3/rest": {
+      "dir": "r3-rest-a1-0be651bf",
+      "id": "0be651bf1901403da76e12e0ace2a089",
+      "protocol": "rest",
+      "repetition": 3,
+      "attempt": 1,
+      "invalid": [
+        "outage not injected"
+      ],
+      "outageSecondsExact": null,
+      "outageSeconds": null,
+      "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "integrity": true,
+      "serviceHealthyAfter": true,
+      "serviceRestarts": 0,
+      "timeline": {
+        "postgresHealthySeconds": null
+      },
+      "valid": false
+    }
+  },
+  "verdicts": {
+    "rest": {
+      "validTrials": 0,
+      "required": 3,
+      "passed": 0,
+      "result": "KARAR VERİLEMEDİ (0/3 geçerli deneme)"
+    },
+    "graphql": {
+      "validTrials": 0,
+      "required": 3,
+      "passed": 0,
+      "result": "KARAR VERİLEMEDİ (0/3 geçerli deneme)"
+    },
+    "grpc": {
+      "validTrials": 0,
+      "required": 3,
+      "passed": 0,
+      "result": "KARAR VERİLEMEDİ (0/3 geçerli deneme)"
+    }
+  },
+  "overall": "KARAR VERİLEMEDİ"
+}

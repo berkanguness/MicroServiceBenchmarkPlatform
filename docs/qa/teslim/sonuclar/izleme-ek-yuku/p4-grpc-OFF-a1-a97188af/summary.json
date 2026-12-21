@@ -1,0 +1,85 @@
+{
+    "metrics": {
+        "qa_failure_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "qa_operation_ms": {
+            "avg": 4.135666666666666,
+            "min": 0,
+            "med": 4,
+            "max": 50,
+            "p(90)": 5,
+            "p(95)": 6,
+            "p(99)": 7
+        },
+        "qa_operations": {
+            "count": 24000,
+            "rate": 159.99287850365394,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "grpc_req_duration": {
+            "avg": 4.2745949388036655,
+            "min": 0.32,
+            "med": 4.0373,
+            "max": 210.7695,
+            "p(90)": 5.399580000000001,
+            "p(95)": 6.08558,
+            "p(99)": 8.619675999999993
+        },
+        "data_sent": {
+            "rate": 12639.47073363835,
+            "count": 1896005
+        },
+        "iteration_duration": {
+            "p(99)": 9.476739999999987,
+            "avg": 4.621939748319239,
+            "min": 0.429,
+            "med": 4.1602,
+            "max": 325.0247,
+            "p(90)": 6.1372,
+            "p(95)": 6.83178
+        },
+        "iterations": {
+            "count": 29005,
+            "rate": 193.35806004160344
+        },
+        "vus": {
+            "max": 3,
+            "value": 1,
+            "min": 0
+        },
+        "qa_started": {
+            "count": 24000,
+            "rate": 159.99287850365394
+        },
+        "qa_timeout_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "qa_successes": {
+            "count": 24000,
+            "rate": 159.99287850365394
+        },
+        "data_received": {
+            "count": 16539300,
+            "rate": 110257.09230981182
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    }
+}

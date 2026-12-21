@@ -1,0 +1,26 @@
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    after_ok.......................: 101    1.683098/s
+    cancel_timeout.................: 601    10.015267/s
+
+    HTTP
+    http_req_duration..............: med=5.22ms max=20.98ms
+      { expected_response:true }...: med=6.78ms max=20.98ms
+    http_req_failed................: 85.61% 601 out of 702
+    http_reqs......................: 702    11.698365/s
+
+    EXECUTION
+    iteration_duration.............: med=6.06ms max=46.7ms 
+    iterations.....................: 702    11.698365/s
+    vus............................: 0      min=0          max=0 
+    vus_max........................: 40     min=40         max=40
+
+    NETWORK
+    data_received..................: 12 MB  201 kB/s
+    data_sent......................: 70 kB  1.2 kB/s
+
+
+

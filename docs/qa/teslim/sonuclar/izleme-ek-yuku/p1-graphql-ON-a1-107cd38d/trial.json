@@ -1,0 +1,13 @@
+{
+  "id": "107cd38d010e452491c25edb23b1fea7",
+  "pair": 1,
+  "protocol": "graphql",
+  "mode": "ON",
+  "firstMode": "OFF",
+  "attempt": 1,
+  "start": "2026-12-20T20:19:11.8869373+00:00",
+  "end": "2026-12-20T20:22:24.6147193+00:00",
+  "sshExit": 0,
+  "controllerGuardStop": null,
+  "valid": true
+}

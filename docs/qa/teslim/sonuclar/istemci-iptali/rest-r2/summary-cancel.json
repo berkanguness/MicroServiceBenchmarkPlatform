@@ -1,0 +1,86 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "http_req_tls_handshaking": {
+            "max": 0,
+            "med": 0
+        },
+        "data_received": {
+            "count": 11920900,
+            "rate": 198677.40503632865
+        },
+        "vus_max": {
+            "min": 40,
+            "max": 40,
+            "value": 40
+        },
+        "http_req_waiting": {
+            "med": 3.2612,
+            "max": 10.3788
+        },
+        "http_req_receiving": {
+            "med": 0,
+            "max": 2.136
+        },
+        "iteration_duration": {
+            "med": 3.8578,
+            "max": 42.8344
+        },
+        "vus": {
+            "max": 0,
+            "value": 0,
+            "min": 0
+        },
+        "http_req_blocked": {
+            "med": 0.3142,
+            "max": 1.5641
+        },
+        "data_sent": {
+            "rate": 1156.6251903896662,
+            "count": 69399
+        },
+        "http_req_duration": {
+            "med": 3.3037,
+            "max": 10.8824
+        },
+        "http_req_failed": {
+            "passes": 601,
+            "fails": 100,
+            "value": 0.8573466476462197
+        },
+        "http_reqs": {
+            "count": 701,
+            "rate": 11.68308273120875
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 5.84665,
+            "max": 10.8824
+        },
+        "http_req_connecting": {
+            "max": 1.4649,
+            "med": 0
+        },
+        "iterations": {
+            "count": 701,
+            "rate": 11.68308273120875
+        },
+        "http_req_sending": {
+            "max": 0.7978,
+            "med": 0
+        },
+        "after_ok": {
+            "count": 100,
+            "rate": 1.6666309174334877
+        },
+        "cancel_timeout": {
+            "count": 601,
+            "rate": 10.016451813775262
+        }
+    }
+}

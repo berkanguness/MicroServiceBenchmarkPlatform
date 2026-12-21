@@ -1,0 +1,322 @@
+[
+  {
+    "timestamp": "2026-12-20T21:46:22.5020815+00:00",
+    "phase": "preflight",
+    "availableMiB": 4757.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 8.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:46:28.1213246+00:00",
+    "phase": "preflight",
+    "availableMiB": 4745.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 4.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:46:33.7075179+00:00",
+    "phase": "preflight",
+    "availableMiB": 4744.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 10.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:46:34.4185726+00:00",
+    "phase": "load",
+    "availableMiB": 4709.0,
+    "pagesPerSec": 65.0,
+    "hostCpuPercent": 0.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:46:40.1181189+00:00",
+    "phase": "load",
+    "availableMiB": 4734.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 6.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:46:45.8260306+00:00",
+    "phase": "load",
+    "availableMiB": 4710.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 0.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:46:51.5296994+00:00",
+    "phase": "load",
+    "availableMiB": 4725.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 21.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:46:57.2631558+00:00",
+    "phase": "load",
+    "availableMiB": 4737.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 16.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:02.9858884+00:00",
+    "phase": "load",
+    "availableMiB": 4734.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 21.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:08.7118946+00:00",
+    "phase": "load",
+    "availableMiB": 4727.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 15.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:14.4367913+00:00",
+    "phase": "load",
+    "availableMiB": 4690.0,
+    "pagesPerSec": 3.0,
+    "hostCpuPercent": 10.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:20.1648254+00:00",
+    "phase": "load",
+    "availableMiB": 4706.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 25.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:25.9005972+00:00",
+    "phase": "load",
+    "availableMiB": 4624.0,
+    "pagesPerSec": 3.0,
+    "hostCpuPercent": 9.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:31.6423473+00:00",
+    "phase": "load",
+    "availableMiB": 4644.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 7.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:37.3709238+00:00",
+    "phase": "load",
+    "availableMiB": 4634.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 7.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:43.1162525+00:00",
+    "phase": "load",
+    "availableMiB": 4846.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 6.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:48.8767122+00:00",
+    "phase": "load",
+    "availableMiB": 4824.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 10.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:47:54.6420437+00:00",
+    "phase": "load",
+    "availableMiB": 4780.0,
+    "pagesPerSec": 3.0,
+    "hostCpuPercent": 5.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:00.3487341+00:00",
+    "phase": "load",
+    "availableMiB": 4783.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 9.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:06.0709800+00:00",
+    "phase": "load",
+    "availableMiB": 4748.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 13.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:11.8083315+00:00",
+    "phase": "load",
+    "availableMiB": 4773.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 19.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:17.5377791+00:00",
+    "phase": "load",
+    "availableMiB": 4753.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 17.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:23.2519015+00:00",
+    "phase": "load",
+    "availableMiB": 4753.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 8.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:28.9754882+00:00",
+    "phase": "load",
+    "availableMiB": 4733.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 13.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:34.7220362+00:00",
+    "phase": "load",
+    "availableMiB": 4717.0,
+    "pagesPerSec": 3.0,
+    "hostCpuPercent": 3.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:40.4389066+00:00",
+    "phase": "load",
+    "availableMiB": 4734.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 7.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:46.1521990+00:00",
+    "phase": "load",
+    "availableMiB": 4719.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 15.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:51.8774089+00:00",
+    "phase": "load",
+    "availableMiB": 4748.0,
+    "pagesPerSec": 3.0,
+    "hostCpuPercent": 4.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:48:57.5976373+00:00",
+    "phase": "load",
+    "availableMiB": 4734.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 8.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:49:03.3236504+00:00",
+    "phase": "load",
+    "availableMiB": 4732.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 5.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:49:09.0335792+00:00",
+    "phase": "load",
+    "availableMiB": 4734.0,
+    "pagesPerSec": 0.0,
+    "hostCpuPercent": 12.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  },
+  {
+    "timestamp": "2026-12-20T21:49:14.7670276+00:00",
+    "phase": "load",
+    "availableMiB": 4703.0,
+    "pagesPerSec": 3.0,
+    "hostCpuPercent": 4.0,
+    "monitorError": null,
+    "containerFailure": null,
+    "readinessFailure": null
+  }
+]

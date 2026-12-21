@@ -1,0 +1,89 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "data_sent": {
+            "count": 1871825,
+            "rate": 12478.18652237555
+        },
+        "vus": {
+            "min": 0,
+            "max": 100,
+            "value": 1
+        },
+        "qa_started": {
+            "count": 23507,
+            "rate": 156.70521046651373
+        },
+        "qa_failure_rate": {
+            "passes": 0,
+            "fails": 23507,
+            "value": 0
+        },
+        "grpc_req_duration": {
+            "med": 4.55605,
+            "max": 2665.5213,
+            "p(90)": 18.389810000000004,
+            "p(95)": 66.04641,
+            "p(99)": 309.1450839999999,
+            "avg": 23.265265407547705,
+            "min": 0.4326
+        },
+        "iteration_duration": {
+            "p(99)": 321.33829899999984,
+            "avg": 24.388043104657584,
+            "min": 0.4326,
+            "med": 4.9985,
+            "max": 2670.2568,
+            "p(90)": 19.811330000000005,
+            "p(95)": 68.85618999999981
+        },
+        "qa_operation_ms": {
+            "p(90)": 29,
+            "p(95)": 84,
+            "p(99)": 374,
+            "avg": 27.813374739439315,
+            "min": 0,
+            "med": 5,
+            "max": 2665
+        },
+        "dropped_iterations": {
+            "count": 493,
+            "rate": 3.2864963100349374
+        },
+        "qa_timeout_rate": {
+            "passes": 0,
+            "fails": 23507,
+            "value": 0
+        },
+        "qa_successes": {
+            "count": 23507,
+            "rate": 156.70521046651373
+        },
+        "qa_operations": {
+            "count": 23507,
+            "rate": 156.70521046651373,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "data_received": {
+            "count": 16264740,
+            "rate": 108425.9797032001
+        },
+        "iterations": {
+            "count": 28512,
+            "rate": 190.07014765053984
+        },
+        "vus_max": {
+            "value": 100,
+            "min": 50,
+            "max": 100
+        }
+    }
+}

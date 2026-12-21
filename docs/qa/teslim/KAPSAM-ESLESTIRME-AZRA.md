@@ -53,3 +53,14 @@
 6. **Resmî S8 (yük altında kesinti):** bu gece önerilmiyor. Onaylı hata enjeksiyonu gerektirir, ~1,5 sa ve risk taşır.
 
 **Toplam:** ON/OFF sonrası ~4,5–5 sa aktif iş. Tahmini bitiş, aksama olmazsa ~05:30–06:00.
+
+<!-- GECE-BASLANGIC -->
+## Gece sonuçları (otomatik, 2026-12-20T23:49:50.272Z)
+
+| # | Gereksinim (kaynak) | Sorumlu | Kanıt | Açık iş | Sonuç |
+|---|---|---|---|---|---|
+| 10 | İzleme açık/kapalı ek yükü ≤ %3 (Talimat adım 10, Gereksinim ¶42) | Azra | `sonuclar/izleme-ek-yuku/` | Karar için yeni, ayrı ön kayıtlı deney gerekir | **SAĞLANMADI** |
+| 15 | İstemci iptali (İlerleme Raporu §6) | Azra | `sonuclar/istemci-iptali/` | GraphQL sunucu iptali gözlenemez; kalan açıklar raporda | **SAĞLANMADI** |
+| 13, 14, 16 | Yük altında DB kesintisi ve toparlanma (İR §6, G ¶41) | Azra | `sonuclar/s8b/` (resmî S8 değildir) | Ayrıntı GECE-RAPORU.md | **KARAR VERİLEMEDİ** |
+| 8 | Senaryo 2 ağ yükü (G ¶51) | Azra | `sonuclar/ag-bayt/AG-BAYT.md` | Serileştirme süresi ölçülmedi (sınırlılık) | tablo üretildi |
+<!-- GECE-BITIS -->

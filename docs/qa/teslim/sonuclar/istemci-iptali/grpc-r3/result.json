@@ -1,0 +1,21 @@
+{
+  "protocol": "grpc",
+  "baselineMedianMs": 11.0,
+  "clientTimeoutMs": 5,
+  "cancelled": 317,
+  "completedDespiteTimeout": 284,
+  "otherErrors": 0,
+  "afterOk": 101,
+  "afterErrors": 0,
+  "serverClientAborted": 3.0,
+  "maxActive": null,
+  "maxPending": null,
+  "releasedSeconds": 0.5,
+  "leakedConnections": 0.0,
+  "healthyAfter": true,
+  "k6Exit": 0,
+  "pass": false,
+  "repetition": 3,
+  "serverCancelled": true,
+  "sourceRulePass": false
+}

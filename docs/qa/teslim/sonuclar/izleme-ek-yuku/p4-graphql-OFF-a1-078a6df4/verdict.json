@@ -1,0 +1,16 @@
+{
+  "runId": "078a6df4171b4a7288f12e48adefe3ae",
+  "protocol": "graphql",
+  "generatorHead": "dc6d73ac13279c1f49779884b804bf4409d2c15a",
+  "hashes": {
+    "tests/k6/load.js": "b277c965ab1ccac8d04e057401906a1117492a1830f3d84b5b454324aa22f6db",
+    "tests/k6/load-grpc.js": "8f8fffb5f7f0504ec56e062225fddc80b39a2bd23c531b25e3035bd97f1f8376",
+    "tests/k6/lib/config.mjs": "1d9d91883950db9e740274b0b810ed139316d1e3ce386c7cd7409864a28d2cea",
+    "tests/k6/resource-guard.psm1": "1ab765a93fc0ddc308cd98e72c62ebc196cbb73e499cc31e2d91160ca5d10c57"
+  },
+  "k6StartedAt": "2026-12-20T21:32:43.1370910+00:00",
+  "k6EndedAt": "2026-12-20T21:35:14.6673276+00:00",
+  "k6Exit": 0,
+  "guardStop": null,
+  "preflightStable": true
+}

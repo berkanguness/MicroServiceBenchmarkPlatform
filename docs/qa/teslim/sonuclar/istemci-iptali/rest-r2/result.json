@@ -1,0 +1,21 @@
+{
+  "protocol": "rest",
+  "baselineMedianMs": 6.07205,
+  "clientTimeoutMs": 3,
+  "cancelled": 601,
+  "completedDespiteTimeout": 0,
+  "otherErrors": 0,
+  "afterOk": 100,
+  "afterErrors": 0,
+  "serverClientAborted": 55.0,
+  "maxActive": null,
+  "maxPending": null,
+  "releasedSeconds": 0.5,
+  "leakedConnections": 0.0,
+  "healthyAfter": true,
+  "k6Exit": 0,
+  "pass": true,
+  "repetition": 2,
+  "serverCancelled": true,
+  "sourceRulePass": true
+}

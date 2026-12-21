@@ -1,0 +1,3 @@
+QA grpc/S9/arrival-rate: total=24000, success=24000. Protobuf size and CPU/RAM/network require separate measurements.
+
+--- stderr ---

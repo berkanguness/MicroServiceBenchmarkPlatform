@@ -1,0 +1,194 @@
+{
+  "createdAt": "2026-12-20T19:57:35.0622427+00:00",
+  "qaSha": "5486978960dd85c52eeec2f89791ba1d26e9a99e",
+  "backendSha": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+  "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "rate": 200,
+  "preAllocatedVUs": 50,
+  "maxVUs": 100,
+  "warmupSeconds": 30,
+  "seconds": 120,
+  "workload": "S1 (open model, S9 arrival-rate executor)",
+  "rows": [
+    {
+      "pair": 1,
+      "protocol": "rest",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 1,
+      "protocol": "rest",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 1,
+      "protocol": "graphql",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 1,
+      "protocol": "graphql",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 1,
+      "protocol": "grpc",
+      "mode": "ON",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 1,
+      "protocol": "grpc",
+      "mode": "OFF",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 2,
+      "protocol": "graphql",
+      "mode": "ON",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 2,
+      "protocol": "graphql",
+      "mode": "OFF",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 2,
+      "protocol": "grpc",
+      "mode": "ON",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 2,
+      "protocol": "grpc",
+      "mode": "OFF",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 2,
+      "protocol": "rest",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 2,
+      "protocol": "rest",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 3,
+      "protocol": "grpc",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 3,
+      "protocol": "grpc",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 3,
+      "protocol": "rest",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 3,
+      "protocol": "rest",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 3,
+      "protocol": "graphql",
+      "mode": "ON",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 3,
+      "protocol": "graphql",
+      "mode": "OFF",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 4,
+      "protocol": "rest",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 4,
+      "protocol": "rest",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 4,
+      "protocol": "graphql",
+      "mode": "ON",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 4,
+      "protocol": "graphql",
+      "mode": "OFF",
+      "firstMode": "ON"
+    },
+    {
+      "pair": 4,
+      "protocol": "grpc",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 4,
+      "protocol": "grpc",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 5,
+      "protocol": "graphql",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 5,
+      "protocol": "graphql",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 5,
+      "protocol": "grpc",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 5,
+      "protocol": "grpc",
+      "mode": "ON",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 5,
+      "protocol": "rest",
+      "mode": "OFF",
+      "firstMode": "OFF"
+    },
+    {
+      "pair": 5,
+      "protocol": "rest",
+      "mode": "ON",
+      "firstMode": "OFF"
+    }
+  ]
+}

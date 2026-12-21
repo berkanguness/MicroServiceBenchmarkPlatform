@@ -1,0 +1,9 @@
+{
+  "mode": "OFF",
+  "prometheusStatus": 404,
+  "profiles": "SPRING_PROFILES_ACTIVE=bench,bench-nomon,seed",
+  "backendSha": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+  "containerId": "ed9a693b787373b5ba09a32faf92eb4329fb00623d432d726881bd346d4cf913",
+  "imageId": "sha256:f787551441aa2a831ff99a21ebfbb5c32d60bd1c53e9c633e5110705643c3391",
+  "modeVerified": true
+}

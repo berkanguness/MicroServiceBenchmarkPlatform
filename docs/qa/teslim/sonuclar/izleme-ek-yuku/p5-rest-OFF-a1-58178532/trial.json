@@ -1,0 +1,13 @@
+{
+  "id": "581785326e064314af90e9e3bdeded63",
+  "pair": 5,
+  "protocol": "rest",
+  "mode": "OFF",
+  "firstMode": "OFF",
+  "attempt": 1,
+  "start": "2026-12-20T21:58:43.1370197+00:00",
+  "end": "2026-12-20T22:02:00.8100517+00:00",
+  "sshExit": 0,
+  "controllerGuardStop": null,
+  "valid": true
+}

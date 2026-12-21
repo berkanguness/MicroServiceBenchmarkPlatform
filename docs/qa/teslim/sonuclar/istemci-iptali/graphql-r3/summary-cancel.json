@@ -1,0 +1,86 @@
+{
+    "root_group": {
+        "checks": {},
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    },
+    "metrics": {
+        "vus": {
+            "max": 0,
+            "value": 0,
+            "min": 0
+        },
+        "data_sent": {
+            "count": 218322,
+            "rate": 3638.0628236136345
+        },
+        "http_req_receiving": {
+            "med": 0,
+            "max": 3.2517
+        },
+        "cancel_timeout": {
+            "count": 601,
+            "rate": 10.014912638175696
+        },
+        "data_received": {
+            "count": 6240689,
+            "rate": 103993.26977874216
+        },
+        "http_reqs": {
+            "rate": 11.697951201330014,
+            "count": 702
+        },
+        "http_req_connecting": {
+            "med": 0.31595,
+            "max": 1.576
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0
+        },
+        "http_req_failed": {
+            "passes": 601,
+            "fails": 101,
+            "value": 0.8561253561253561
+        },
+        "after_ok": {
+            "count": 101,
+            "rate": 1.683038563154318
+        },
+        "http_req_blocked": {
+            "max": 1.576,
+            "med": 0.37805
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 7.5803,
+            "max": 12.1297
+        },
+        "iteration_duration": {
+            "med": 3.93675,
+            "max": 37.8999
+        },
+        "iterations": {
+            "count": 702,
+            "rate": 11.697951201330014
+        },
+        "vus_max": {
+            "min": 40,
+            "max": 40,
+            "value": 40
+        },
+        "http_req_sending": {
+            "med": 0,
+            "max": 0.7988
+        },
+        "http_req_waiting": {
+            "med": 3.1893000000000002,
+            "max": 10.6096
+        },
+        "http_req_duration": {
+            "med": 3.234,
+            "max": 12.1297
+        }
+    }
+}

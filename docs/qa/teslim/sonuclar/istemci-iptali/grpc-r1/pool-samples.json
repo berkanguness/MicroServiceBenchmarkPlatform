@@ -1,0 +1,548 @@
+[
+  {
+    "timestamp": "2026-12-20T22:41:59.5567130+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:41:59.5719640+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:00.5951935+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:01.6063743+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:02.6291485+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:03.6489489+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:04.6717810+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:05.6816604+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:06.7044454+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:07.7245808+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:08.7466272+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 0.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:09.7805391+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 1.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:10.7984346+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:11.8196104+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:12.8437188+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:13.8656075+00:00",
+    "active": 1.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:14.8794394+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:15.8987199+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:16.9198799+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:17.9314615+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:18.9533303+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:19.9762551+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:20.9990751+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:22.0170173+00:00",
+    "active": 1.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:23.0382997+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:24.0559491+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:25.0780964+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:26.0871665+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:27.1061216+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:28.1192482+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:29.1313746+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:30.1556910+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:31.1790212+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:32.1875791+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:33.2004467+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:34.2184996+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:35.2357784+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:36.2561873+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:37.2672668+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:38.2816978+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:39.3014687+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:40.3179721+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:41.3266456+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:42.3358063+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:43.3529127+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:44.3769501+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:45.3897368+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:46.4029748+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:47.4154957+00:00",
+    "active": 1.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:48.4246898+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:49.4414201+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:50.4608661+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:51.4764118+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:52.5000263+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:53.5169707+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:54.5329996+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:55.5527959+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:56.5671685+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:57.5882930+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:58.6103444+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:42:59.6298620+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:00.6500335+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:01.6722520+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:02.6855022+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:03.6989357+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:04.7082617+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:05.7236275+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:06.7415314+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:07.7578203+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:08.7742416+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:09.7866626+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:10.8088110+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:11.8189964+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:12.8404040+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:13.8598410+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:14.8727504+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:15.8816583+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:16.9016051+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:17.9183168+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:18.9316359+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:19.9482304+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:20.9714600+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:21.9853159+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:22.9965178+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:24.0173294+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:25.0314170+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:26.0434781+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:27.0573520+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:28.0709894+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:29.0850875+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  },
+  {
+    "timestamp": "2026-12-20T22:43:30.0933647+00:00",
+    "active": 0.0,
+    "pending": 0.0,
+    "aborted": 2.0
+  }
+]

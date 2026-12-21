@@ -1,0 +1,85 @@
+{
+    "metrics": {
+        "qa_started": {
+            "rate": 159.99152055607155,
+            "count": 24000
+        },
+        "qa_successes": {
+            "count": 24000,
+            "rate": 159.99152055607155
+        },
+        "qa_failure_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "qa_operations": {
+            "count": 24000,
+            "rate": 159.99152055607155,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "qa_timeout_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "data_received": {
+            "count": 16539300,
+            "rate": 110256.15649720975
+        },
+        "iteration_duration": {
+            "avg": 5.005817138424436,
+            "min": 0.5055,
+            "med": 4.2665,
+            "max": 385.4609,
+            "p(90)": 6.3905,
+            "p(95)": 7.14378,
+            "p(99)": 10.897439999999998
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 19
+        },
+        "qa_operation_ms": {
+            "p(99)": 7,
+            "avg": 4.2320416666666665,
+            "min": 0,
+            "med": 4,
+            "max": 52,
+            "p(90)": 6,
+            "p(95)": 6
+        },
+        "grpc_req_duration": {
+            "avg": 4.612706381658377,
+            "min": 0.4135,
+            "med": 4.1103,
+            "max": 321.3346,
+            "p(90)": 5.59126,
+            "p(95)": 6.43464,
+            "p(99)": 10.139763999999953
+        },
+        "data_sent": {
+            "count": 1899766,
+            "rate": 12664.435460030241
+        },
+        "iterations": {
+            "rate": 193.35641890536897,
+            "count": 29005
+        },
+        "vus_max": {
+            "min": 50,
+            "max": 50,
+            "value": 50
+        }
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {},
+        "name": ""
+    }
+}
