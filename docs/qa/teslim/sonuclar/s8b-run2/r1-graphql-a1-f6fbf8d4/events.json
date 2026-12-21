@@ -1,0 +1,20 @@
+{
+  "id": "f6fbf8d4f78446db8f13e6e4c79d32d5",
+  "repetition": 1,
+  "protocol": "graphql",
+  "attempt": 1,
+  "qaSha": "36ee83abdb6a5123debed4cce1ccad71be86ef3b",
+  "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "markerPolls": 5,
+  "k6StartedAt": "2026-12-21T08:08:18.5932830+00:00",
+  "stopCommandAt": "2026-12-21T08:09:48.9107361+00:00",
+  "stoppedAt": "2026-12-21T08:09:49.3083091+00:00",
+  "startCommandAt": "2026-12-21T08:09:59.3847439+00:00",
+  "postgresHealthyAt": "2026-12-21T08:10:04.7118850+00:00",
+  "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "datasetVerifiedAfter": "2026-12-20T22:37:52.151560475Z",
+  "serviceHealthyAfter": true,
+  "serviceRestarts": 0,
+  "controllerGuardStop": null,
+  "sshExit": 0
+}

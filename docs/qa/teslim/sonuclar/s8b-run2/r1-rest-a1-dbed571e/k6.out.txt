@@ -1,0 +1,4 @@
+QA rest/S9/arrival-rate: total=58293, success=57786. CPU/RAM Doruk'un telemetrisinden eklenecek.
+
+--- stderr ---
+time="2026-12-21T11:03:40+03:00" level=warning msg="Insufficient VUs, reached 100 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=benchmark

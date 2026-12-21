@@ -16,7 +16,7 @@
 - **Gereksinim ¶50–51:** Senaryo 1, 200 VU ile 2 dakika, p95 ve p99. Senaryo 2, 1.000 satırlık geçmiş; GraphQL alan seçimi, ağ yükü ve serileştirme süreleri.
 - **İlerleme Raporu s.6, §6:** "Veri tabanı kesintisi, istemci iptali ve toparlanma davranışları ayrı testlerde değerlendirilecektir."
 
-## Eşleştirme (21 Aralık 2026, 11:00 durumu)
+## Eşleştirme (21 Aralık 2026, 12:10 durumu)
 
 Sütunlar: belge gereksinimi → sorumlu → mevcut kanıt → açık iş → sonuç. "Sonuç" sütununda **SAĞLANDI / SAĞLANMADI / KARAR VERİLEMEDİ / KISMİ / BEKLİYOR** yalnız kanıta göre verilir; testin koşmuş olması gereksinimin sağlandığı anlamına gelmez. "—" Azra'nın sorumluluğu olmayan satırdır.
 
@@ -33,11 +33,11 @@ Sütunlar: belge gereksinimi → sorumlu → mevcut kanıt → açık iş → so
 | 9 | p95/p99, işlem/s, hata %, CPU, RAM, ağ (T9, İG-3) | Azra | `analiz/report.md` (koşu ve tekrar tabloları), `estimated-resources.csv` | CPU/RAM işlem başına değerler Docker istatistiğinden tahmindir | SAĞLANDI (tahmin notuyla) |
 | 10 | İzleme açık/kapalı ek yükü ≤ %3 (T10, G ¶42) | Azra (ölçüm); Doruk (izleme) | `sonuclar/izleme-ek-yuku/`: geçerli çift REST 5/5, GraphQL 5/5, gRPC 4/5; CPU-s medyan Δ REST %12,5, GraphQL %0,9 | Yalnız uygulama içi izleme ölçüldü; gRPC'de 5. çift yok; REST'te kol sırası etkisi ayrıştırılamadı | **SAĞLANMADI** |
 | 11 | Ham çıktılar, tekrarlar, tablo ve grafikler (T11) | Azra | 56 doğrulanmış + 10 geçersiz resmî koşu, `RAW-SHA256.txt`, `analiz/` (8 grup, gerçek n), gece arşivi SHA listesi | — | SAĞLANDI |
-| 12 | Raporlama, yapılmayanların beyanı (T12) | Ekip; Azra QA kısmı | `QA-YONTEM-SONUC-SINIRLILIK.md` (Berkan için hazır metin), `GECE-RAPORU.md`, PR #76 | S8b sonucu eklenecek; final rapor ekipte | KISMİ (S8b bekliyor) |
-| 13 | Güvenilirlik: çökme/kopma günlükleri, % 5xx / gRPC kodu (G ¶41) | Azra (test) | k6 hata nedeni sayaçları; düşük yüklü DB denemesi; S8b yeni seri çalışıyor | S8b sonucu | BEKLİYOR (S8b) |
-| 14 | DB kesintisi (İR §6) | Azra | `sonuclar/db-kesintisi/` (düşük yük, resmî S8 değil); gece S8b 9 deneme geçersiz (kesinti uygulanmadı) | Düzeltilmiş çalıştırıcıyla S8b (`s8b-run2`, 11:01'de başladı) | BEKLİYOR (S8b) |
+| 12 | Raporlama, yapılmayanların beyanı (T12) | Ekip; Azra QA kısmı | `QA-YONTEM-SONUC-SINIRLILIK.md` (Berkan için hazır metin), `GECE-RAPORU.md`, PR #76 (merge edildi) ve sonraki commit'ler için yeni PR | Final rapor ekipte | SAĞLANDI (Azra QA payı) |
+| 13 | Güvenilirlik: çökme/kopma günlükleri, % 5xx / gRPC kodu (G ¶41) | Azra (test) | k6 hata nedeni sayaçları; S8b'de hatalı durum kodları deneme başına kayıtlı (`sonuclar/s8b-run2/SONUC.md`) | — | SAĞLANDI (S8b kapsamında) |
+| 14 | DB kesintisi (İR §6) | Azra | `sonuclar/s8b-run2/`: 200 istek/s yük altında 10 s kesinti, 3 protokol × 3 tekrar, 9/9 geçerli ve geçti; gece serisi (çalıştırıcı hatası) geçersiz; düşük yüklü deneme `sonuclar/db-kesintisi/` | Kesinti öncesi 53–82 hata/düşen: NEDEN BİLİNMİYOR | **SAĞLANDI** (S8b; resmî S8 değildir) |
 | 15 | İstemci iptali (İR §6) | Azra (test) | `sonuclar/istemci-iptali/` 9/9 deneme, `DEGERLENDIRME.md` | Sayım ölçütü "tam 100" 7 denemede 101/0; GraphQL'de sunucu tarafı iptal gözlenemez | **SAĞLANMADI** (yalnız sayım ölçütü; sızıntı/hata/boşalma ihlali yok); GraphQL sunucu iptali **doğrulanmadı** |
-| 16 | Toparlanma davranışı (İR §6) | Azra | Düşük yüklü DB denemesinde toparlanma 0,9 s | Yük altında toparlanma: S8b | BEKLİYOR (S8b) |
+| 16 | Toparlanma davranışı (İR §6) | Azra | S8b: ilk başarılı yanıt 0–0,64 s, kalıcı toparlanma 0 s (≤ 180 s), servis restart 0, veri kümesi aynı | — | **SAĞLANDI** (S8b; resmî S8 değildir) |
 | 17 | RPS kapasitesi (G §1.3) | Azra (analiz) | Sabit yük ve VU basamaklarında işlem/s (ör. 500 VU ~977–978 işlem/s) | Doyum (kapasite sınırı) deneyi yapılmadı | KISMİ |
 
 <!-- GECE-BASLANGIC -->

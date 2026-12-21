@@ -1,0 +1,93 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "qa_failure_reasons": {
+            "rate": 1.5484601289611957,
+            "count": 511
+        },
+        "qa_failure_rate": {
+            "passes": 511,
+            "fails": 57832,
+            "value": 0.008758548583377612
+        },
+        "iteration_duration": {
+            "p(99)": 62.17403099999985,
+            "avg": 21.71593765391182,
+            "min": 0.3424,
+            "med": 4.09325,
+            "max": 2055.0573,
+            "p(90)": 5.899190000000001,
+            "p(95)": 6.467565
+        },
+        "qa_timeout_rate": {
+            "passes": 0,
+            "fails": 58343,
+            "value": 0
+        },
+        "grpc_req_duration": {
+            "avg": 21.363820049567465,
+            "min": 0.3424,
+            "med": 3.9889,
+            "max": 2054.1568,
+            "p(90)": 5.104730000000001,
+            "p(95)": 5.5595,
+            "p(99)": 54.14806999999988
+        },
+        "data_received": {
+            "count": 35841483,
+            "rate": 108608.8207208229
+        },
+        "qa_started": {
+            "count": 58343,
+            "rate": 176.79414736591593
+        },
+        "iterations": {
+            "count": 63348,
+            "rate": 191.96057191670025
+        },
+        "qa_operation_ms": {
+            "p(90)": 5,
+            "p(95)": 6,
+            "p(99)": 690.8000000000175,
+            "avg": 22.892892035034194,
+            "min": 0,
+            "med": 4,
+            "max": 2054
+        },
+        "qa_operations": {
+            "count": 58343,
+            "rate": 176.79414736591593,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "vus_max": {
+            "value": 100,
+            "min": 50,
+            "max": 100
+        },
+        "vus": {
+            "value": 2,
+            "min": 0,
+            "max": 100
+        },
+        "dropped_iterations": {
+            "count": 1657,
+            "rate": 5.021131964165756
+        },
+        "data_sent": {
+            "count": 4089367,
+            "rate": 12391.823389803636
+        },
+        "qa_successes": {
+            "count": 57832,
+            "rate": 175.24568723695472
+        }
+    }
+}
