@@ -51,3 +51,16 @@ Uzlaştırma: `evidence.mjs` eşikleri aynen kullanılır. `reconnectSeconds` ve
 ## Dosyalar
 
 `run-s8b.ps1` (Merve), `acer-s8b-k6.ps1` (Acer, `monitoring-overhead/acer-guarded-k6.ps1` ile aynı guard ve yük betiği; ek olarak CSV çıktısı), `analyze-s8b.mjs`, birim testleri `tests/k6/unit/s8b-analyze.test.mjs`.
+
+## Ek 2 — çalıştırıcı düzeltmesi ve yeni seri (21 Aralık 2026, 11:05, ilk yeni koşudan önce)
+
+Kurallar, yük, zaman çizelgesi, örnek sayısı ve eşikler **değişmedi**. Yalnız çalıştırıcı hataları düzeltildi:
+
+- **Gece serisi (`s8b-run1`, 01:54–02:49) bütünüyle geçersiz.** 9 denemenin hiçbirinde kesinti uygulanmadı. Kanıtlanmış neden: denetleyicinin `k6.started` yoklaması `ssh`'i stdin açık çağırıyordu. Gizli konsolda bu yoklama, uzun k6 oturumu bitene kadar dönmedi; yüksüz yeniden üretimde yoklama oturumu 26,6 s sürdü. `ssh -n` ile her yoklama ~2,7 s'de döndü ve işaret 6. yoklamada okundu. İşaret Acer'da k6 başlar başlamaz yazılıyordu; sorun okuma tarafındaydı.
+- **Düzeltme (`run-s8b.ps1`):**
+  - Yoklama ve uzun oturum `ssh -n` ile çağrılıyor.
+  - İşaret en fazla 150 s bekleniyor; zaman bilgisi `TryParse` ile ayrıştırılıyor.
+  - İşaret yoksa ya da bozuksa deneme sessizce ilerlemiyor: `markerError` kaydediliyor, Acer koşusu `controller.cancel` ile durduruluyor ve deneme "outage not injected (…)" gerekçesiyle geçersiz sayılıyor.
+- **Gece zinciri:** `$R` yol tablosu, `$r` adlı adım sonucuyla çakışıyordu (PowerShell ad duyarsız). Bu yüzden tekrar çağrısı `-File ''` ile başladı (çıkış 64). Tablo `$script:RunnerPaths`, sonuçlar `$childResult` / `$bodyResult` olarak yeniden adlandırıldı. Yüksüz sahte çalıştırıcıyla tekrar çağrısının doğru betik yolu ve `-Rerun r1/rest` ile başladığı doğrulandı.
+- **Yeni seri:** Ayrı klasörde (`s8b-run2`) protokol başına 1–3 tekrarla koşulur. Geçersiz deneme başına tek tekrar kuralı bu seride aynen uygulanır. Gece serisi silinmez; karara katılmaz.
+- **Süre sınırı:** Yeni çalışma için en fazla 90 dakika (10:55–12:25). Önce üç protokolün 1. tekrarı koşulur. Süre kalırsa eksik tekrarlar tamamlanır. Yalnız birer koşu tamamlanırsa sonuç "kısmi kanıt" olarak raporlanır; 3×3 gereksinimi karşılandı denmez. Bu çalışma resmî S8 sonucu değildir.

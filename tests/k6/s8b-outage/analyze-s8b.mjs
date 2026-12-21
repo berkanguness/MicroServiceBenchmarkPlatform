@@ -40,7 +40,7 @@ export function evaluateTrial({ events, verdict, summary, points, plan }) {
   if (verdict?.guardStop) r.invalid.push('generator guard stop: ' + (verdict.guardStop.code ?? 'yes'));
   if (events.controllerGuardStop) r.invalid.push('controller guard stop: ' + (events.controllerGuardStop.code ?? 'yes'));
   if (verdict && verdict.k6Exit !== undefined && verdict.k6Exit !== 0) r.invalid.push('k6 exit ' + verdict.k6Exit);
-  if (!events.stoppedAt || !events.startCommandAt) r.invalid.push('outage not injected');
+  if (!events.stoppedAt || !events.startCommandAt) r.invalid.push(events.markerError ? 'outage not injected (' + events.markerError + ')' : 'outage not injected');
   const stopped = Date.parse(events.stoppedAt), t0 = Date.parse(events.startCommandAt);
   r.outageSecondsExact = (t0 - stopped) / 1000;
   if (Math.abs(r.outageSecondsExact - RULES.outageSeconds) > RULES.outageToleranceSeconds) r.invalid.push(`outage ${r.outageSecondsExact.toFixed(2)} s`);
