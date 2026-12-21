@@ -1,0 +1,61 @@
+{
+  "recoveryAlert": null,
+  "protocol": "rest",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "remoteTransferError": null,
+  "k6StartedAt": "2026-12-20T17:40:17.6787952+00:00",
+  "generatorSafetyStop": null,
+  "generatorRunSha256": "0854aa4e04218bf9581b4deaa51ac676665aa02f91265d069c01c69642382e2e",
+  "exitCode": 0,
+  "controllerSafetyStop": null,
+  "startedAt": "2026-12-20T20:39:39.4660427+03:00",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "resourceMonitorSamples": 33,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "controllerStartedAt": "2026-12-20T20:40:00.8753669+03:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "mode": "load",
+  "safetyStop": null,
+  "completedAt": "2026-12-20T20:44:15.6071530+03:00",
+  "runId": "bac136a7c8b24489b518e77723e96eb7",
+  "sshExitCode": 0,
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "grpcUrl": "192.168.1.48:9091",
+  "controllerCompletedAt": "2026-12-20T20:43:22.7922371+03:00",
+  "k6EndedAt": "2026-12-20T17:42:48.1468840Z",
+  "generatorK6ExitCode": 0,
+  "workerExitCode": 0,
+  "controllerK6StartedAt": "2026-12-20T17:40:16.8895686Z",
+  "evidence": "backend",
+  "profile": "arrival-rate",
+  "managementUrl": "http://127.0.0.1:8081",
+  "resultStatus": "completed-review-required",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "baseUrl": "http://192.168.1.48:8080"
+}

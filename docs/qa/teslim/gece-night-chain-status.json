@@ -1,0 +1,212 @@
+{
+  "pid": 4504,
+  "version": 2,
+  "test": false,
+  "startedAt": "2026-12-21T01:36:48.4592784+03:00",
+  "noNewLoadAfter": "2026-12-21T09:30:00.0000000",
+  "hardStop": "2026-12-21T10:30:00.0000000",
+  "step": "close-environment",
+  "steps": {
+    "r1-wait-onoff": {
+      "startedAt": "2026-12-21T01:36:48.5006619+03:00",
+      "lastLog": [
+        "01:37:42 restoring monitoring ON (bench,seed)",
+        "01:37:56 restored modeVerified=True"
+      ],
+      "status": "finished",
+      "endedAt": "2026-12-21T01:38:08.5618559+03:00",
+      "minutes": 1.3,
+      "normal": {
+        "at": "2026-12-21T01:38:08.8131937+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "r1-onoff-analysis": {
+      "startedAt": "2026-12-21T01:38:08.9271792+03:00",
+      "overall": "karar verilemedi (eksik ├ğift var)",
+      "status": "finished",
+      "endedAt": "2026-12-21T01:38:09.0410606+03:00",
+      "minutes": 0.0,
+      "normal": {
+        "at": "2026-12-21T01:38:09.2095275+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "cancel-run1-child": {
+      "deadline": "2026-12-21T02:08:09.3225469+03:00",
+      "pid": 16072
+    },
+    "r1-cancel": {
+      "startedAt": "2026-12-21T01:38:09.3170189+03:00",
+      "exit": 0,
+      "status": "finished",
+      "endedAt": "2026-12-21T01:54:16.1095597+03:00",
+      "minutes": 16.1,
+      "normal": {
+        "at": "2026-12-21T01:54:16.2661434+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "s8b-run1-child": {
+      "deadline": "2026-12-21T04:32:16.3618597+03:00",
+      "pid": 14640
+    },
+    "s8b-rerun-child": {
+      "deadline": "2026-12-21T04:32:16.3618597+03:00",
+      "pid": 10396
+    },
+    "r1-s8b": {
+      "startedAt": "2026-12-21T01:54:16.3619375+03:00",
+      "exit": 0,
+      "notRun": [],
+      "rerun": {
+        "exit": 64,
+        "keys": [
+          "r1/graphql",
+          "r1/grpc",
+          "r1/rest",
+          "r2/graphql",
+          "r2/grpc",
+          "r2/rest",
+          "r3/graphql",
+          "r3/grpc",
+          "r3/rest"
+        ],
+        "timedOut": false
+      },
+      "invalidAttempt1": [
+        "r1/graphql",
+        "r1/grpc",
+        "r1/rest",
+        "r2/graphql",
+        "r2/grpc",
+        "r2/rest",
+        "r3/graphql",
+        "r3/grpc",
+        "r3/rest"
+      ],
+      "status": "finished",
+      "endedAt": "2026-12-21T02:49:28.5426293+03:00",
+      "minutes": 55.2,
+      "normal": {
+        "at": "2026-12-21T02:49:28.6948559+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "r2-cancel": {
+      "startedAt": "2026-12-21T02:49:28.8011877+03:00",
+      "status": "not needed",
+      "endedAt": "2026-12-21T02:49:28.8045571+03:00",
+      "minutes": 0.0,
+      "normal": {
+        "at": "2026-12-21T02:49:28.9552186+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "r2-s8b": {
+      "startedAt": "2026-12-21T02:49:29.0611181+03:00",
+      "invalidAfterRerun": "see analysis",
+      "status": "not needed (no unstarted slots)",
+      "endedAt": "2026-12-21T02:49:35.3938287+03:00",
+      "minutes": 0.1,
+      "normal": {
+        "at": "2026-12-21T02:49:35.5446255+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "r3-cancel": {
+      "startedAt": "2026-12-21T02:49:35.6494099+03:00",
+      "status": "not needed",
+      "endedAt": "2026-12-21T02:49:35.6516575+03:00",
+      "minutes": 0.0,
+      "normal": {
+        "at": "2026-12-21T02:49:35.8231090+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "r3-s8b": {
+      "startedAt": "2026-12-21T02:49:35.9306570+03:00",
+      "invalidAfterRerun": "see analysis",
+      "status": "not needed (no unstarted slots)",
+      "endedAt": "2026-12-21T02:49:42.1935907+03:00",
+      "minutes": 0.1,
+      "normal": {
+        "at": "2026-12-21T02:49:42.3438845+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "s8b-analysis": {
+      "startedAt": "2026-12-21T02:49:42.4484944+03:00",
+      "overall": "KARAR VER─░LEMED─░",
+      "status": "finished",
+      "endedAt": "2026-12-21T02:49:48.8269386+03:00",
+      "minutes": 0.1,
+      "normal": {
+        "at": "2026-12-21T02:49:48.9821512+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    },
+    "close-environment": {
+      "startedAt": "2026-12-21T02:49:49.0851932+03:00",
+      "note": "database started if needed, service and monitoring checked",
+      "status": "finished",
+      "endedAt": "2026-12-21T02:49:49.0860696+03:00",
+      "minutes": 0.0,
+      "normal": {
+        "at": "2026-12-21T02:49:49.2428993+03:00",
+        "postgres": "healthy",
+        "service": "healthy",
+        "monitoringOn": true,
+        "backend": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+        "dataset": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+        "healthy": true
+      }
+    }
+  },
+  "heartbeat": "2026-12-21T02:49:49.3403148+03:00"
+}

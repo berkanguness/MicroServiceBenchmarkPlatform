@@ -96,6 +96,16 @@ Doğrulama kayıtları test matrisinde QA-20..24 olarak izlenir:
 - QA-23: yanlış content-type
 - QA-24: bozuk özet/metadata
 
+## İki bilgisayarlı k6 üreticisi
+
+`run.ps1` varsayılanı `-Generator local` olarak kalır. İki makineyi kullanmak için onay kaydına `executionTopology` eklenir; biçimi `lib/execution-topology.mjs` içindeki `twoMachineTopology` ile tam eşleşmelidir. Campaign bu alana göre üreticiyi seçer ve onay dosyasını/parmak izini koşu kanıtına bağlar. Eski, topoloji alanı olmayan onaylar yalnız tek makine sayılır; bu ölçümler iki makineli sonuçlarla birleştirilmez.
+
+Kontrolcü Merve `192.168.1.48`, Acer üreticisi `192.168.1.36` üzerindedir. Üretici kaynak kodu `%LOCALAPPDATA%\YM491\Remote-Generator-fa1416f`, worker `%LOCALAPPDATA%\YM491\remote-k6.ps1`, kalıcı uzak sonuçlar `%LOCALAPPDATA%\YM491\Remote-Runs` konumundadır. Depodaki `remote-k6.ps1` worker'ın kaynak kopyasıdır; controller SHA-256 eşleşmesini arar ve üreticide yalnız temiz, aynı Git SHA'sındaki izlenen dosyaları çalıştırır. Uzak komut isteği Base64 taşımalı PowerShell kodu, k6 argümanları ise .NET `ArgumentList` üzerinden aktarılır; shell metniyle argüman birleştirilmez.
+
+Her uzak çalıştırmada kontrolcü ve üretici kendi kaynak eşiği/stabilite kapısını çalıştırır. Controller her beş saniyede heartbeat yeniler; 25 saniyelik heartbeat kaybı, explicit cancellation veya üretici/denetleyici kaynak stop'u gerçek uzak k6 PID'sini sonlandırır. Uzak ham JSON, summary, worker kayıtları ve üretici telemetrisi SFTP ile kopyalanır; SHA-256 değerleri, run ID ve yerel/uzak zaman sıralaması doğrulanmadan koşu geçerli olmaz. Bir stop ile tamamlanan deneme geçerli benchmark değildir.
+
+Heartbeat watchdog testi yalnız `PROFILE=shakedown`, `VUS=1`, uzak load koşusu için açıktır; `-SimulateHeartbeatLossAfterSeconds 8` kasıtlı olarak heartbeat'i keser ve geçersiz sonuç üretmelidir. Bu testte `generator-run.json` içindeki `safetyStop.code` `controller-heartbeat-lost` olmalı; aynı runId'nin başarıyla tamamlandığını raporlamayın. Bu anahtar official kampanya tarafından kullanılmaz.
+
 ## İlk kısa deneme — benchmark değildir
 
 ```powershell

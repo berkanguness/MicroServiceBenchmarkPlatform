@@ -1,0 +1,61 @@
+{
+  "resourceMonitorSamples": 33,
+  "managementUrl": "http://127.0.0.1:8081",
+  "controllerSafetyStop": null,
+  "protocol": "graphql",
+  "generatorRunSha256": "e6695c69933f1d858f193d3e9b6e310fbc86eb6f6c1f0c73976d42df3078c74e",
+  "runId": "a93dfe2e408f404784b32ae29534ca46",
+  "startedAt": "2026-12-20T17:38:55.0124419+03:00",
+  "k6EndedAt": "2026-12-20T14:42:03.5552757Z",
+  "recoveryAlert": null,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "controllerK6StartedAt": "2026-12-20T14:39:32.0487553Z",
+  "remoteTransferError": null,
+  "controllerStartedAt": "2026-12-20T17:39:15.9797822+03:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "profile": "capacity",
+  "controllerCompletedAt": "2026-12-20T17:42:38.6778669+03:00",
+  "sshExitCode": 0,
+  "workerExitCode": 0,
+  "baseUrl": "http://192.168.1.48:8080",
+  "k6StartedAt": "2026-12-20T14:39:32.8315934+00:00",
+  "mode": "load",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "safetyStop": null,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "completedAt": "2026-12-20T17:43:36.5293601+03:00",
+  "exitCode": 0,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "generatorK6ExitCode": 0,
+  "evidence": "backend",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "resultStatus": "completed-review-required",
+  "generatorSafetyStop": null,
+  "grpcUrl": "192.168.1.48:9091"
+}

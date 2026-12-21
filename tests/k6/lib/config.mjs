@@ -97,11 +97,18 @@ export function config(env) {
 
 export function k6Scenario(c) {
   if (c.profile === 'arrival-rate') {
+    // The rate climbs from 1/s to the target during the first part of the warmup, then stays constant through the
+    // whole measurement window. Starting at the full rate made every VU run its first, cold response inspection at
+    // once; k6 stalled ~2 s and dropped 50 warmup iterations (run 68a6da71).
+    const ramp = Math.min(10, c.warmup);
     return {
-      executor: 'constant-arrival-rate',
-      rate: c.arrivalRate,
+      executor: 'ramping-arrival-rate',
+      startRate: 1,
       timeUnit: '1s',
-      duration: `${c.warmup + c.seconds}s`,
+      stages: [
+        ...(ramp > 0 ? [{ duration: `${ramp}s`, target: c.arrivalRate }] : []),
+        { duration: `${c.warmup - ramp + c.seconds}s`, target: c.arrivalRate },
+      ],
       preAllocatedVUs: c.preAllocatedVUs,
       maxVUs: c.maxVUs,
       gracefulStop: '15s',
@@ -110,7 +117,9 @@ export function k6Scenario(c) {
   const stages = [{ duration: `${c.warmup}s`, target: c.vus }, ...(c.stages
     ? c.stages.map(stage => ({ duration: `${stage.seconds}s`, target: stage.target }))
     : [{ duration: `${c.seconds}s`, target: c.vus }])];
-  return { executor: 'ramping-vus', startVUs: c.vus, stages, gracefulRampDown: '0s', gracefulStop: '15s' };
+  // Stages that lower the VU target (spike) must let in-flight requests finish: with 0s, k6 cut 450 VUs mid-iteration
+  // at 500->50 and 9 measured operations stayed incomplete (run 5fa46528). 30s equals the request timeout.
+  return { executor: 'ramping-vus', startVUs: c.vus, stages, gracefulRampDown: c.stages ? '30s' : '0s', gracefulStop: '15s' };
 }
 
 export { getS8Phase };

@@ -1,0 +1,61 @@
+{
+  "generatorSafetyStop": null,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "startedAt": "2026-12-20T21:26:56.8106593+03:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerStartedAt": "2026-12-20T21:27:16.5137141+03:00",
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "exitCode": 0,
+  "mode": "load",
+  "generatorK6ExitCode": 0,
+  "workerExitCode": 0,
+  "k6StartedAt": "2026-12-20T18:27:33.3992610+00:00",
+  "protocol": "grpc",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "grpcUrl": "192.168.1.48:9091",
+  "baseUrl": "http://192.168.1.48:8080",
+  "evidence": "backend",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "k6EndedAt": "2026-12-20T18:30:04.5179526Z",
+  "managementUrl": "http://127.0.0.1:8081",
+  "recoveryAlert": null,
+  "sshExitCode": 0,
+  "generatorRunSha256": "0ddb542760a29cec89640a1c253ec7a4333551f819c4b2dab5f6c9bf81e0dd2d",
+  "controllerK6StartedAt": "2026-12-20T18:27:32.5535907Z",
+  "resultStatus": "completed-review-required",
+  "controllerCompletedAt": "2026-12-20T21:30:40.0888216+03:00",
+  "controllerSafetyStop": null,
+  "remoteTransferError": null,
+  "safetyStop": null,
+  "resourceMonitorSamples": 33,
+  "completedAt": "2026-12-20T21:31:36.2584065+03:00",
+  "runId": "56777d9afb054646b67aa2a4bc5036a1",
+  "profile": "spike",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)"
+}

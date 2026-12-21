@@ -1,0 +1,89 @@
+{
+    "metrics": {
+        "qa_timeout_rate": {
+            "passes": 0,
+            "fails": 23997,
+            "value": 0
+        },
+        "qa_successes": {
+            "count": 23997,
+            "rate": 159.97359806990337
+        },
+        "grpc_req_duration": {
+            "p(95)": 6.526034999999996,
+            "p(99)": 9.358981999999976,
+            "avg": 4.7544886387145855,
+            "min": 0.3595,
+            "med": 4.22115,
+            "max": 351.0036,
+            "p(90)": 5.72318
+        },
+        "qa_failure_rate": {
+            "passes": 0,
+            "fails": 23997,
+            "value": 0
+        },
+        "data_received": {
+            "count": 16537848,
+            "rate": 110247.90802571802
+        },
+        "iteration_duration": {
+            "min": 0.3657,
+            "med": 4.41725,
+            "max": 492.8849,
+            "p(90)": 6.5353,
+            "p(95)": 7.2339899999999995,
+            "p(99)": 10.290859999999993,
+            "avg": 5.164897251913659
+        },
+        "iterations": {
+            "count": 29002,
+            "rate": 193.3389295004933
+        },
+        "qa_operations": {
+            "count": 23997,
+            "rate": 159.97359806990337,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "qa_started": {
+            "count": 23997,
+            "rate": 159.97359806990337
+        },
+        "qa_operation_ms": {
+            "p(99)": 8,
+            "avg": 4.673334166770847,
+            "min": 0,
+            "med": 4,
+            "max": 274,
+            "p(90)": 6,
+            "p(95)": 6
+        },
+        "dropped_iterations": {
+            "count": 3,
+            "rate": 0.019999199658695257
+        },
+        "data_sent": {
+            "count": 1898785,
+            "rate": 12658.06010797856
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 3
+        },
+        "vus_max": {
+            "value": 52,
+            "min": 50,
+            "max": 52
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    }
+}

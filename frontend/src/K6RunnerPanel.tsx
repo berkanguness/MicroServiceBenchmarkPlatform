@@ -107,11 +107,11 @@ export default function K6RunnerPanel({ demoActive, onActive }: {
     };
 
     const busy = sending || demoActive || !status || status.job?.state === 'running';
-    return <section aria-labelledby="k6-runner-heading" style={{ marginTop: 20, padding: 16, border: '1px solid #525654', borderRadius: 12 }}>
+    return <section aria-labelledby="k6-runner-heading" style={{ minWidth: 0, maxWidth: '100%', marginTop: 20, padding: 16, border: '1px solid #525654', borderRadius: 12 }}>
         <h2 id="k6-runner-heading">Gerçek k6 deneyleri</h2>
         <p>Tarayıcı demosundan ayrıdır. Pilot sonuçları resmî karşılaştırma değildir.</p>
         {!status && <p role="status">Yerel k6 koşucusu bağlı değil (127.0.0.1:5180).</p>}
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy} style={{ minWidth: 0 }}>
             <legend>Güvenli S1 pilotu</legend>
             <label> Protokol <select value={protocol} onChange={e => setProtocol(e.target.value)}>
                 <option value="rest">REST</option><option value="graphql">GraphQL</option><option value="grpc">gRPC</option>
@@ -124,7 +124,7 @@ export default function K6RunnerPanel({ demoActive, onActive }: {
             </select></label>{' '}
             <button onClick={() => void start({ mode: 'pilot', protocol, concurrency, durationSeconds }, `${durationSeconds} saniyelik güvenli S1 pilotu başlatılsın mı?`)}>k6 pilotunu başlat</button>
         </fieldset>
-        {status?.official && <fieldset disabled={busy}>
+        {status?.official && <fieldset disabled={busy} style={{ minWidth: 0 }}>
             <legend>Onaylı resmî kampanya</legend>
             <label> Kapsam <select value={tier} onChange={e => setTier(e.target.value)}>
                 <option value="core">Zorunlu</option><option value="recommended">Önerilen</option><option value="full">Tam</option>
@@ -138,8 +138,8 @@ export default function K6RunnerPanel({ demoActive, onActive }: {
         <p role="status">{status?.job ? `${status.job.state === 'running' ? 'Çalışıyor' : status.job.state === 'completed' ? 'Tamamlandı' : 'Başarısız / incele'} — ${status.job.message || status.job.mode}` : 'Beklemede'}</p>
         {error && <p role="alert">{error}</p>}
         {status?.job && <K6MetricCharts job={status.job} />}
-        {!!status?.job?.runs?.length && <table><thead><tr><th>Koşu ID</th><th>Durum</th><th>Başarılı/toplam</th><th>p95 (ms)</th><th>Başarılı istek/sn</th></tr></thead>
-            <tbody>{status.job.runs.map(r => <tr key={r.id}><td>{r.id}</td><td>{r.state}</td><td>{r.successful ?? '—'}/{r.total ?? '—'}</td><td>{r.p95Ms?.toFixed(2) ?? '—'}</td><td>{r.rps?.toFixed(2) ?? '—'}</td></tr>)}</tbody></table>}
+        {!!status?.job?.runs?.length && <div role="region" aria-label="k6 koşu sonuçları" tabIndex={0} style={{ overflowX: 'auto', maxWidth: '100%' }}><table><thead><tr><th>Koşu ID</th><th>Durum</th><th>Başarılı/toplam</th><th>p95 (ms)</th><th>Başarılı istek/sn</th></tr></thead>
+            <tbody>{status.job.runs.map(r => <tr key={r.id}><td>{r.id}</td><td>{r.state}</td><td>{r.successful ?? '—'}/{r.total ?? '—'}</td><td>{r.p95Ms?.toFixed(2) ?? '—'}</td><td>{r.rps?.toFixed(2) ?? '—'}</td></tr>)}</tbody></table></div>}
         <p>Kanıtlar tests/k6/results altında saklanır. Haricî senaryolar ayrı kanıt ister.</p>
     </section>;
 }

@@ -1,0 +1,61 @@
+{
+  "recoveryAlert": null,
+  "k6EndedAt": "2026-12-20T14:18:42.9892458Z",
+  "exitCode": 0,
+  "grpcUrl": "192.168.1.48:9091",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "generatorRunSha256": "375fd98cdc3ac1792e7d9b4e418e43b1002e0bb69cee5cc8ca6845dc62b742a8",
+  "k6StartedAt": "2026-12-20T14:16:12.1452800+00:00",
+  "generatorSafetyStop": null,
+  "evidence": "backend",
+  "controllerStartedAt": "2026-12-20T17:15:55.3994619+03:00",
+  "startedAt": "2026-12-20T17:15:35.0315497+03:00",
+  "protocol": "rest",
+  "sshExitCode": 0,
+  "profile": "capacity",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerK6StartedAt": "2026-12-20T14:16:11.3902121Z",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "baseUrl": "http://192.168.1.48:8080",
+  "resourceMonitorSamples": 33,
+  "runId": "36c331f77a604a7cbeb42a4cc53033f3",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "remoteTransferError": null,
+  "mode": "load",
+  "resultStatus": "completed-review-required",
+  "controllerCompletedAt": "2026-12-20T17:19:17.8959281+03:00",
+  "workerExitCode": 0,
+  "generatorK6ExitCode": 0,
+  "managementUrl": "http://127.0.0.1:8081",
+  "controllerSafetyStop": null,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "completedAt": "2026-12-20T17:20:12.5384530+03:00",
+  "safetyStop": null
+}

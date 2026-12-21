@@ -1,0 +1,221 @@
+|Run|Metric|Value|
+|---|---|---:|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|attempts|47230|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|attempts|47200|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|attempts|47083|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|attempts|47085|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|attempts|47176|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|attempts|46963|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|attempts|46850|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|attempts|47250|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|attempts|47063|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|successes|47230|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|successes|47200|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|successes|47083|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|successes|47085|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|successes|47176|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|successes|46963|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|successes|46850|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|successes|47250|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|successes|47063|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|meanMs|7.2702943044675|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|meanMs|8.238919491525424|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|meanMs|8.922286175477348|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|meanMs|8.918084315599447|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|meanMs|7.6463244022384265|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|meanMs|9.821966228733258|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|meanMs|11.054813233724653|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|meanMs|7.403957671957672|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|meanMs|8.518262754180567|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|medianMs|7|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|medianMs|8|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|medianMs|7|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|medianMs|8|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|medianMs|7|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|medianMs|7|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|medianMs|7|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|medianMs|7|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|medianMs|8|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|p90Ms|10|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|p90Ms|11|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|p90Ms|12|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|p90Ms|13|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|p90Ms|10|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|p90Ms|13|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|p90Ms|13|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|p90Ms|10|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|p90Ms|12|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|p95Ms|12|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|p95Ms|14|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|p95Ms|17|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|p95Ms|17|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|p95Ms|12|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|p95Ms|19|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|p95Ms|29|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|p95Ms|12|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|p95Ms|15|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|p99Ms|16|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|p99Ms|20|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|p99Ms|49|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|p99Ms|29|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|p99Ms|20|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|p99Ms|63|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|p99Ms|94|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|p99Ms|20|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|p99Ms|30|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|totalRps|393.5833333333333|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|totalRps|393.3333333333333|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|totalRps|392.35833333333335|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|totalRps|392.375|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|totalRps|393.1333333333333|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|totalRps|391.35833333333335|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|totalRps|390.4166666666667|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|totalRps|393.75|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|totalRps|392.19166666666666|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|successfulRps|393.5833333333333|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|successfulRps|393.3333333333333|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|successfulRps|392.35833333333335|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|successfulRps|392.375|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|successfulRps|393.1333333333333|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|successfulRps|391.35833333333335|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|successfulRps|390.4166666666667|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|successfulRps|393.75|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|successfulRps|392.19166666666666|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|errorRate|0|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|errorRate|0|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|errorRate|0|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|errorRate|0|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|errorRate|0|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|errorRate|0|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|errorRate|0|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|errorRate|0|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|errorRate|0|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|timeoutRate|0|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|timeoutRate|0|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|timeoutRate|0|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|timeoutRate|0|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|timeoutRate|0|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|timeoutRate|0|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|timeoutRate|0|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|timeoutRate|0|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|timeoutRate|0|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|Estimated CPU core-s / success|0.0007161463183494185|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|Estimated CPU core-s / success|0.0010169078249386313|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|Estimated CPU core-s / success|0.0008032680080668552|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|Estimated CPU core-s / success|0.0010106824462100344|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|Estimated CPU core-s / success|0.0008159759538029741|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|Estimated CPU core-s / success|0.0007069909004359974|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|Estimated CPU core-s / success|0.0008387550886406965|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|Estimated CPU core-s / success|0.0007156307799331725|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|Estimated CPU core-s / success|0.0010172748232349673|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|Estimated RAM MiB-s / success|2.1094024798565827|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|Estimated RAM MiB-s / success|2.1146922163489767|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|Estimated RAM MiB-s / success|2.115824191558438|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|Estimated RAM MiB-s / success|2.1215007290235133|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|Estimated RAM MiB-s / success|2.1131601288554074|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|Estimated RAM MiB-s / success|2.128424362381553|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|Estimated RAM MiB-s / success|2.1285591765215353|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|Estimated RAM MiB-s / success|2.1154510833957825|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|Estimated RAM MiB-s / success|2.1330919825337595|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|dbCpuPct|29.71|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|dbCpuPct|26.33|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|dbCpuPct|27.1|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|dbCpuPct|27.45|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|dbCpuPct|27.05|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|dbCpuPct|27.12|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|dbCpuPct|33.43|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|dbCpuPct|27.1|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|dbCpuPct|25.88|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|dbMiB|96.16|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|dbMiB|94.83|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|dbMiB|96.18|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|dbMiB|95.59|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|dbMiB|96.21|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|dbMiB|96.04|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|dbMiB|96.57|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|dbMiB|96.65|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|dbMiB|96.24|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|jvmThreads|274|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|jvmThreads|279|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|jvmThreads|245|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|jvmThreads|276|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|jvmThreads|246|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|jvmThreads|285|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|jvmThreads|246|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|jvmThreads|275|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|jvmThreads|290|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|jvmHeapMiB|330.18714904785156|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|jvmHeapMiB|346.07181549072266|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|jvmHeapMiB|337.89249420166016|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|jvmHeapMiB|346.0745086669922|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|jvmHeapMiB|349.8191223144531|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|jvmHeapMiB|327.86126708984375|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|jvmHeapMiB|357.91748046875|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|jvmHeapMiB|341.9273986816406|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|jvmHeapMiB|350.0177459716797|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|Estimated successes / CPU core-s|1396.362690664682|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|Estimated successes / CPU core-s|983.3732964542271|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|Estimated successes / CPU core-s|1244.9145116666602|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|Estimated successes / CPU core-s|989.4304623078272|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|Estimated successes / CPU core-s|1225.5263103518616|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|Estimated successes / CPU core-s|1414.4453618615255|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|Estimated successes / CPU core-s|1192.2431393180818|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|Estimated successes / CPU core-s|1397.3686264492183|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|Estimated successes / CPU core-s|983.0185286803494|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|Estimated Docker RX+TX bytes / success (not payload)|4234.596654668723|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|Estimated Docker RX+TX bytes / success (not payload)|4237.288135593301|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|Estimated Docker RX+TX bytes / success (not payload)|2123.9088418325086|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|Estimated Docker RX+TX bytes / success (not payload)|4247.637251778698|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|Estimated Docker RX+TX bytes / success (not payload)|2119.7218924877056|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|Estimated Docker RX+TX bytes / success (not payload)|4258.671720290279|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|Estimated Docker RX+TX bytes / success (not payload)|2134.4717182497334|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|Estimated Docker RX+TX bytes / success (not payload)|4232.804232804233|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|Estimated Docker RX+TX bytes / success (not payload)|4249.62284597242|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|hikariPendingMax|0|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|hikariPendingMax|0|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|hikariPendingMax|0|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|hikariPendingMax|0|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|hikariPendingMax|0|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|hikariPendingMax|0|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|hikariPendingMax|0|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|hikariPendingMax|0|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|hikariPendingMax|0|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|peakCpuPct|32.74|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|peakCpuPct|44.42|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|peakCpuPct|34.08|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|peakCpuPct|46.16|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|peakCpuPct|36.73|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|peakCpuPct|30.39|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|peakCpuPct|39.16|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|peakCpuPct|33.04|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|peakCpuPct|44|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|peakMiB|830.7|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|peakMiB|832.7|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|peakMiB|830.5|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|peakMiB|833.1|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|peakMiB|831.3|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|peakMiB|833.7|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|peakMiB|831.7|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|peakMiB|833.4|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|peakMiB|838.2|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|httpBytes|1341|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|httpBytes|1393|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|httpBytes|1393|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|httpBytes|1341|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|httpBytes|1341|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|httpBytes|1393|
+|rest 200VU 9f43db558bd24927a44977f68e0a677c|hikariActiveMax|0|
+|graphql 200VU 5883e2db61ba4af381600c78d5d57312|hikariActiveMax|11|
+|grpc 200VU 27a62ffa2ae34d6ea482e1dbb58b9a56|hikariActiveMax|0|
+|graphql 200VU 764c7c5492654ed2a6e62303a9d8f143|hikariActiveMax|1|
+|grpc 200VU 8dc68ccf65574bb78358fcc332389699|hikariActiveMax|3|
+|rest 200VU 332baa0a216a485d93e800b93d6f44dd|hikariActiveMax|0|
+|grpc 200VU 814b26fb8a6b42fb910ce2baa76a7565|hikariActiveMax|0|
+|rest 200VU fe9d3d64f03e4f4882c7c3f8b8ae8c62|hikariActiveMax|0|
+|graphql 200VU 0355591ba8f2443e8e8b31269440e6e4|hikariActiveMax|11|
+|rest repeats|p95CvPct|28.196175937167773|
+|graphql repeats|p95CvPct|9.962121075990957|
+|grpc repeats|p95CvPct|45.190835938210896|
+|rest repeats|rpsSd|1.3353197009344493|
+|graphql repeats|rpsSd|0.6131091075638709|
+|grpc repeats|rpsSd|1.3994625291054912|

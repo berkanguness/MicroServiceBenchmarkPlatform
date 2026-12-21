@@ -1,0 +1,61 @@
+{
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "resourceMonitorSamples": 33,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "workerExitCode": 0,
+  "recoveryAlert": null,
+  "safetyStop": null,
+  "generatorRunSha256": "2f89b70c2297bb532d1aac44ba706e34498ec9172db38e406d2ae60684a82ad5",
+  "environmentRecordSha256": "714aeb2c8c3ce5aa283eb7199ed5114fd76bff1089c33c98b9e30ecb243a713a",
+  "sshExitCode": 0,
+  "profile": "capacity",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "resultStatus": "completed-review-required",
+  "grpcUrl": "192.168.1.48:9091",
+  "remoteTransferError": null,
+  "evidence": "backend",
+  "controllerCompletedAt": "2026-12-20T14:29:41.1644478+03:00",
+  "generatorK6ExitCode": 0,
+  "baseUrl": "http://192.168.1.48:8080",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "exitCode": 0,
+  "runId": "95b88e57cca74469be7d54be366c317c",
+  "k6StartedAt": "2026-12-20T11:26:34.0682367+00:00",
+  "startedAt": "2026-12-20T14:25:50.4869037+03:00",
+  "controllerStartedAt": "2026-12-20T14:26:17.2036943+03:00",
+  "managementUrl": "http://127.0.0.1:8081",
+  "mode": "load",
+  "completedAt": "2026-12-20T14:30:41.2064399+03:00",
+  "controllerSafetyStop": null,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "generatorSafetyStop": null,
+  "controllerK6StartedAt": "2026-12-20T11:26:33.2614403Z",
+  "protocol": "graphql",
+  "k6EndedAt": "2026-12-20T11:29:04.6882206Z"
+}

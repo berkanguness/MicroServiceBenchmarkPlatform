@@ -25,7 +25,7 @@ const mapReport = value => value && ({
   items: Array.isArray(value.items) ? value.items.map(mapItem) : [],
 });
 
-function grpcStatus(response) {
+export function grpcStatus(response) {
   const status = response?.status;
   // k6 exposes a Go enum whose JSON representation is the numeric wire code.
   if (status && typeof status === 'object') {

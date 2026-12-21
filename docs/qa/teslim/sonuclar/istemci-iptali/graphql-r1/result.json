@@ -1,0 +1,21 @@
+{
+  "protocol": "graphql",
+  "baselineMedianMs": 10.4484,
+  "clientTimeoutMs": 5,
+  "cancelled": 600,
+  "completedDespiteTimeout": 0,
+  "otherErrors": 0,
+  "afterOk": 101,
+  "afterErrors": 0,
+  "serverClientAborted": 0.0,
+  "maxActive": null,
+  "maxPending": null,
+  "releasedSeconds": 0.5,
+  "leakedConnections": 0.0,
+  "healthyAfter": true,
+  "k6Exit": 0,
+  "pass": false,
+  "repetition": 1,
+  "serverCancelled": false,
+  "sourceRulePass": false
+}

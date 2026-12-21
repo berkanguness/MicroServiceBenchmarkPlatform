@@ -1,0 +1,85 @@
+{
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {},
+        "name": ""
+    },
+    "metrics": {
+        "qa_timeout_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "qa_successes": {
+            "count": 24000,
+            "rate": 159.99826764542345
+        },
+        "qa_failure_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "grpc_req_duration": {
+            "max": 256.6428,
+            "p(90)": 5.671590000000001,
+            "p(95)": 6.680949999999998,
+            "p(99)": 9.847619000000016,
+            "avg": 4.596966287408618,
+            "min": 0.4179,
+            "med": 4.05365
+        },
+        "qa_operations": {
+            "count": 24000,
+            "rate": 159.99826764542345,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "data_sent": {
+            "count": 1898768,
+            "rate": 12658.31627752356
+        },
+        "data_received": {
+            "count": 16538730,
+            "rate": 110257.00621064143
+        },
+        "iteration_duration": {
+            "med": 4.2185500000000005,
+            "max": 281.7816,
+            "p(90)": 6.3345,
+            "p(95)": 7.164185,
+            "p(99)": 10.792282000000023,
+            "avg": 4.954853933940146,
+            "min": 0.5056
+        },
+        "iterations": {
+            "count": 29004,
+            "rate": 193.35790644949427
+        },
+        "vus_max": {
+            "min": 50,
+            "max": 50,
+            "value": 50
+        },
+        "qa_operation_ms": {
+            "p(95)": 6,
+            "p(99)": 8,
+            "avg": 4.406958333333334,
+            "min": 0,
+            "med": 4,
+            "max": 257,
+            "p(90)": 5
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 3
+        },
+        "qa_started": {
+            "count": 24000,
+            "rate": 159.99826764542345
+        }
+    }
+}

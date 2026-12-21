@@ -246,3 +246,12 @@ S4 düşük basamaktaki tüm tekrarlar önce tamamlanır. S10 ikinci tekrarda mo
 ## 16 Aralık 2026 • yerel doğrulama
 
 Önceki 18 satırlık tablonun güncellemesi. S1 için üç kısa yük, S1 ve S2 için BFF eşdeğerliği, ortak smoke doğrulandı. S11 için bu işlevsel kanıt, eşlenmiş gecikme ölçümü sağlamaz. Diğer senaryoların kabul durumu aynı. Toplam kapsam ve tekrarlar değişmedi.
+
+## 20 Aralık 2026 eki: iki makine kalan ölçümler
+
+Ayrıntı: [denetim yanıtı ve teslim planı](teslim/DENETIM-YANITI-20-ARALIK.md).
+
+- S1 ve S4 merdiveni: üç protokolde eşit 0,5 s düşünme süresi (ekip onayı 20 Aralık). 200 VU, 120 s ve ölçüm dışı ısınma korunur.
+- S2 gRPC 50 VU kapalı model üretici CPU'su nedeniyle ölçülemez; S2 üç protokol karşılaştırması S9 sabit 50 istek/s ile yapılır (ekip onayı 20 Aralık).
+- **S2 GraphQL 50 VU tekrarları:** S2b karşılaştırması için S2 GraphQL 50 VU düşünme 0 üç tekrar, protokol süzgeçli tek kampanyada koşulur (~12 dk). `2b1c8317` ek kanıt olarak kalır. Başarısız gRPC satırı yeniden koşulmaz.
+- RPS kapasitesi revize tasarımda ölçülmez; karşılanmayan gereksinim olarak raporlanır (seçenekler belgede).

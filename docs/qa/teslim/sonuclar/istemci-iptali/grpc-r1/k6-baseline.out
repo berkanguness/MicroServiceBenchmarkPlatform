@@ -1,0 +1,23 @@
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    baseline_ms..........: min=12ms    med=14ms   p(95)=18.5ms  max=241ms   
+    baseline_ok..........: 51     5.093474/s
+
+    EXECUTION
+    iteration_duration...: min=12.01ms med=13.7ms p(95)=18.4ms  max=241.27ms
+    iterations...........: 51     5.093474/s
+    vus..................: 0      min=0      max=0 
+    vus_max..............: 20     min=20     max=20
+
+    NETWORK
+    data_received........: 2.3 MB 231 kB/s
+    data_sent............: 8.8 kB 878 B/s
+
+    GRPC
+    grpc_req_duration....: min=7.84ms  med=9.49ms p(95)=11.55ms max=113.24ms
+
+
+

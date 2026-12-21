@@ -1,0 +1,5 @@
+# Monitoring-OFF arm (PROTOKOL.md): same image and limits, only the Spring profile list changes.
+services:
+  lab-result-service:
+    environment:
+      SPRING_PROFILES_ACTIVE: bench,bench-nomon,seed

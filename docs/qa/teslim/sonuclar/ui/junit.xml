@@ -1,0 +1,26 @@
+<testsuites id="" name="" tests="11" failures="0" skipped="0" errors="0" time="20.867559">
+<testsuite name="ym491-ui.spec.js" timestamp="2026-12-20T16:28:36.473Z" hostname="" tests="11" failures="0" skipped="0" time="17.552" errors="0">
+<testcase name="T01 API verisi PostgreSQL ile tutarlı ve yalnızca okuma yapar" classname="ym491-ui.spec.js" time="0.746">
+</testcase>
+<testcase name="T02 ana sayfa ve laboratuvar kayıt listesi kullanılabilir" classname="ym491-ui.spec.js" time="2.635">
+</testcase>
+<testcase name="T03 hasta araması ve durum filtresi eşleşen kayıtları gösterir" classname="ym491-ui.spec.js" time="0.694">
+</testcase>
+<testcase name="T04 performans ekranı seçilen küçük iş yükünü gösterir ve tamamlar" classname="ym491-ui.spec.js" time="10.164">
+</testcase>
+<testcase name="T05 UI performans ekranı üç protokol için seçim ve yük ayarı sunar" classname="ym491-ui.spec.js" time="0.446">
+</testcase>
+<testcase name="T06 laboratuvar ekranı ilk hastayı API ile aynı gösterir" classname="ym491-ui.spec.js" time="0.452">
+</testcase>
+<testcase name="T07 geçersiz arama hastayı yanlış eşleştirmez ve temizlenebilir" classname="ym491-ui.spec.js" time="0.527">
+</testcase>
+<testcase name="T08 mobil, tablet ve masaüstünde yatay taşma olmaz" classname="ym491-ui.spec.js" time="0.492">
+</testcase>
+<testcase name="T09 temel erişilebilirlik: Türkçe dil, ana içerik ve adlandırılmış etkileşimler" classname="ym491-ui.spec.js" time="0.457">
+</testcase>
+<testcase name="Negatif kontrol: yanlış UI beklentisini Playwright yakalar" classname="ym491-ui.spec.js" time="0.508">
+</testcase>
+<testcase name="T10 tarayıcı konsolunda beklenmeyen hata veya HTTP 5xx yok" classname="ym491-ui.spec.js" time="0.431">
+</testcase>
+</testsuite>
+</testsuites>

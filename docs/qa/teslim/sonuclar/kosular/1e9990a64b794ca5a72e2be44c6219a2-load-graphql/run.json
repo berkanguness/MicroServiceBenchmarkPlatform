@@ -1,0 +1,61 @@
+{
+  "baseUrl": "http://192.168.1.48:8080",
+  "safetyStop": null,
+  "workerExitCode": 0,
+  "sshExitCode": 0,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "mode": "load",
+  "controllerSafetyStop": null,
+  "k6EndedAt": "2026-12-20T19:36:56.1034398Z",
+  "completedAt": "2026-12-20T22:38:57.5972063+03:00",
+  "k6StartedAt": "2026-12-20T19:34:24.9311252+00:00",
+  "runId": "1e9990a64b794ca5a72e2be44c6219a2",
+  "resultStatus": "completed-review-required",
+  "controllerCompletedAt": "2026-12-20T22:37:36.5117947+03:00",
+  "managementUrl": "http://127.0.0.1:8081",
+  "generatorRunSha256": "84f1174d890cfabb06caf8ccf3c71ccd84ed6c3641d4e78abf7a90e1de0d8459",
+  "controllerK6StartedAt": "2026-12-20T19:34:23.9167775Z",
+  "startedAt": "2026-12-20T22:33:46.5325866+03:00",
+  "generatorK6ExitCode": 0,
+  "exitCode": 0,
+  "resourceMonitorSamples": 34,
+  "controllerStartedAt": "2026-12-20T22:34:07.8877172+03:00",
+  "grpcUrl": "192.168.1.48:9091",
+  "profile": "high",
+  "environmentRecordSha256": "2cb9171a8cab19ee6cb272196a39171d8d66b7db60ca065e6408d3f1a6a8b0ef",
+  "evidence": "backend",
+  "generatorSafetyStop": null,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "protocol": "graphql",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "recoveryAlert": null,
+  "remoteTransferError": null
+}

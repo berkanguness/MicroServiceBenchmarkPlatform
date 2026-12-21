@@ -1,0 +1,53 @@
+{
+  "runId": "7b0a2382304f4bfcb612716d00480bd5",
+  "mode": "load",
+  "protocol": "rest",
+  "exitCode": 0,
+  "k6ExitCode": 0,
+  "startedAt": "2026-12-20T19:28:54.8724539+00:00",
+  "k6StartedAt": "2026-12-20T19:29:10.8749787+00:00",
+  "controllerK6StartedAt": "2026-12-20T19:29:09.9072394Z",
+  "k6EndedAt": "2026-12-20T19:31:42.0124201Z",
+  "completedAt": "2026-12-20T19:32:15.7618878+00:00",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "k6ProcessId": 13956,
+  "k6ProcessTerminated": true,
+  "hostName": "LAPTOP-1UNLKOVI",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "safetyStop": null,
+  "recoveryAlert": null,
+  "workerError": null,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "resourceMonitorSamples": 36,
+  "rawSha256": "cfee757f9c57ae47969de307783b8f4d64e2ba91d1d504b2d0731edfc7776f9c",
+  "summarySha256": "b1814d4ce6796a882f1529272354bcd4be871e0b7ded11f6e7e36238413b6310",
+  "generatorTelemetrySha256": "cc28576e23eda32c9a0f3f2dc355cc95918f9e7bce5bda3bda16746bd3ed1b49",
+  "stdoutSha256": "4db0dbdae6ed74577abb223a6dc601c8372749c1742be6cc9cb22c4bc292b15f",
+  "stderrSha256": "fb26a31fb617197bf54d6dab25aafbf4d8b6876015d719035ca30a06c4ea32b6"
+}

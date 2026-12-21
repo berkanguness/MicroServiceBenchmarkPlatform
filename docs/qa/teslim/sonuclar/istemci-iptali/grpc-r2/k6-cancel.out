@@ -1,0 +1,24 @@
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    after_ok.............: 100   1.666658/s
+    cancel_ok............: 585   9.74995/s
+    cancel_timeout.......: 15    0.249999/s
+
+    EXECUTION
+    iteration_duration...: med=10.31ms max=15.81ms
+    iterations...........: 700   11.666607/s
+    vus..................: 0     min=0       max=0 
+    vus_max..............: 40    min=40      max=40
+
+    NETWORK
+    data_received........: 32 MB 526 kB/s
+    data_sent............: 71 kB 1.2 kB/s
+
+    GRPC
+    grpc_req_duration....: med=7.01ms  max=9.48ms 
+
+
+

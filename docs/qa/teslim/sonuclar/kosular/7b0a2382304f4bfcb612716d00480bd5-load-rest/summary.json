@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 2,
+  "evidence": "backend",
+  "status": "completed",
+  "thresholdsPassed": true,
+  "startedOperations": 117264,
+  "incompleteOperations": 0,
+  "runId": "7b0a2382304f4bfcb612716d00480bd5",
+  "gitSha": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+  "datasetChecksum": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "environmentRecordSha256": "2cb9171a8cab19ee6cb272196a39171d8d66b7db60ca065e6408d3f1a6a8b0ef",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "config": {
+    "pilot": false,
+    "scenario": "S1",
+    "protocol": "rest",
+    "profile": "high",
+    "warmup": 30,
+    "vus": 500,
+    "seconds": 120,
+    "pause": 0.5,
+    "mix": null,
+    "official": true,
+    "baseUrl": "http://192.168.1.48:8080",
+    "grpcUrl": "192.168.1.48:9091",
+    "timeout": "30s"
+  },
+  "measurementBoundary": "Requests started inside measurement window; completion may extend into graceful stop. Interrupted iterations must be reviewed. Raw built-in HTTP metrics include warmup; use qa_* for measurement.",
+  "totalOperations": 117264,
+  "successfulOperations": 117264,
+  "totalRps": 977.2,
+  "successfulRps": 977.2,
+  "targetIterationsPerSecond": null,
+  "scheduledMeasurementIterations": null,
+  "actualMeasurementIterationRate": 977.2,
+  "arrivalRateAttainmentPercent": null,
+  "droppedIterations": null,
+  "droppedIterationsScope": "whole-run",
+  "measurementStartDeficit": null,
+  "measurementDroppedIterations": null,
+  "averageHttpResponseBodyBytes": 1341,
+  "phaseMetrics": null,
+  "cpu": null,
+  "ramMiB": null,
+  "networkBytes": null,
+  "serializationMs": null,
+  "data": {
+    "metrics": {
+      "qa_operation_ms": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "p(95)": 23,
+          "p(99)": 62,
+          "avg": 10.593583708555055,
+          "min": 0,
+          "med": 8,
+          "max": 425,
+          "p(90)": 16
+        }
+      },
+      "data_sent": {
+        "type": "counter",
+        "contains": "data",
+        "values": {
+          "count": 14253610,
+          "rate": 94715.04292699015
+        }
+      },
+      "vus_max": {
+        "values": {
+          "value": 500,
+          "min": 500,
+          "max": 500
+        },
+        "type": "gauge",
+        "contains": "default"
+      },
+      "http_req_connecting": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "max": 7021.3226,
+          "p(90)": 0,
+          "p(95)": 0,
+          "p(99)": 0,
+          "avg": 3.5098937582033973,
+          "min": 0,
+          "med": 0
+        }
+      },
+      "iteration_duration": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "med": 509.1679,
+          "max": 7535.2227,
+          "p(90)": 520.4455,
+          "p(95)": 529.5564,
+          "p(99)": 582.9734260000014,
+          "avg": 516.0802124416828,
+          "min": 500.0714
+        }
+      },
+      "qa_failure_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 117264
+        }
+      },
+      "http_req_failed": {
+        "values": {
+          "rate": 0.0015118300703000982,
+          "passes": 220,
+          "fails": 145299
+        },
+        "type": "rate",
+        "contains": "default"
+      },
+      "http_req_waiting": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "avg": 10.950963826029536,
+          "min": 0,
+          "med": 7.969,
+          "max": 293.8604,
+          "p(90)": 18.3272,
+          "p(95)": 26.213760000000015,
+          "p(99)": 64.4505
+        }
+      },
+      "http_req_receiving": {
+        "contains": "time",
+        "values": {
+          "med": 0,
+          "max": 75.0049,
+          "p(90)": 0.5834,
+          "p(95)": 1.5118300000000018,
+          "p(99)": 4.382516000000027,
+          "avg": 0.24912376734309435,
+          "min": 0
+        },
+        "type": "trend"
+      },
+      "http_req_duration{expected_response:true}": {
+        "contains": "time",
+        "values": {
+          "avg": 11.234633007109451,
+          "min": 0,
+          "med": 8.1532,
+          "max": 293.8604,
+          "p(90)": 18.5546,
+          "p(95)": 26.5088,
+          "p(99)": 65.0112
+        },
+        "type": "trend"
+      },
+      "http_reqs": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 145519,
+          "rate": 966.971758852156
+        }
+      },
+      "http_req_duration": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "min": 0,
+          "med": 8.1518,
+          "max": 293.8604,
+          "p(90)": 18.5452,
+          "p(95)": 26.5086,
+          "p(99)": 65.00036600000021,
+          "avg": 11.22796985548281
+        }
+      },
+      "iterations": {
+        "contains": "default",
+        "values": {
+          "count": 145519,
+          "rate": 966.971758852156
+        },
+        "type": "counter"
+      },
+      "data_received": {
+        "type": "counter",
+        "contains": "data",
+        "values": {
+          "count": 210538251,
+          "rate": 1399023.789849619
+        }
+      },
+      "vus": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "max": 500,
+          "value": 500,
+          "min": 500
+        }
+      },
+      "http_req_sending": {
+        "values": {
+          "avg": 0.02788226211010235,
+          "min": 0,
+          "med": 0,
+          "max": 79.6979,
+          "p(90)": 0,
+          "p(95)": 0,
+          "p(99)": 0.6488
+        },
+        "type": "trend",
+        "contains": "time"
+      },
+      "qa_started": {
+        "contains": "default",
+        "values": {
+          "count": 117264,
+          "rate": 779.2176714383635
+        },
+        "type": "counter"
+      },
+      "http_req_tls_handshaking": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "min": 0,
+          "med": 0,
+          "max": 0,
+          "p(90)": 0,
+          "p(95)": 0,
+          "p(99)": 0,
+          "avg": 0
+        }
+      },
+      "qa_successes": {
+        "values": {
+          "count": 117264,
+          "rate": 779.2176714383635
+        },
+        "type": "counter",
+        "contains": "default"
+      },
+      "qa_timeout_rate": {
+        "values": {
+          "passes": 0,
+          "fails": 117264,
+          "rate": 0
+        },
+        "type": "rate",
+        "contains": "default"
+      },
+      "qa_operations": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 117264,
+          "rate": 779.2176714383635
+        },
+        "thresholds": {
+          "count>0": {
+            "ok": true
+          }
+        }
+      },
+      "http_req_blocked": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "avg": 3.5173935204337523,
+          "min": 0,
+          "med": 0,
+          "max": 7026.461,
+          "p(90)": 0,
+          "p(95)": 0,
+          "p(99)": 0.5187
+        }
+      },
+      "qa_http_response_body_bytes": {
+        "contains": "default",
+        "values": {
+          "avg": 1341,
+          "min": 1341,
+          "med": 1341,
+          "max": 1341,
+          "p(90)": 1341,
+          "p(95)": 1341,
+          "p(99)": 1341
+        },
+        "type": "trend"
+      }
+    },
+    "root_group": {
+      "name": "",
+      "path": "",
+      "id": "d41d8cd98f00b204e9800998ecf8427e",
+      "groups": [],
+      "checks": []
+    },
+    "options": {
+      "summaryTrendStats": [
+        "avg",
+        "min",
+        "med",
+        "max",
+        "p(90)",
+        "p(95)",
+        "p(99)"
+      ],
+      "summaryTimeUnit": "",
+      "noColor": false
+    },
+    "state": {
+      "isStdOutTTY": false,
+      "isStdErrTTY": false,
+      "testRunDurationMs": 150489.4002
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "controllerCompletedAt": "2026-12-20T18:38:24.5836056+03:00",
+  "completedAt": "2026-12-20T18:39:29.2319955+03:00",
+  "exitCode": 0,
+  "resultStatus": "completed-review-required",
+  "runId": "9f43db558bd24927a44977f68e0a677c",
+  "mode": "load",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "controllerSafetyStop": null,
+  "remoteTransferError": null,
+  "resourceMonitorSamples": 33,
+  "generatorK6ExitCode": 0,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "generatorRunSha256": "6f4b8dfcd42bc203c75fc1ec0ab39bb3d6c1165cffe21c50f55959ed1d67833d",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerStartedAt": "2026-12-20T18:34:58.5943145+03:00",
+  "evidence": "backend",
+  "environmentRecordSha256": "b30256acf86c74a10655e5bba0d290ad42e1fb4e911aa81a5a73a2515ccc1aae",
+  "protocol": "rest",
+  "sshExitCode": 0,
+  "generatorSafetyStop": null,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "managementUrl": "http://127.0.0.1:8081",
+  "workerExitCode": 0,
+  "baseUrl": "http://192.168.1.48:8080",
+  "k6StartedAt": "2026-12-20T15:35:15.2058560+00:00",
+  "k6EndedAt": "2026-12-20T15:37:46.1944979Z",
+  "recoveryAlert": null,
+  "grpcUrl": "192.168.1.48:9091",
+  "startedAt": "2026-12-20T18:34:37.7986856+03:00",
+  "profile": "s1-200",
+  "controllerK6StartedAt": "2026-12-20T15:35:14.5959706Z",
+  "safetyStop": null
+}

@@ -1,17 +1,20 @@
 import { check } from 'k6';
+import { Counter } from 'k6/metrics';
 import { request } from './lib/client.mjs';
 import { decode, validate, expectedError, canonical, validateContentType, patientId } from './lib/contract.mjs';
 import { decodeGrpc, expectedGrpcError } from './lib/grpc-contract.mjs';
 import { connectGrpc, loadGrpcSchema, requestGrpc } from './lib/grpc-client.js';
 
+const completed = new Counter('qa_smoke_completed');
 const base = (__ENV.BASE_URL || 'http://127.0.0.1:8080').replace(/\/$/, '');
 const grpcAddress = __ENV.GRPC_URL || '127.0.0.1:9091';
 const mode = __ENV.PROTOCOL || 'rest';
 if (!['rest', 'graphql', 'grpc', 'both', 'all'].includes(mode)) throw new Error('PROTOCOL: rest, graphql, grpc, both veya all');
 if (mode === 'grpc' || mode === 'all') loadGrpcSchema();
-export const options = { vus: 1, iterations: 1, thresholds: { checks: ['rate==1'] }, discardResponseBodies: false };
+export const options = { vus: 1, iterations: 1, thresholds: { checks: ['rate==1'], qa_smoke_completed: ['count==1'] }, discardResponseBodies: false };
 
 export default function () {
+  completed.add(0); // An exception before the first check must fail the run.
   const protocols = mode === 'both' ? ['rest', 'graphql'] : mode === 'all' ? ['rest', 'graphql', 'grpc'] : [mode];
   if (protocols.includes('grpc')) connectGrpc(grpcAddress, __ENV.REQUEST_TIMEOUT || '10s');
   const responses = {};
@@ -66,6 +69,7 @@ export default function () {
       check(same, { [`${mode === 'all' ? 'REST/GraphQL/gRPC' : 'REST/GraphQL'} equivalent ${key}`]: v => v });
     }
   }
+  completed.add(1);
 }
 
 export function handleSummary(data) {

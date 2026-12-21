@@ -1,0 +1,61 @@
+{
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "controllerCompletedAt": "2026-12-20T21:40:11.4457610+03:00",
+  "evidence": "backend",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "generatorRunSha256": "1cdfc161b59480149f9e5ab1c43d02f6e1ed15b566f06745ed826eaf3fd4f8e9",
+  "baseUrl": "http://192.168.1.48:8080",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "resultStatus": "completed-review-required",
+  "recoveryAlert": null,
+  "k6StartedAt": "2026-12-20T18:37:04.0057563+00:00",
+  "profile": "spike",
+  "resourceMonitorSamples": 33,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "completedAt": "2026-12-20T21:41:18.6805185+03:00",
+  "k6EndedAt": "2026-12-20T18:39:35.2442879Z",
+  "controllerK6StartedAt": "2026-12-20T18:37:02.9773609Z",
+  "controllerStartedAt": "2026-12-20T21:36:46.9620579+03:00",
+  "sshExitCode": 0,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "safetyStop": null,
+  "runId": "1d1257faaef14de5ae7413c605864c5b",
+  "protocol": "graphql",
+  "generatorSafetyStop": null,
+  "managementUrl": "http://127.0.0.1:8081",
+  "grpcUrl": "192.168.1.48:9091",
+  "remoteTransferError": null,
+  "workerExitCode": 0,
+  "exitCode": 0,
+  "startedAt": "2026-12-20T21:36:26.7386614+03:00",
+  "mode": "load",
+  "generatorK6ExitCode": 0,
+  "controllerSafetyStop": null
+}

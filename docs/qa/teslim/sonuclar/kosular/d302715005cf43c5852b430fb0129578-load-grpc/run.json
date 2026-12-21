@@ -1,0 +1,61 @@
+{
+  "generatorK6ExitCode": 0,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "profile": "arrival-rate",
+  "workerExitCode": 0,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "sshExitCode": 0,
+  "generatorRunSha256": "3ca6a6c471bb2ce239f426888511f2e506093cd3e8cb18969b52a2288cc6d62a",
+  "mode": "load",
+  "evidence": "backend",
+  "controllerSafetyStop": null,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "generatorSafetyStop": null,
+  "controllerCompletedAt": "2026-12-20T20:38:45.8508113+03:00",
+  "safetyStop": null,
+  "baseUrl": "http://192.168.1.48:8080",
+  "k6EndedAt": "2026-12-20T17:38:11.3770753Z",
+  "exitCode": 0,
+  "recoveryAlert": null,
+  "resultStatus": "completed-review-required",
+  "completedAt": "2026-12-20T20:39:37.8585102+03:00",
+  "controllerK6StartedAt": "2026-12-20T17:35:40.1754956Z",
+  "runId": "d302715005cf43c5852b430fb0129578",
+  "resourceMonitorSamples": 32,
+  "grpcUrl": "192.168.1.48:9091",
+  "k6StartedAt": "2026-12-20T17:35:40.9412286+00:00",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "protocol": "grpc",
+  "startedAt": "2026-12-20T20:35:04.2343141+03:00",
+  "controllerStartedAt": "2026-12-20T20:35:24.1642350+03:00",
+  "remoteTransferError": null,
+  "managementUrl": "http://127.0.0.1:8081",
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29"
+}

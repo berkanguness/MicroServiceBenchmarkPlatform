@@ -1,0 +1,85 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "qa_started": {
+            "count": 24000,
+            "rate": 159.99663185757055
+        },
+        "qa_failure_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "iteration_duration": {
+            "max": 402.9953,
+            "p(90)": 6.45715,
+            "p(95)": 7.423899999999994,
+            "p(99)": 23.468148000000078,
+            "avg": 5.0965101468762946,
+            "min": 0.4848,
+            "med": 4.2307
+        },
+        "iterations": {
+            "count": 29004,
+            "rate": 193.355929599874
+        },
+        "qa_timeout_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "qa_successes": {
+            "count": 24000,
+            "rate": 159.99663185757055
+        },
+        "qa_operation_ms": {
+            "p(90)": 6,
+            "p(95)": 6,
+            "p(99)": 22,
+            "avg": 4.715541666666667,
+            "min": 0,
+            "med": 4,
+            "max": 275
+        },
+        "qa_operations": {
+            "rate": 159.99663185757055,
+            "count": 24000,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "grpc_req_duration": {
+            "min": 0.4697,
+            "med": 4.06445,
+            "max": 274.5351,
+            "p(90)": 5.68215,
+            "p(95)": 6.733585,
+            "p(99)": 21.97814000000012,
+            "avg": 4.717781378430553
+        },
+        "data_sent": {
+            "count": 1897825,
+            "rate": 12651.900327295576
+        },
+        "data_received": {
+            "count": 16538730,
+            "rate": 110255.87896673991
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 6
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        }
+    }
+}

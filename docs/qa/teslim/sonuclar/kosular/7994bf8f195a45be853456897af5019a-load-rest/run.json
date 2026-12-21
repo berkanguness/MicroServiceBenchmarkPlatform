@@ -1,0 +1,61 @@
+{
+  "controllerStartedAt": "2026-12-20T20:49:14.3350504+03:00",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "generatorSafetyStop": null,
+  "workerExitCode": 0,
+  "mode": "load",
+  "runId": "7994bf8f195a45be853456897af5019a",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "generatorRunSha256": "b8064c9158c14b2d3bda55d23629d9fe749671217e47e92789d6f9c26286c59a",
+  "k6EndedAt": "2026-12-20T17:52:01.4942674Z",
+  "safetyStop": null,
+  "environmentRecordSha256": "28026415c331697baaa45b2b690043a1a03c427756032a82fd87ee9610f88f29",
+  "grpcUrl": "192.168.1.48:9091",
+  "k6StartedAt": "2026-12-20T17:49:31.0590400+00:00",
+  "exitCode": 0,
+  "startedAt": "2026-12-20T20:48:53.3220166+03:00",
+  "protocol": "rest",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "managementUrl": "http://127.0.0.1:8081",
+  "recoveryAlert": null,
+  "generatorK6ExitCode": 0,
+  "controllerCompletedAt": "2026-12-20T20:52:36.0779994+03:00",
+  "sshExitCode": 0,
+  "controllerSafetyStop": null,
+  "evidence": "backend",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "completedAt": "2026-12-20T20:53:33.4455087+03:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "profile": "arrival-rate",
+  "remoteTransferError": null,
+  "resultStatus": "completed-review-required",
+  "resourceMonitorSamples": 33,
+  "baseUrl": "http://192.168.1.48:8080",
+  "controllerK6StartedAt": "2026-12-20T17:49:30.3734968Z"
+}

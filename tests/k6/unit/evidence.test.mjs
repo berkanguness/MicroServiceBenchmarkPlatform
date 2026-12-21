@@ -38,7 +38,7 @@ for(const [scenario,modes] of Object.entries(variants)){
 test('bounded pilot preserves executor and cannot become official',()=>{
   const base={QA_PILOT:'yes',WARMUP_SECONDS:'2',DURATION_SECONDS:'10',VUS:'1'};
   const arrival={...base,PROFILE:'arrival-rate',WORKLOAD:'S9',S9_OPERATION:'S1',ARRIVAL_RATE:'3',PREALLOCATED_VUS:'1',MAX_VUS:'2'};
-  assert.equal(k6Scenario(config(arrival)).executor,'constant-arrival-rate');
+  assert.equal(k6Scenario(config(arrival)).executor,'ramping-arrival-rate');
   assert.equal(config(arrival).official,false);
   assert.throws(()=>config({...arrival,ARRIVAL_RATE:'6'}));
   for(const mode of ['fresh','reuse']){

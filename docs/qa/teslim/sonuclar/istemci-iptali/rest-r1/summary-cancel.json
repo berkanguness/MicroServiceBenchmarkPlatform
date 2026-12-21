@@ -1,0 +1,86 @@
+{
+    "metrics": {
+        "vus": {
+            "value": 0,
+            "min": 0,
+            "max": 0
+        },
+        "http_req_duration": {
+            "med": 5.22705,
+            "max": 20.9847
+        },
+        "http_req_receiving": {
+            "max": 2.7712,
+            "med": 0
+        },
+        "iteration_duration": {
+            "med": 6.0652,
+            "max": 46.7092
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0
+        },
+        "vus_max": {
+            "value": 40,
+            "min": 40,
+            "max": 40
+        },
+        "http_reqs": {
+            "rate": 11.698364958524296,
+            "count": 702
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 6.7891,
+            "max": 20.9847
+        },
+        "http_req_sending": {
+            "med": 0,
+            "max": 0.8045
+        },
+        "http_req_failed": {
+            "passes": 601,
+            "fails": 101,
+            "value": 0.8561253561253561
+        },
+        "cancel_timeout": {
+            "count": 601,
+            "rate": 10.015266866201001
+        },
+        "http_req_waiting": {
+            "med": 5.16785,
+            "max": 19.9274
+        },
+        "data_received": {
+            "count": 12040109,
+            "rate": 200640.44048776783
+        },
+        "iterations": {
+            "count": 702,
+            "rate": 11.698364958524296
+        },
+        "http_req_blocked": {
+            "max": 1.5787,
+            "med": 0.32794999999999996
+        },
+        "after_ok": {
+            "rate": 1.6830980923232963,
+            "count": 101
+        },
+        "data_sent": {
+            "count": 69498,
+            "rate": 1158.1381308939053
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 1.5787
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    }
+}

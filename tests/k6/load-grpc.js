@@ -4,12 +4,13 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 import { config, k6Scenario } from './lib/config.mjs';
 import { getS8Phase, summarizeS8PhaseMetrics, phaseThresholds } from './lib/s8-recovery.mjs';
 import { patientId, validate } from './lib/contract.mjs';
-import { decodeGrpc } from './lib/grpc-contract.mjs';
+import { createGrpcInspector } from './lib/grpc-inspection.mjs';
 import { connectGrpc, disconnectGrpc, loadGrpcSchema, requestGrpc } from './lib/grpc-client.js';
 import { operationScenario } from './lib/workload.mjs';
 
 loadGrpcSchema();
 const c = config({ ...__ENV, PROTOCOL: 'grpc' });
+const inspectGrpc = createGrpcInspector();
 const started = new Counter('qa_started');
 const operations = new Counter('qa_operations');
 const successes = new Counter('qa_successes');
@@ -64,16 +65,19 @@ export default function () {
   const response = requestGrpc(workload, patientId(workload), c.timeout);
   const elapsed = Date.now() - start;
   if (c.scenario === 'S10' && c.connectionMode === 'fresh') disconnectGrpc();
+  // Open-model S9: also inspect during warmup (results discarded) so the per-VU validation is already warm
+  // at the measurement boundary. Without this, the first measured responses stalled k6 for ~2 s and dropped iterations.
+  if (!measured && c.profile === 'arrival-rate') inspectGrpc(response, workload);
   if (measured) {
-    const result = decodeGrpc(response, workload);
+    const { result, contentValid } = inspectGrpc(response, workload);
     timeouts.add(result.reason === 'grpc_status_4', tags);
-    const ok = result.ok && validate(result.value, workload);
+    const ok = contentValid;
     const workloadTags = { ...queryTypeTags(workload), ...tags };
     operations.add(1, workloadTags);
     successes.add(ok ? 1 : 0, workloadTags);
     failures.add(!ok, workloadTags);
     latency.add(elapsed, workloadTags);
-    const invalidData = result.ok && !validate(result.value, workload);
+    const invalidData = result.ok && !contentValid;
     if (c.s8) dataIntegrityErrors.add(invalidData ? 1 : 0, workloadTags);
     if (!ok) reasons.add(1, { ...workloadTags, reason: result.ok ? 'invalid_content' : result.reason });
   }

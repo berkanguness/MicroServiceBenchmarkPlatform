@@ -1,0 +1,61 @@
+{
+  "k6StartedAt": "2026-12-20T14:44:14.8161908+00:00",
+  "profile": "capacity",
+  "resourceMonitorSamples": 33,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "k6EndedAt": "2026-12-20T14:46:45.7101804Z",
+  "mode": "load",
+  "runId": "7450a2c1537943008d83422c7a550967",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "recoveryAlert": null,
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "controllerStartedAt": "2026-12-20T17:43:58.0813240+03:00",
+  "remoteTransferError": null,
+  "resultStatus": "completed-review-required",
+  "controllerCompletedAt": "2026-12-20T17:47:24.2638317+03:00",
+  "workerExitCode": 0,
+  "startedAt": "2026-12-20T17:43:38.2072000+03:00",
+  "generatorSafetyStop": null,
+  "controllerSafetyStop": null,
+  "generatorK6ExitCode": 0,
+  "baseUrl": "http://192.168.1.48:8080",
+  "protocol": "graphql",
+  "sshExitCode": 0,
+  "safetyStop": null,
+  "exitCode": 0,
+  "grpcUrl": "192.168.1.48:9091",
+  "controllerK6StartedAt": "2026-12-20T14:44:14.1339596Z",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "completedAt": "2026-12-20T17:48:21.8266353+03:00",
+  "evidence": "backend",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "managementUrl": "http://127.0.0.1:8081",
+  "generatorRunSha256": "091052b18b17fadce7edd99fde4b075974f8da891cc97bd5fef101a46fea0c44",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f"
+}

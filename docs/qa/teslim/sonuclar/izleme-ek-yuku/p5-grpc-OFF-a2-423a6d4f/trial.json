@@ -1,0 +1,13 @@
+{
+  "id": "423a6d4fb41542dd956899da777e8b49",
+  "pair": 5,
+  "protocol": "grpc",
+  "mode": "OFF",
+  "firstMode": "OFF",
+  "attempt": 2,
+  "start": "2026-12-20T22:05:41.9585897+00:00",
+  "end": "2026-12-20T22:08:54.9435986+00:00",
+  "sshExit": 0,
+  "controllerGuardStop": null,
+  "valid": true
+}

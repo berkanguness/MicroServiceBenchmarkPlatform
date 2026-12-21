@@ -1,0 +1,246 @@
+[
+  {
+    "runId": "03f0a1c7d30c423a8ee5b0c70e46b4bf",
+    "controller": 1,
+    "ssh": null,
+    "worker": null,
+    "k6": null,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "missing-record",
+      "identity",
+      "heartbeat",
+      "failed",
+      "resource-stop",
+      "hash:generator-summary.json",
+      "hash:generator-run.json",
+      "hash:generator-console.stderr.log",
+      "hash:generator-console.stdout.log",
+      "hash:generator-resource-monitor.json",
+      "hash:raw.json"
+    ]
+  },
+  {
+    "runId": "13e47f8a897b42179765871355e24bda",
+    "controller": 1,
+    "ssh": null,
+    "worker": 99,
+    "k6": 99,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "failed"
+    ]
+  },
+  {
+    "runId": "1e60c656084c4937a2fc3f14a6a6f2ea",
+    "controller": 1,
+    "ssh": null,
+    "worker": 1,
+    "k6": -1,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "heartbeat",
+      "failed",
+      "resource-stop",
+      "hash:generator-summary.json"
+    ]
+  },
+  {
+    "runId": "3abf36675a86411aa64eb4c8a21f4094",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "heartbeat"
+    ]
+  },
+  {
+    "runId": "58fb8cdf3d8d4f9eaa9aebe4edd5fbcf",
+    "controller": 1,
+    "ssh": null,
+    "worker": 1,
+    "k6": null,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "heartbeat",
+      "failed",
+      "resource-stop",
+      "hash:generator-summary.json",
+      "hash:raw.json"
+    ]
+  },
+  {
+    "runId": "619c31de8a7f4ced86b0dbc51a73f185",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "76199ea03ed34fd6911acf4c7206874d",
+    "controller": 1,
+    "ssh": null,
+    "worker": 1,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "failed",
+      "resource-stop"
+    ]
+  },
+  {
+    "runId": "7ba2c35713324be88e36fe82e0cf18c8",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "84160f73d5744e7c807279ea3c19e310",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "8876b9b226964c89ad33ea15b163d7ad",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": 44,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "8ce147e73c5a44518d62b8876d1afa7d",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": 44,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "95d32d93dd9e47e382d997b456bf93af",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": 0,
+    "heartbeatFailure": null,
+    "issues": [
+      "incomplete-smoke"
+    ]
+  },
+  {
+    "runId": "a935dacdff824689b8b0e3f15784969c",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "bb1e1adca2aa4a4b8e962e9341f8780c",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "heartbeat",
+      "hash:generator-run.json"
+    ]
+  },
+  {
+    "runId": "ce4a3d753fdc4a1dbc7ce972b04c7412",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "d0e3ce396bd3449e9a5b607a21298c8b",
+    "controller": 0,
+    "ssh": null,
+    "worker": 0,
+    "k6": 0,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": []
+  },
+  {
+    "runId": "e0434ff95cf24431811bcd0003625508",
+    "controller": 1,
+    "ssh": null,
+    "worker": 1,
+    "k6": -1,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "failed",
+      "resource-stop",
+      "hash:generator-summary.json"
+    ]
+  },
+  {
+    "runId": "e500492fce7b43e2ae0b62be8f4006ac",
+    "controller": 1,
+    "ssh": null,
+    "worker": 1,
+    "k6": -1,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "failed",
+      "resource-stop",
+      "hash:generator-summary.json"
+    ]
+  },
+  {
+    "runId": "e6d65d4f781440c494a4f6758fba83ef",
+    "controller": 1,
+    "ssh": null,
+    "worker": null,
+    "k6": null,
+    "checks": null,
+    "heartbeatFailure": null,
+    "issues": [
+      "missing-record",
+      "identity",
+      "heartbeat",
+      "failed",
+      "hash:generator-summary.json",
+      "hash:generator-run.json",
+      "hash:generator-console.stderr.log",
+      "hash:generator-console.stdout.log",
+      "hash:generator-resource-monitor.json",
+      "hash:raw.json"
+    ]
+  }
+]

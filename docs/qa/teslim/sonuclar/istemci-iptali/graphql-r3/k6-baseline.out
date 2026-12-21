@@ -1,0 +1,26 @@
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    baseline_ms....................: min=6.85ms  med=7.91ms  p(95)=9.04ms  max=11.35ms
+    baseline_ok....................: 51     5.094023/s
+
+    HTTP
+    http_req_duration..............: min=6.85ms  med=7.91ms  p(95)=9.04ms  max=11.35ms
+      { expected_response:true }...: min=6.85ms  med=7.91ms  p(95)=9.04ms  max=11.35ms
+    http_req_failed................: 0.00%  0 out of 51
+    http_reqs......................: 51     5.094023/s
+
+    EXECUTION
+    iteration_duration.............: min=10.55ms med=11.37ms p(95)=12.93ms max=17.21ms
+    iterations.....................: 51     5.094023/s
+    vus............................: 0      min=0       max=0 
+    vus_max........................: 20     min=20      max=20
+
+    NETWORK
+    data_received..................: 3.2 MB 315 kB/s
+    data_sent......................: 16 kB  1.6 kB/s
+
+
+

@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 2,
+  "evidence": "backend",
+  "status": "completed",
+  "thresholdsPassed": true,
+  "startedOperations": 46850,
+  "incompleteOperations": 0,
+  "runId": "814b26fb8a6b42fb910ce2baa76a7565",
+  "gitSha": "f5230d954ab7648b193c6ca5fe98eafeef62e755",
+  "datasetChecksum": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "environmentRecordSha256": "b30256acf86c74a10655e5bba0d290ad42e1fb4e911aa81a5a73a2515ccc1aae",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "config": {
+    "pilot": false,
+    "scenario": "S1",
+    "protocol": "grpc",
+    "profile": "s1-200",
+    "warmup": 30,
+    "vus": 200,
+    "seconds": 120,
+    "pause": 0.5,
+    "mix": null,
+    "official": true,
+    "baseUrl": "http://192.168.1.48:8080",
+    "grpcUrl": "192.168.1.48:9091",
+    "timeout": "30s"
+  },
+  "measurementBoundary": "Requests started inside measurement window; completion may extend into graceful stop. Interrupted iterations must be reviewed. Use qa_* for measurement.",
+  "totalOperations": 46850,
+  "successfulOperations": 46850,
+  "totalRps": 390.4166666666667,
+  "successfulRps": 390.4166666666667,
+  "targetIterationsPerSecond": null,
+  "scheduledMeasurementIterations": null,
+  "actualMeasurementIterationRate": 390.4166666666667,
+  "arrivalRateAttainmentPercent": null,
+  "droppedIterations": null,
+  "droppedIterationsScope": "whole-run",
+  "measurementStartDeficit": null,
+  "measurementDroppedIterations": null,
+  "cpu": null,
+  "ramMiB": null,
+  "networkBytes": null,
+  "serializationMs": null,
+  "protobufSerializedBytes": null,
+  "phaseMetrics": null,
+  "data": {
+    "root_group": {
+      "name": "",
+      "path": "",
+      "id": "d41d8cd98f00b204e9800998ecf8427e",
+      "groups": [],
+      "checks": []
+    },
+    "options": {
+      "summaryTrendStats": [
+        "avg",
+        "min",
+        "med",
+        "max",
+        "p(90)",
+        "p(95)",
+        "p(99)"
+      ],
+      "summaryTimeUnit": "",
+      "noColor": false
+    },
+    "state": {
+      "isStdOutTTY": false,
+      "isStdErrTTY": false,
+      "testRunDurationMs": 150484.8332
+    },
+    "metrics": {
+      "iteration_duration": {
+        "values": {
+          "min": 500.1077,
+          "med": 508.2908,
+          "max": 5645.6297,
+          "p(90)": 514.5681,
+          "p(95)": 526.3027,
+          "p(99)": 604.563145999999,
+          "avg": 519.0145045028758
+        },
+        "type": "trend",
+        "contains": "time"
+      },
+      "qa_successes": {
+        "values": {
+          "count": 46850,
+          "rate": 311.3270553832796
+        },
+        "type": "counter",
+        "contains": "default"
+      },
+      "qa_operations": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 46850,
+          "rate": 311.3270553832796
+        },
+        "thresholds": {
+          "count>0": {
+            "ok": true
+          }
+        }
+      },
+      "grpc_req_duration": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "min": 0,
+          "med": 6.8424,
+          "max": 443.0464,
+          "p(90)": 12.597290000000006,
+          "p(95)": 23.769684999999964,
+          "p(99)": 88.64909199999997,
+          "avg": 10.251672813385905
+        }
+      },
+      "qa_started": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "rate": 311.3270553832796,
+          "count": 46850
+        }
+      },
+      "qa_failure_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "fails": 46850,
+          "rate": 0,
+          "passes": 0
+        },
+        "thresholds": {
+          "rate==0": {
+            "ok": true
+          }
+        }
+      },
+      "data_sent": {
+        "values": {
+          "rate": 25362.888198356988,
+          "count": 3816730
+        },
+        "type": "counter",
+        "contains": "data"
+      },
+      "iterations": {
+        "values": {
+          "count": 57852,
+          "rate": 384.4374131917501
+        },
+        "type": "counter",
+        "contains": "default"
+      },
+      "vus": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "min": 200,
+          "max": 200,
+          "value": 200
+        }
+      },
+      "qa_timeout_rate": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 46850
+        }
+      },
+      "vus_max": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "min": 200,
+          "max": 200,
+          "value": 200
+        }
+      },
+      "qa_operation_ms": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "p(99)": 94,
+          "avg": 11.054813233724653,
+          "min": 0,
+          "med": 7,
+          "max": 443,
+          "p(90)": 13,
+          "p(95)": 29
+        }
+      },
+      "data_received": {
+        "type": "counter",
+        "contains": "data",
+        "values": {
+          "count": 33004840,
+          "rate": 219323.36500739132
+        }
+      }
+    }
+  }
+}

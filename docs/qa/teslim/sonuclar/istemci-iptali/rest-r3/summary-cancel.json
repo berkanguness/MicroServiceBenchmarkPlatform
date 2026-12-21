@@ -1,0 +1,86 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "iteration_duration": {
+            "med": 2.56295,
+            "max": 41.2259
+        },
+        "vus_max": {
+            "value": 40,
+            "min": 40,
+            "max": 40
+        },
+        "http_req_sending": {
+            "med": 0,
+            "max": 0.8019
+        },
+        "after_ok": {
+            "count": 101,
+            "rate": 1.683128572326867
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 5.8147,
+            "max": 8.4726
+        },
+        "http_reqs": {
+            "count": 702,
+            "rate": 11.698576809638224
+        },
+        "http_req_receiving": {
+            "med": 0,
+            "max": 2.9439
+        },
+        "http_req_failed": {
+            "passes": 601,
+            "fails": 101,
+            "value": 0.8561253561253561
+        },
+        "cancel_timeout": {
+            "count": 601,
+            "rate": 10.015448237311357
+        },
+        "iterations": {
+            "count": 702,
+            "rate": 11.698576809638224
+        },
+        "http_req_duration": {
+            "med": 2.2105,
+            "max": 8.4726
+        },
+        "http_req_connecting": {
+            "med": 0.3186,
+            "max": 1.5239
+        },
+        "http_req_blocked": {
+            "med": 0.38075000000000003,
+            "max": 1.5658
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0
+        },
+        "data_sent": {
+            "count": 69498,
+            "rate": 1158.1591041541842
+        },
+        "vus": {
+            "min": 0,
+            "max": 0,
+            "value": 0
+        },
+        "http_req_waiting": {
+            "med": 2.1413,
+            "max": 7.9429
+        },
+        "data_received": {
+            "rate": 200644.07397851348,
+            "count": 12040109
+        }
+    }
+}

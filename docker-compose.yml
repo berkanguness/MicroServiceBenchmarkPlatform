@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     container_name: lab-postgres
     environment:
       POSTGRES_DB: labdb
@@ -86,7 +86,7 @@ services:
       timeout: 3s
       retries: 5
   k6:
-    image: grafana/k6:2.3.0
+    image: grafana/k6:2.3.0@sha256:2dd4756ec6e14e62778916e1eb850108e4b499304c02df56760fa0bdb0fba0b8
     profiles: ["k6"]
     cpuset: "${K6_CPUSET:-0}"
     depends_on:
@@ -107,7 +107,7 @@ services:
       - run
       - /tests/k6/smoke.js
   prometheus:
-    image: prom/prometheus:v3.0.0
+    image: prom/prometheus:v3.0.0@sha256:3b9b2a15d376334da8c286d995777d3b9315aa666d2311170ada6059a517b74f
     container_name: lab-prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -122,7 +122,7 @@ services:
     mem_limit: 512m
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:v0.61.1
+    image: ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
     container_name: lab-cadvisor
     command:
       - "--docker=unix:///rootfs/run/docker.sock"
@@ -142,7 +142,7 @@ services:
     mem_limit: 512m
 
   grafana:
-    image: grafana/grafana:11.3.0
+    image: grafana/grafana:11.3.0@sha256:a0f881232a6fb71a0554a47d0fe2203b6888fe77f4cefb7ea62bed7eb54e13c3
     container_name: lab-grafana
     depends_on:
       - prometheus

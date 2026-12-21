@@ -4,10 +4,12 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 import { config, k6Scenario } from './lib/config.mjs';
 import { getS8Phase, summarizeS8PhaseMetrics, phaseThresholds } from './lib/s8-recovery.mjs';
 import { request } from './lib/client.mjs';
-import { decode, validate, patientId, utf8Bytes, validateContentType } from './lib/contract.mjs';
+import { patientId, validateContentType } from './lib/contract.mjs';
+import { createHttpInspector } from './lib/http-inspection.mjs';
 import { operationScenario } from './lib/workload.mjs';
 
 const c = config(__ENV);
+const inspectResponse = createHttpInspector();
 if (c.protocol === 'grpc') throw new Error('gRPC için load-grpc.js kullanın.');
 const started = new Counter('qa_started');
 const operations = new Counter('qa_operations');
@@ -50,17 +52,20 @@ export default function () {
   if (measured && c.scenario === 'S10' && Number.isFinite(response.timings?.connecting)) {
     connectionSetup.add(response.timings.connecting, { connection_mode: c.connectionMode, phase: measured ? 'measurement' : 'warmup' });
   }
+  // Open-model S9: also inspect during warmup (results discarded) so the per-VU validation is already warm
+  // at the measurement boundary. Without this, the first measured responses stalled k6 for ~2 s and dropped iterations.
+  if (!measured && c.profile === 'arrival-rate') inspectResponse(c.protocol, response.status, response.body, workload);
   if (measured) {
-    const result = decode(c.protocol, response.status, response.body, workload);
+    const { result, contentValid, bodyBytes } = inspectResponse(c.protocol, response.status, response.body, workload);
     const contentTypeOK = validateContentType(response.headers, c.protocol);
     timeouts.add(response.error_code === 1050, tags);
-    const ok = result.ok && contentTypeOK && validate(result.value, workload);
+    const ok = contentTypeOK && contentValid;
     const workloadTags = { ...queryTypeTags(workload), ...tags };
     operations.add(1, workloadTags); successes.add(ok ? 1 : 0, workloadTags); failures.add(!ok, workloadTags); latency.add(elapsed, workloadTags);
-    const invalidData = result.ok && !validate(result.value, workload);
+    const invalidData = result.ok && !contentValid;
     if (c.s8) dataIntegrityErrors.add(invalidData ? 1 : 0, workloadTags);
     if (!ok) reasons.add(1, { ...workloadTags, reason: !contentTypeOK ? 'incorrect_content_type' : result.ok ? 'invalid_content' : result.reason });
-    if (ok && typeof response.body === 'string') bytes.add(utf8Bytes(response.body), workloadTags);
+    if (ok && typeof response.body === 'string') bytes.add(bodyBytes, workloadTags);
   }
   if (c.pause) sleep(c.pause);
 }

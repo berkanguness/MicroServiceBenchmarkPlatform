@@ -1,0 +1,18 @@
+01:38:20 rest baseline median 11.9027 ms -> client timeout 5 ms
+01:39:57 rest r1: cancelled=601 serverAborted=38 released=0,6s leaked=0 after=101/100 pass=False sourceRulePass=False
+01:40:07 graphql baseline median 10.4484 ms -> client timeout 5 ms
+01:41:44 graphql r1: cancelled=600 serverAborted=0 released=0,5s leaked=0 after=101/100 pass=False sourceRulePass=False
+01:41:54 grpc baseline median 14 ms -> client timeout 7 ms
+01:43:31 grpc r1: cancelled=20 serverAborted=2 released=0,6s leaked=0 after=101/100 pass=False sourceRulePass=False
+01:43:41 rest baseline median 6.07205 ms -> client timeout 3 ms
+01:45:18 rest r2: cancelled=601 serverAborted=55 released=0,5s leaked=0 after=100/100 pass=True sourceRulePass=True
+01:45:28 graphql baseline median 8.3953 ms -> client timeout 4 ms
+01:47:05 graphql r2: cancelled=601 serverAborted=0 released=0,5s leaked=0 after=101/100 pass=False sourceRulePass=False
+01:47:15 grpc baseline median 12 ms -> client timeout 6 ms
+01:48:51 grpc r2: cancelled=15 serverAborted=0 released=0,5s leaked=0 after=100/100 pass=True sourceRulePass=False
+01:49:02 rest baseline median 5.8804 ms -> client timeout 2 ms
+01:50:38 rest r3: cancelled=601 serverAborted=26 released=0,5s leaked=0 after=101/100 pass=False sourceRulePass=False
+01:50:49 graphql baseline median 7.9164 ms -> client timeout 3 ms
+01:52:25 graphql r3: cancelled=601 serverAborted=0 released=0,5s leaked=0 after=101/100 pass=False sourceRulePass=False
+01:52:36 grpc baseline median 11 ms -> client timeout 5 ms
+01:54:12 grpc r3: cancelled=317 serverAborted=3 released=0,5s leaked=0 after=101/100 pass=False sourceRulePass=False

@@ -1,0 +1,133 @@
+{
+  "build": {
+    "version": "0.0.1-SNAPSHOT",
+    "artifact": "lab-result-service",
+    "git": {
+      "sha": "f5230d954ab7648b193c6ca5fe98eafeef62e755"
+    },
+    "name": "lab-result-service",
+    "time": "2026-12-19T09:41:16Z",
+    "group": "com.benchmark"
+  },
+  "java": {
+    "jvm": {
+      "name": "OpenJDK 64-Bit Server VM",
+      "vendor": "Eclipse Adoptium",
+      "version": "21.0.13.1+2-LTS"
+    },
+    "runtime": {
+      "name": "OpenJDK Runtime Environment",
+      "version": "21.0.13.1+2-LTS"
+    },
+    "vendor": {
+      "name": "Eclipse Adoptium",
+      "version": "Temurin-21.0.13.1+2"
+    },
+    "version": "21.0.13.1"
+  },
+  "os": {
+    "arch": "amd64",
+    "name": "Linux",
+    "version": "6.18.58.1-microsoft-standard-WSL2"
+  },
+  "process": {
+    "cpus": 2,
+    "currentTime": "2026-12-20T14:01:33.365758120Z",
+    "locale": "en-US",
+    "memory": {
+      "garbageCollectors": [
+        {
+          "collectionCount": 1901,
+          "name": "G1 Young Generation"
+        },
+        {
+          "collectionCount": 86,
+          "name": "G1 Concurrent GC"
+        },
+        {
+          "collectionCount": 0,
+          "name": "G1 Old Generation"
+        }
+      ],
+      "heap": {
+        "committed": 536870912,
+        "init": 536870912,
+        "max": 536870912,
+        "used": 220664624
+      },
+      "nonHeap": {
+        "committed": 211812352,
+        "init": 7667712,
+        "max": -1,
+        "used": 168586000
+      }
+    },
+    "owner": "appuser",
+    "parentPid": -1,
+    "pid": 1,
+    "startTime": "2026-12-20T08:20:33.33Z",
+    "timezone": "Etc/UTC",
+    "uptime": "PT5H41M0.035809468S",
+    "workingDirectory": "/app"
+  },
+  "lab": {
+    "dataset": {
+      "name": "ym491",
+      "generatorVersion": 1,
+      "seed": 4912026,
+      "patientCount": 1000,
+      "reportCount": 10080,
+      "itemCount": 100800,
+      "checksumSha256": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+      "seededAt": "2026-12-19T09:43:45.806439Z",
+      "present": true,
+      "verifyMode": "full",
+      "verifiedAt": "2026-12-20T08:20:49.143843172Z"
+    },
+    "runtime": {
+      "activeProfiles": [
+        "bench",
+        "seed"
+      ],
+      "tomcat": {
+        "threadsMax": 200,
+        "maxKeepAliveRequests": -1,
+        "keepAliveTimeout": "PT1M",
+        "acceptCount": 100,
+        "maxConnections": 8192,
+        "maxQueueCapacity": 2147483647
+      },
+      "http2Enabled": false,
+      "compressionEnabled": false,
+      "virtualThreads": false,
+      "hikari": {
+        "maximumPoolSize": 20,
+        "minimumIdle": 20,
+        "connectionTimeoutMs": 2000,
+        "autoCommit": true
+      },
+      "grpc": {
+        "port": 9091,
+        "reflectionEnabled": false,
+        "executorThreads": "fixed pool (200 threads)"
+      },
+      "jvm": {
+        "inputArguments": [
+          "-XX:+UseG1GC",
+          "-Xms512m",
+          "-Xmx512m",
+          "-XX:ActiveProcessorCount=2",
+          "-XX:+ExitOnOutOfMemoryError"
+        ],
+        "inputArgumentsOmitted": 0,
+        "gcNames": [
+          "G1 Young Generation",
+          "G1 Concurrent GC",
+          "G1 Old Generation"
+        ],
+        "availableProcessors": 2,
+        "maxHeapBytes": 536870912
+      }
+    }
+  }
+}

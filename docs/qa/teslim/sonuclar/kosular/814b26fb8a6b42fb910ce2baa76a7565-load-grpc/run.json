@@ -1,0 +1,61 @@
+{
+  "controllerCompletedAt": "2026-12-20T19:07:24.1329995+03:00",
+  "baseUrl": "http://192.168.1.48:8080",
+  "remoteTransferError": null,
+  "safetyStop": null,
+  "generatorK6ExitCode": 0,
+  "controllerStartedAt": "2026-12-20T19:03:59.9193183+03:00",
+  "protocol": "grpc",
+  "recoveryAlert": null,
+  "evidence": "backend",
+  "managementUrl": "http://127.0.0.1:8081",
+  "resourceMonitorSamples": 33,
+  "environmentRecordSha256": "b30256acf86c74a10655e5bba0d290ad42e1fb4e911aa81a5a73a2515ccc1aae",
+  "generatorSafetyStop": null,
+  "controllerK6StartedAt": "2026-12-20T16:04:15.9768826Z",
+  "exitCode": 0,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "profile": "s1-200",
+  "controllerSafetyStop": null,
+  "k6StartedAt": "2026-12-20T16:04:16.6398109+00:00",
+  "resultStatus": "completed-review-required",
+  "sshExitCode": 0,
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "workerExitCode": 0,
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "generatorRunSha256": "af33bb371458fcd57711ceab13df7b208892d3d4918ae6083465b44a191bd455",
+  "k6EndedAt": "2026-12-20T16:06:47.7063485Z",
+  "startedAt": "2026-12-20T19:03:39.0588319+03:00",
+  "runId": "814b26fb8a6b42fb910ce2baa76a7565",
+  "completedAt": "2026-12-20T19:08:21.5970196+03:00",
+  "mode": "load",
+  "grpcUrl": "192.168.1.48:9091"
+}

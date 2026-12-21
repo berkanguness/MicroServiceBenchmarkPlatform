@@ -1,0 +1,14 @@
+{
+  "id": "cbbe73a62f684819a7e4650e74bd8ba9",
+  "repetition": 1,
+  "protocol": "rest",
+  "attempt": 1,
+  "qaSha": "5c1a318657168233c693e9fa1199aa657c43336b",
+  "datasetBefore": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "datasetAfter": "a6d4e0a7507fd54ec62b0e8e540092e0f92e8ed8ebf559ea2ab8cd2d307dfd7d",
+  "datasetVerifiedAfter": "2026-12-20T22:37:52.151560475Z",
+  "serviceHealthyAfter": true,
+  "serviceRestarts": 0,
+  "controllerGuardStop": null,
+  "sshExit": 0
+}

@@ -1,0 +1,61 @@
+{
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "exitCode": 0,
+  "controllerK6StartedAt": "2026-12-20T14:30:09.9572077Z",
+  "evidence": "backend",
+  "controllerCompletedAt": "2026-12-20T17:33:15.9649804+03:00",
+  "resultStatus": "completed-review-required",
+  "generatorK6ExitCode": 0,
+  "resourceMonitorSamples": 32,
+  "protocol": "graphql",
+  "generatorRunSha256": "1cce118518c34a545fc5c17eb4b9410cbc458a0bbec0dab0537f18d89b705015",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "generatorSafetyStop": null,
+  "profile": "capacity",
+  "controllerStartedAt": "2026-12-20T17:29:53.9587138+03:00",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "remoteTransferError": null,
+  "startedAt": "2026-12-20T17:29:32.6203665+03:00",
+  "safetyStop": null,
+  "k6StartedAt": "2026-12-20T14:30:10.5751673+00:00",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "mode": "load",
+  "workerExitCode": 0,
+  "k6EndedAt": "2026-12-20T14:32:41.0478958Z",
+  "completedAt": "2026-12-20T17:34:11.1523602+03:00",
+  "grpcUrl": "192.168.1.48:9091",
+  "sshExitCode": 0,
+  "managementUrl": "http://127.0.0.1:8081",
+  "recoveryAlert": null,
+  "runId": "68f245bb7a5644c3a9ecd34d761f4700",
+  "baseUrl": "http://192.168.1.48:8080",
+  "controllerSafetyStop": null,
+  "prometheusUrl": "http://127.0.0.1:9090"
+}

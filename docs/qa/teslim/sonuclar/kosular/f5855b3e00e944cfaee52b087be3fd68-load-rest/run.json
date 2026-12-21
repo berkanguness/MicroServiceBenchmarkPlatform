@@ -1,0 +1,61 @@
+{
+  "generatorK6ExitCode": 0,
+  "safetyStop": null,
+  "grpcUrl": "192.168.1.48:9091",
+  "controllerCompletedAt": "2026-12-20T17:28:36.2800503+03:00",
+  "sshExitCode": 0,
+  "k6EndedAt": "2026-12-20T14:28:01.3773934Z",
+  "generatorSafetyStop": null,
+  "controllerK6StartedAt": "2026-12-20T14:25:29.7877102Z",
+  "evidence": "backend",
+  "controllerSafetyStop": null,
+  "recoveryAlert": null,
+  "mode": "load",
+  "environmentRecordSha256": "07b207769126a30cc7bf943a73cdaad128563348c5d5bdc3db6ce2049702fd8f",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "resultStatus": "completed-review-required",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "k6StartedAt": "2026-12-20T14:25:30.5186004+00:00",
+  "generatorRunSha256": "3a8cb6bfe5b8eb6f0ae891e4afb0022f845158b470b15169bbd43709bfc18c43",
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "profile": "capacity",
+  "exitCode": 0,
+  "remoteTransferError": null,
+  "managementUrl": "http://127.0.0.1:8081",
+  "resourceMonitorSamples": 33,
+  "workerExitCode": 0,
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "protocol": "rest",
+  "startedAt": "2026-12-20T17:24:52.4201635+03:00",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerStartedAt": "2026-12-20T17:25:13.6954048+03:00",
+  "baseUrl": "http://192.168.1.48:8080",
+  "completedAt": "2026-12-20T17:29:30.9979522+03:00",
+  "runId": "f5855b3e00e944cfaee52b087be3fd68"
+}

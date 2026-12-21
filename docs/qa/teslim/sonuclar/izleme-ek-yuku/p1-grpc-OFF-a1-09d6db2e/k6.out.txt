@@ -1,0 +1,4 @@
+QA grpc/S9/arrival-rate: total=23507, success=23507. Protobuf size and CPU/RAM/network require separate measurements.
+
+--- stderr ---
+time="2026-12-20T23:28:31+03:00" level=warning msg="Insufficient VUs, reached 100 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=benchmark

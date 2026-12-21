@@ -1,0 +1,86 @@
+{
+    "metrics": {
+        "data_sent": {
+            "count": 218322,
+            "rate": 3637.946793432643
+        },
+        "vus_max": {
+            "value": 40,
+            "min": 40,
+            "max": 40
+        },
+        "vus": {
+            "min": 0,
+            "max": 0,
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 8.1091,
+            "max": 10.9255
+        },
+        "http_req_waiting": {
+            "med": 4.2433499999999995,
+            "max": 9.8865
+        },
+        "data_received": {
+            "count": 6240689,
+            "rate": 103989.95308013103
+        },
+        "http_req_blocked": {
+            "med": 0.31425000000000003,
+            "max": 1.567
+        },
+        "cancel_timeout": {
+            "count": 601,
+            "rate": 10.01459322859363
+        },
+        "http_req_failed": {
+            "passes": 601,
+            "fails": 101,
+            "value": 0.8561253561253561
+        },
+        "after_ok": {
+            "count": 101,
+            "rate": 1.6829848853376983
+        },
+        "http_req_sending": {
+            "med": 0,
+            "max": 0.7994
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0
+        },
+        "iteration_duration": {
+            "med": 5.0304,
+            "max": 41.6895
+        },
+        "iterations": {
+            "count": 702,
+            "rate": 11.697578113931328
+        },
+        "http_reqs": {
+            "count": 702,
+            "rate": 11.697578113931328
+        },
+        "http_req_duration": {
+            "med": 4.3355,
+            "max": 10.9255
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 1.567
+        },
+        "http_req_receiving": {
+            "med": 0,
+            "max": 1.092
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    }
+}

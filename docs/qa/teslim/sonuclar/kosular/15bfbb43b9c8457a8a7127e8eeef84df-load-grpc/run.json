@@ -1,0 +1,61 @@
+{
+  "baseUrl": "http://192.168.1.48:8080",
+  "generatorSafetyStop": null,
+  "startedAt": "2026-12-20T22:13:20.0995660+03:00",
+  "k6StartedAt": "2026-12-20T19:14:03.2300929+00:00",
+  "evidence": "backend",
+  "resourceGuardLimits": {
+    "availableMiB": 600,
+    "availableSamples": 3,
+    "pagesPerSec": 1000,
+    "pagingSamples": 3,
+    "hostCpuPercent": 95,
+    "hostCpuSamples": 4,
+    "k6CpuPercentHost": 70,
+    "k6CpuSamples": 3,
+    "sampleIntervalSeconds": 5
+  },
+  "recoveryAlert": null,
+  "mode": "load",
+  "managementUrl": "http://127.0.0.1:8081",
+  "executionTopology": {
+    "mode": "two-machine",
+    "controller": {
+      "name": "Merve",
+      "address": "192.168.1.48"
+    },
+    "generator": {
+      "name": "Acer",
+      "address": "192.168.1.36",
+      "user": "Mert Tunçsezen"
+    },
+    "paths": {
+      "repository": "%LOCALAPPDATA%\\YM491\\Remote-Generator-fa1416f",
+      "worker": "%LOCALAPPDATA%\\YM491\\remote-k6.ps1",
+      "results": "%LOCALAPPDATA%\\YM491\\Remote-Runs"
+    }
+  },
+  "controllerCompletedAt": "2026-12-20T22:17:10.6923738+03:00",
+  "runId": "15bfbb43b9c8457a8a7127e8eeef84df",
+  "prometheusUrl": "http://127.0.0.1:9090",
+  "controllerStartedAt": "2026-12-20T22:13:46.1248746+03:00",
+  "protocol": "grpc",
+  "sshExitCode": 0,
+  "environmentRecordSha256": "2cb9171a8cab19ee6cb272196a39171d8d66b7db60ca065e6408d3f1a6a8b0ef",
+  "generatorK6ExitCode": 0,
+  "exitCode": 0,
+  "completedAt": "2026-12-20T22:18:18.2705790+03:00",
+  "safetyStop": null,
+  "profile": "high",
+  "generatorRunSha256": "2b4348f2adf7609e48538973362f1c2fe8a005d6a5a2d74d253cb08cf2c77bdb",
+  "controllerK6StartedAt": "2026-12-20T19:14:02.1947373Z",
+  "remoteTransferError": null,
+  "controllerSafetyStop": null,
+  "resultStatus": "completed-review-required",
+  "workerExitCode": 0,
+  "resourceMonitorSamples": 33,
+  "k6Version": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+  "note": "Exit code alone does not establish equivalence, monitoring overhead or benchmark validity.",
+  "k6EndedAt": "2026-12-20T19:16:34.5125959Z",
+  "grpcUrl": "192.168.1.48:9091"
+}

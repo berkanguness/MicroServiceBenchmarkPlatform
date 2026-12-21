@@ -1,0 +1,85 @@
+{
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {},
+        "name": "",
+        "path": ""
+    },
+    "metrics": {
+        "qa_successes": {
+            "rate": 159.99750073237357,
+            "count": 24000
+        },
+        "qa_operation_ms": {
+            "p(95)": 6,
+            "p(99)": 8,
+            "avg": 4.271208333333333,
+            "min": 0,
+            "med": 4,
+            "max": 50,
+            "p(90)": 6
+        },
+        "qa_operations": {
+            "count": 24000,
+            "rate": 159.99750073237357,
+            "thresholds": {
+                "count>0": false
+            }
+        },
+        "grpc_req_duration": {
+            "min": 0.3892,
+            "med": 4.16475,
+            "max": 230.3048,
+            "p(90)": 5.82305,
+            "p(95)": 6.671139999999999,
+            "p(99)": 9.379976000000024,
+            "avg": 4.4818555957798925
+        },
+        "iterations": {
+            "rate": 193.35697963507346,
+            "count": 29004
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 3
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "qa_failure_rate": {
+            "passes": 0,
+            "fails": 24000,
+            "value": 0
+        },
+        "data_sent": {
+            "count": 1895743,
+            "rate": 12638.089251287169
+        },
+        "data_received": {
+            "count": 16538730,
+            "rate": 110256.47772031369
+        },
+        "iteration_duration": {
+            "max": 370.3961,
+            "p(90)": 6.50804,
+            "p(95)": 7.2397699999999965,
+            "p(99)": 10.350425000000003,
+            "avg": 4.841566135705403,
+            "min": 0.476,
+            "med": 4.3306
+        },
+        "qa_started": {
+            "count": 24000,
+            "rate": 159.99750073237357
+        },
+        "qa_timeout_rate": {
+            "fails": 24000,
+            "passes": 0,
+            "value": 0
+        }
+    }
+}
