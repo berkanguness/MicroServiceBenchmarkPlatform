@@ -8,28 +8,12 @@
     "panelsWithNoData": 0
   },
   {
-    "file": "01-S1-50VU-S2-S2b-k6-kaynaklar.png",
-    "dashboard": "ym491-k6-live",
-    "from": "2026-12-20T10:44:00Z",
-    "to": "2026-12-20T15:14:00Z",
-    "loginPage": false,
-    "panelsWithNoData": 4
-  },
-  {
     "file": "02-S1-200VU-konteyner.png",
     "dashboard": "bg4rn02v76txca",
     "from": "2026-12-20T15:34:00Z",
     "to": "2026-12-20T16:19:00Z",
     "loginPage": false,
     "panelsWithNoData": 0
-  },
-  {
-    "file": "02-S1-200VU-k6-kaynaklar.png",
-    "dashboard": "ym491-k6-live",
-    "from": "2026-12-20T15:34:00Z",
-    "to": "2026-12-20T16:19:00Z",
-    "loginPage": false,
-    "panelsWithNoData": 4
   },
   {
     "file": "03-S9-S2-sabit-50rps-konteyner.png",
@@ -40,28 +24,12 @@
     "panelsWithNoData": 0
   },
   {
-    "file": "03-S9-S2-sabit-50rps-k6-kaynaklar.png",
-    "dashboard": "ym491-k6-live",
-    "from": "2026-12-20T17:16:00Z",
-    "to": "2026-12-20T17:59:00Z",
-    "loginPage": false,
-    "panelsWithNoData": 4
-  },
-  {
     "file": "04-spike-50-500-50-konteyner.png",
     "dashboard": "bg4rn02v76txca",
     "from": "2026-12-20T17:58:00Z",
     "to": "2026-12-20T18:42:00Z",
     "loginPage": false,
     "panelsWithNoData": 0
-  },
-  {
-    "file": "04-spike-50-500-50-k6-kaynaklar.png",
-    "dashboard": "ym491-k6-live",
-    "from": "2026-12-20T17:58:00Z",
-    "to": "2026-12-20T18:42:00Z",
-    "loginPage": false,
-    "panelsWithNoData": 4
   },
   {
     "file": "05-S1-500VU-konteyner.png",
@@ -88,27 +56,11 @@
     "panelsWithNoData": 0
   },
   {
-    "file": "06-S8b-DB-kesintisi-k6-kaynaklar.png",
-    "dashboard": "ym491-k6-live",
-    "from": "2026-12-21T08:01:00Z",
-    "to": "2026-12-21T09:06:00Z",
-    "loginPage": false,
-    "panelsWithNoData": 4
-  },
-  {
     "file": "07-S8b-r1-rest-yakin-konteyner.png",
     "dashboard": "bg4rn02v76txca",
     "from": "2026-12-21T08:02:00Z",
     "to": "2026-12-21T08:08:00Z",
     "loginPage": false,
     "panelsWithNoData": 0
-  },
-  {
-    "file": "07-S8b-r1-rest-yakin-k6-kaynaklar.png",
-    "dashboard": "ym491-k6-live",
-    "from": "2026-12-21T08:02:00Z",
-    "to": "2026-12-21T08:08:00Z",
-    "loginPage": false,
-    "panelsWithNoData": 4
   }
 ]
