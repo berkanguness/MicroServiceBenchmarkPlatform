@@ -58,7 +58,7 @@ Hata oranı 56 doğrulanmış ana performans koşusunun hepsinde %0'dır. S8b'ni
 5. **Tekrar sayısı** en fazla üçtür; bir grupta (S2, kampanya `714aeb2c`) REST ve GraphQL için yalnız birer koşu vardır ve bu grup tekrar sonucu olarak sunulmamıştır.
 6. **CPU ve RAM** işlem başına değerleri Docker istatistiklerinden yapılan tahminlerdir.
 7. **İzleme ek yükü** yalnız uygulama içi izleme için ölçülmüştür; gRPC için karar verilememiştir.
-8. **Grafana ekran görüntüleri** alınmamıştır; grafikler k6 sonuçlarından üretilmiştir.
+8. **Grafana ekran görüntüleri** ölçümler bittikten sonra geçmiş zaman aralıkları açılarak alınmıştır (`sonuclar/grafana/`). Konteyner CPU, bellek ve ağ panelleri doludur. Grafana'daki k6 p95/p99 ve canlı istek/s panelleri iki makineli resmî koşular için veri içermez, çünkü bu paneller yalnız yerel canlı aktarıcıdan beslenir. Resmî gecikme ve verim değerleri k6 özetlerinden üretilen tablo ve grafiklerdedir.
 9. **S8b kesinti öncesi hatalar:** Her S8b denemesinde DB durdurulmadan önce 53–82 başarısız işlem/düşen iterasyon görülmüştür; nedeni belirlenmemiştir ve kesintiye atfedilmemiştir.
 10. **Açıklanamayan sayım sapmaları:** Sabit hızlı senaryolarda bazı koşularda beklenen işlem sayısından bir eksik ya da bir fazla işlem sayılmıştır (ör. 23.999/24.000, 101/100). Nedeni belirlenmemiştir; önceden kayıtlı kurallar gereği bu koşular geçersiz ya da başarısız sayılmıştır.
 
