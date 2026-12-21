@@ -38,8 +38,9 @@ Arşivler `gzip -t` testinden geçti. İçlerindeki 56 + 668 dosyanın SHA-256 d
 
 ## 3. OneDrive (okul hesabı, `2026G-GR-52/QA-Ham-Kanitlar`)
 
-**Durum: YAPILMADI, bulutta doğrulanmadı.**
+**Durum: Azra tarafından yüklendi (21 Aralık 2026, 13:1x sonrası); bulut kopyasının SHA-256 değeri bu bilgisayardan doğrulanamadı.**
 
-Gerekçe: Bu bilgisayarda OneDrive istemcisi çalışmıyor. Kayıtlı iş hesabının (`Business1`) e-posta ve kiracı bilgisi yok, yani oturum açık değil. `C:\Users\Merve\OneDrive` klasöründe yalnız `desktop.ini` var. Profil altında `2026G-GR-52` adlı eşitlenmiş bir klasör bulunamadı. Hesap ve hedef klasör doğrulanamadığı için yükleme yapılmadı.
-
-Yapılacak: Okul hesabıyla OneDrive'a ya da tarayıcıdan `2026G-GR-52` klasörüne girip `QA-Ham-Kanitlar` alt klasörüne yukarıdaki üç dosya yüklenmeli. Yüklemeden sonra bulut kopyasının boyutları ve SHA-256 değerleri bu tabloyla karşılaştırılmalı; ancak ondan sonra yedek "tamamlandı" sayılabilir.
+- Azra, iki arşivi ve `MANIFEST-SHA256.txt` dosyasını okul OneDrive'ındaki `2026G-GR-52/QA-Ham-Kanitlar` klasörüne kendi oturumuyla yükledi.
+- Bu bilgisayarda OneDrive istemcisi çalışmadığı ve okul hesabı oturumu bulunmadığı için bulut kopyaları buradan okunamadı. Bu yüzden boyut ve SHA-256 karşılaştırması yapılmadı.
+- Doğrulama yolu: OneDrive'daki her dosyanın boyutu yukarıdaki tabloyla aynı olmalı (336.855.871, 105.750.296 bayt ve manifest). Tam doğrulama için dosyalar indirilip SHA-256 değerleri tabloyla karşılaştırılmalıdır.
+- Yerel kopyalar `C:\Users\Merve\AppData\Local\YM491\Kanit-Yedek-OneDrive\`, orijinaller ise ölçüm klasörlerinde ve `Kanit-Arsiv` altında duruyor; hiçbiri silinmedi.
